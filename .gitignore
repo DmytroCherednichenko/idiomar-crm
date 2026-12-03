@@ -75,6 +75,7 @@ test-results/
 *.sln
 *.sw?
 *.bak
+CLAUDE.md
 
 # VS Code (ignore user workspace settings, preserve project recommendations)
 .vscode/*
