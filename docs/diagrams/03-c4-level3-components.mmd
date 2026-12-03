@@ -9,46 +9,50 @@ flowchart TD
     Client["Web App Frontend (Angular SPA)\n[Container]"]:::client
 
     subgraph ModularMonolith["API Application Server (Modular Monolith) [Container: Node.js / NestJS or Express]"]
-        
+
         ApiGateway["API Routing & Controllers Layer\n(Route Handlers / Auth Middleware)"]:::shared
-        
+
         subgraph CoreModules["Bounded Business Modules"]
-            AuthMod["Identity & Access Module\n• Auth & JWT verification\n• Google OAuth token verification\n• User & Profile management\n• Role-based guards (Tutor vs Student)"]:::module
-            
+            AuthMod["Identity & Access Module\n• Local auth & JWT (MVP)\n• Google OAuth (future, out of MVP)\n• User and role management\n• Role-based guards (Tutor vs Student)"]:::module
+
+            StudentManagementMod["Student Management Module\n• Invitations and onboarding\n• Profile and tariff editing\n• Archive and reactivate students"]:::module
+
             PedagogicMod["Pedagogic Module\n• Glossary deck & Flashcards\n• Vocabulary mastery tracking\n• Homework assignment & review"]:::module
-            
-            SchedulingMod["Scheduling Module\n• Booking & Rescheduling\n• Timezone normalization\n• Google Calendar sync & Meet integration"]:::module
-            
-            BillingMod["Billing & Analytics Module\n• Payment confirmation handshake\n• Lesson credit ledger calculation\n• Tutor revenue & KPI dashboard"]:::module
+
+            SchedulingMod["Scheduling Module\n• Internal booking & rescheduling (MVP)\n• Timezone normalization\n• Google Calendar / Meet (future, out of MVP)"]:::module
+
+            BillingMod["Billing & Analytics Module\n• Payment confirmation handshake\n• Lesson credit ledger calculation\n• Tutor net charges earned & KPI dashboard"]:::module
         end
 
         subgraph SharedInfrastructure["Shared Infrastructure"]
-            NotificationMod["Notification Service\n• Dispatches transactional emails\n• Formats event templates"]:::shared
-            DataAccess["Data Access Layer\n(Prisma / Drizzle ORM)\n• Repositories & Connection Pool"]:::shared
+            NotificationMod["Notification Service\n• In-app cues from existing records (MVP)\n• Resend email (future, out of MVP)"]:::shared
+            DataAccess["Data Access Layer\n(Prisma ORM)\n• Repositories & Connection Pool"]:::shared
         end
     end
 
     Database[("PostgreSQL Database\n[Container]")]:::db
-    EmailService["Email Service (Resend)\n[External System]"]:::external
-    GoogleCalendar["Google Calendar API (v3)\n[External System]"]:::external
-    GoogleAuth["Google Identity Platform\n[External System]"]:::external
+    EmailService["Email Service (Resend)\n[Future integration - out of MVP]"]:::external
+    GoogleCalendar["Google Calendar API (v3)\n[Future integration - out of MVP]"]:::external
+    GoogleAuth["Google Identity Platform\n[Future integration - out of MVP]"]:::external
 
     %% Inbound requests
     Client -->|"HTTPS / REST API Requests"| ApiGateway
 
     %% Gateway to Modules
     ApiGateway --> AuthMod
+    ApiGateway --> StudentManagementMod
     ApiGateway --> PedagogicMod
     ApiGateway --> SchedulingMod
     ApiGateway --> BillingMod
 
-    %% Cross-module domain events / interactions
-    SchedulingMod -.->|"Lesson completed event"| BillingMod
-    BillingMod -.->|"Triggers receipt email"| NotificationMod
-    SchedulingMod -.->|"Triggers booking email"| NotificationMod
+    %% Synchronous cross-module call for lesson completion and charge creation
+    SchedulingMod -->|"Complete lesson and create charge\nwithin one DB transaction"| BillingMod
+    BillingMod -.->|"In-app status cue"| NotificationMod
+    SchedulingMod -.->|"In-app status cue"| NotificationMod
 
     %% Data layer connections
     AuthMod --> DataAccess
+    StudentManagementMod --> DataAccess
     PedagogicMod --> DataAccess
     SchedulingMod --> DataAccess
     BillingMod --> DataAccess
@@ -56,6 +60,6 @@ flowchart TD
     DataAccess -->|"SQL / TCP Connections"| Database
 
     %% External outputs
-    NotificationMod -->|"HTTPS / REST"| EmailService
-    SchedulingMod -->|"Direct event sync & Meet generation\n[HTTPS / OAuth 2.0]"| GoogleCalendar
-    AuthMod -->|"Verifies ID tokens\n[HTTPS / OAuth 2.0]"| GoogleAuth
+    NotificationMod -.->|"Future email delivery"| EmailService
+    SchedulingMod -.->|"Future calendar sync / Meet creation\n[HTTPS / OAuth 2.0]"| GoogleCalendar
+    AuthMod -.->|"Future Google sign-in\n[HTTPS / OAuth 2.0]"| GoogleAuth

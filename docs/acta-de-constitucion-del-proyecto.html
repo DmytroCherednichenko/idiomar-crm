@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acta de Constitución del Proyecto — IDIOMAR</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #0f172a;
+      background: #f1f5f9;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 16px 48px rgb(15 23 42 / 10%);
+    }
+
+    .hero {
+      padding: 48px 56px 40px;
+      border-bottom: 5px solid #ff7a30;
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #fdba74;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.15;
+    }
+
+    .project-name {
+      margin: 12px 0 0;
+      color: #cbd5e1;
+      font-size: 19px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .tag {
+      padding: 7px 12px;
+      border: 1px solid rgb(255 255 255 / 22%);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 8%);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 40px 56px 48px;
+    }
+
+    .metadata {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .metadata-card {
+      padding: 18px 20px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .metadata-card h2 {
+      margin: 0 0 8px;
+      color: #64748b;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .metadata-card p {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    section {
+      margin: 0 0 34px;
+    }
+
+    section > h2 {
+      margin: 0 0 16px;
+      padding-left: 14px;
+      border-left: 4px solid #ff7a30;
+      color: #1e293b;
+      font-size: 21px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .detail-card {
+      padding: 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .detail-card h3 {
+      margin: 0 0 8px;
+      color: #1e293b;
+      font-size: 15px;
+    }
+
+    .detail-card p {
+      margin: 0;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    .item-list,
+    .phase-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item-list li,
+    .phase-list li {
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .item-list strong,
+    .phase-list strong {
+      color: #1e293b;
+    }
+
+    .exclusions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .exclusion {
+      padding: 16px 18px;
+      border-left: 3px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .exclusion h3 {
+      margin: 0 0 6px;
+      color: #1e293b;
+      font-size: 14px;
+    }
+
+    .exclusion p {
+      margin: 0;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      padding: 18px;
+      border-radius: 10px;
+      background: #fff7ed;
+    }
+
+    .kpi strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #c2410c;
+      font-size: 19px;
+    }
+
+    .kpi p {
+      margin: 0;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    .effort {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .effort-value {
+      flex: 0 0 auto;
+      color: #ff7a30;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .effort p {
+      margin: 0;
+      color: #475569;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1e293b;
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .milestone-number {
+      width: 52px;
+      color: #64748b;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    footer {
+      padding-top: 18px;
+      border-top: 1px solid #e2e8f0;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 12px;
+      }
+
+      .hero,
+      .content {
+        padding: 28px 22px;
+      }
+
+      .metadata,
+      .detail-grid,
+      .exclusions,
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .milestones {
+        font-size: 12px;
+      }
+
+      .milestones th,
+      .milestones td {
+        padding: 8px;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 16mm;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+      }
+
+      main {
+        max-width: none;
+        box-shadow: none;
+      }
+
+      .hero {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      section,
+      .metadata-card,
+      .detail-card,
+      .exclusion,
+      .kpi,
+      .effort,
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      th {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <p class="eyebrow">Proyecto Final de Graduación</p>
+      <h1>Acta de Constitución del Proyecto</h1>
+      <p class="project-name">CRM para Tutores de Idiomas (IDIOMAR)</p>
+      <div class="hero-meta">
+        <span class="tag">Versión 2.0 · Actualizada según observaciones docentes</span>
+        <span class="tag">Autores: Axel Ramos &amp; Dmytro Cherednichenko</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="metadata">
+        <article class="metadata-card">
+          <h2>Nombre del Proyecto</h2>
+          <p>Sistema de Gestión de Relaciones con Clientes para Tutores de Idiomas Independientes (IDIOMAR)</p>
+        </article>
+        <article class="metadata-card">
+          <h2>Integrantes del Proyecto</h2>
+          <p>Axel Ramos (Desarrollador / Coautor de Proyecto de Grado)<br>Dmytro Cherednichenko (Desarrollador / Coautor de Proyecto de Grado)</p>
+        </article>
+      </div>
+
+      <section id="justificacion">
+        <h2>Justificación y Propósito del Proyecto</h2>
+        <div class="detail-grid">
+          <article class="detail-card">
+            <h3>Propósito</h3>
+            <p>Proporcionar a los tutores independientes de idiomas una plataforma centralizada y eficiente para gestionar la agenda de clases, el progreso pedagógico de sus estudiantes y el seguimiento financiero de sus cobranzas.</p>
+          </article>
+          <article class="detail-card">
+            <h3>Problema a Resolver</h3>
+            <p>La dispersión de herramientas (desorganización al combinar hojas de cálculo para pagos, aplicaciones sueltas de notas, calendarios personales y documentos compartidos de vocabulario), lo que provoca pérdida de tiempo administrativo, olvido de cobranzas y falta de trazabilidad en el aprendizaje del estudiante.</p>
+          </article>
+          <article class="detail-card">
+            <h3>Beneficio Esperado</h3>
+            <p>Reducción del 40% en el tiempo dedicado a la gestión administrativa del tutor, mejora en el cumplimiento de tareas por parte de los alumnos y un registro transparente del historial académico y de pagos.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="descripcion">
+        <h2>Descripción del Proyecto (de alto nivel)</h2>
+        <p>El proyecto consiste en el diseño, desarrollo y despliegue de una aplicación web (CRM) adaptada a las necesidades específicas de la enseñanza personalizada de idiomas.</p>
+        <p>El sistema contará con dos roles bien definidos (Tutor y Estudiante). Permitirá registrar alumnos manualmente, agendar sesiones en un calendario interno, gestionar vocabularios personalizados, documentar lecciones, asignar/revisar tareas y administrar pagos verificados manualmente con imputación FIFO y ajustes de cargos. El MVP opera exclusivamente en USD.</p>
+      </section>
+
+      <section id="entregables">
+        <h2>Entregables Principales</h2>
+        <ul class="item-list">
+          <li><strong>Gestión de Usuarios y Roles:</strong> Registro e inicio de sesión local por email y contraseña; el tutor dispone de una opción y formulario de alta propios, mientras que el estudiante se incorpora por invitación. El servidor asigna el rol correspondiente.</li>
+          <li><strong>Gestión de Alumnos:</strong> Alta por invitación compartida directamente por el tutor, edición del perfil académico y la tarifa, y archivado o reactivación del alumno. En el MVP, el alumno acepta con el código de un solo uso de la invitación y su cuenta local debe coincidir con el email invitado; no se requiere verificación por correo.</li>
+          <li><strong>Módulo de Calendario y Horarios:</strong> Calendario interno con programación, reprogramación y vista de próximos eventos. Los enlaces de videollamada se ingresan manualmente.</li>
+          <li><strong>Módulo de Vocabulario (Glossary Deck):</strong> Pestaña dedicada por alumno para agregar, clasificar y repasar listas de vocabulario vistas en clase.</li>
+          <li><strong>Historial de Lecciones y Tareas:</strong> Registro de clases completadas, bitácora de comentarios del docente y gestor de tareas asignadas (estado: pendiente / entregada).</li>
+          <li><strong>Facturación y Pagos Avanzados:</strong> Registro manual de pagos tras verificación del tutor, imputación FIFO, saldo de crédito no asignado y ajustes trazables de cargos. Se admiten importes solo en USD; no hay procesamiento en línea.</li>
+          <li><strong>Estado de Pagos por Clase:</strong> Vista del estado de cada cargo (Pendiente o Pagado), calculado a partir de los pagos verificados e imputados.</li>
+          <li><strong>Tablero / Dashboard del Tutor:</strong> Resumen de horas de clases completadas, cargos netos devengados en el mes (no cobros recibidos) y tareas entregadas pendientes de revisión.</li>
+        </ul>
+      </section>
+
+      <section id="exclusiones">
+        <h2>Exclusiones (Fuera de Alcance V1)</h2>
+        <div class="exclusions">
+          <article class="exclusion">
+            <h3>Pasarela de Pagos Integrada</h3>
+            <p>No se procesarán transacciones monetarias dentro de la plataforma (ej. Stripe/PayPal) en la V1; solo registro manual.</p>
+          </article>
+          <article class="exclusion">
+            <h3>Pizarra Virtual Integrada</h3>
+            <p>No se desarrollará un lienzo gráfico interactivo en tiempo real en la V1.</p>
+          </article>
+          <article class="exclusion">
+            <h3>Videollamadas Propias</h3>
+            <p>El sistema no alojará streaming de video propio; el tutor podrá ingresar manualmente enlaces externos como Google Meet o Zoom. La generación automática de enlaces queda fuera del MVP.</p>
+          </article>
+          <article class="exclusion">
+            <h3>Integraciones Externas y Multimoneda</h3>
+            <p>Google OAuth, la sincronización con Google Calendar, FreeBusy, la generación de Meet y los emails automáticos mediante Resend se reservan para una etapa futura. El MVP utiliza autenticación local, calendario interno y avisos dentro de la plataforma; el tutor comparte invitaciones directamente y no se exige verificación por correo. Los pagos multimoneda también quedan fuera del MVP: solo se opera en USD. La estructura actual conserva campos y relaciones para ampliarlos más adelante, aunque habilitar otras monedas requerirá relajar las restricciones de USD y adaptar la lógica de negocio.</p>
+          </article>
+          <article class="exclusion">
+            <h3>Paquetes de Clases y Estado «Vencido»</h3>
+            <p>El estado de pago se sigue por clase individual. Los paquetes de clases y el estado «Vencido» quedan fuera de la V1, ya que requieren definir reglas de paquetes y fechas de vencimiento.</p>
+          </article>
+          <article class="exclusion">
+            <h3>Multi-institución / Academias</h3>
+            <p>La versión inicial está orientada exclusivamente a tutores independientes.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="objetivos">
+        <h2>Objetivos del Proyecto</h2>
+        <div class="effort">
+          <div class="effort-value">480</div>
+          <p><strong>Esfuerzo:</strong> Estimación de planificación de 480 horas-persona para el MVP (240 por integrante; rango razonable: 420–500), suponiendo que la implementación aún está pendiente. Para llegar listos a la defensa del 2 de febrero de 2027, el equipo debe sostener unas 29–30 horas semanales por integrante hasta completar funciones y congelar alcance el 19 de enero, y alrededor de 20 horas semanales por integrante del 20 de enero al 2 de febrero para QA, despliegue, memoria y preparación de la defensa. El promedio del período es de aproximadamente 27 horas semanales por integrante. Si existe trabajo funcional terminado y probado, esas horas se descuentan del esfuerzo restante; el alcance no debe crecer.</p>
+        </div>
+      </section>
+
+      <section id="indicadores">
+        <h2>Indicadores de Valor (KPIs)</h2>
+        <div class="kpi-grid">
+          <article class="kpi">
+            <strong>Objetivo: 99%</strong>
+            <p><b>Disponibilidad del Sistema:</b> Objetivo de disponibilidad igual o superior al 99% durante el piloto, medida sobre el período monitoreado y excluyendo mantenimiento planificado. El resultado se informará como disponibilidad observada; no constituye una garantía del proveedor.</p>
+          </article>
+          <article class="kpi">
+            <strong>Objetivo: &lt; 1.5 s</strong>
+            <p><b>Tiempo de Carga:</b> En el despliegue de prueba con datos representativos, el percentil 95 de las cargas del calendario, historial y vocabulario debe ser inferior a 1.5 segundos, desde la navegación hasta que el contenido principal esté disponible.</p>
+          </article>
+          <article class="kpi">
+            <strong>Objetivo: 100%</strong>
+            <p><b>Validación de Flujos Críticos:</b> Antes del despliegue candidato, todos los escenarios definidos para gestión de roles y alumnos, agendamiento, registro de lecciones, tareas y control de pagos mediante FIFO y ajustes deben aprobarse sin errores bloqueantes. Este porcentaje se refiere a escenarios de prueba, no a cobertura del código.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="enfoque">
+        <h2>Enfoque de Gestión / Ciclo de Vida</h2>
+        <p><strong>Enfoque:</strong> Kanban ligero, adecuado para un equipo pequeño que debe gestionar incertidumbre técnica y prioridades cambiantes, manteniendo los hitos y fechas de entrega definidos.</p>
+        <ol class="phase-list">
+          <li><strong>Iniciación y Requerimientos:</strong> Levantamiento del Acta de Constitución y prototipos UI mediante wireframes en HTML.</li>
+          <li><strong>Planificación y Arquitectura:</strong> Diseño del esquema de base de datos y modelado API.</li>
+          <li><strong>Desarrollo y Flujo de Trabajo Kanban:</strong> El equipo mantiene un tablero compartido con tareas priorizadas y estados visibles (por hacer, en curso, en revisión/pruebas y terminado). Se limita el trabajo en curso para favorecer la finalización y revisión de tareas antes de iniciar otras. Las prioridades y bloqueos se revisan semanalmente; cada dos semanas se revisa el avance y se ajusta el plan sin alterar los hitos comprometidos. Las pruebas unitarias y de integración acompañan el desarrollo de Identidad y Accesos, Gestión de Alumnos, Calendario, Pedagogía (lecciones, tareas y vocabulario) y Facturación y Analytics.</li>
+          <li><strong>Pruebas y QA:</strong> Pruebas unitarias, de integración con PostgreSQL, de concurrencia, end-to-end y validación de uso interno según la estrategia de pruebas.</li>
+          <li><strong>Despliegue y Cierre:</strong> Publicación en servidor de producción y redacción de memoria final.</li>
+        </ol>
+        <p><strong>Asignación de módulos:</strong></p>
+        <ul>
+          <li><strong>Axel Ramos:</strong> Frontend, Identity &amp; Access y Student Management.</li>
+          <li><strong>Dmytro Cherednichenko:</strong> Scheduling, Pedagogic y Billing &amp; Analytics.</li>
+        </ul>
+        <p>La asignación indica responsabilidad principal, no trabajo aislado. Ambos integrantes coordinarán los contratos entre módulos, la integración frontend-backend, las pruebas end-to-end y las decisiones que afecten a más de un módulo; podrán apoyarse y revisar mutuamente el trabajo.</p>
+      </section>
+
+      <section id="pruebas">
+        <h2>Estrategia de Pruebas y Criterios de Salida</h2>
+        <p>Las pruebas son transversales a los módulos y se concentran en los flujos críticos y las reglas de integridad; el indicador de cobertura se refiere a estos flujos, no a un porcentaje de cobertura del código.</p>
+        <ul>
+          <li><strong>Pruebas unitarias:</strong> Validan reglas de acceso por rol y pertenencia; aceptación de invitaciones con código de un solo uso y coincidencia del email normalizado, sin verificación por correo, y vencimiento de invitaciones; visibilidad organizativa del archivado y cambios de tarifa solo para cargos futuros; flujo de tareas; cargos por cancelación tardía y cálculos de facturación. En FIFO se comprueba el orden de los cargos más antiguos según su saldo neto, la aplicación de un pago a varios cargos y el remanente como crédito no imputado.</li>
+          <li><strong>Pruebas de integración con PostgreSQL:</strong> Verifican que completar una lección y generar su cargo se confirmen en una transacción; que los pagos y ajustes recalculen las asignaciones FIFO y el saldo en la misma transacción; y que un fallo revierta la operación. También verifican las restricciones de integridad y el rechazo de clases con horarios superpuestos.</li>
+          <li><strong>Pruebas de concurrencia:</strong> Ejecutan en paralelo operaciones sobre la misma cuenta del alumno —por ejemplo, registrar pagos o aplicar un ajuste mientras se recalculan asignaciones— y comprueban que el bloqueo transaccional serialice los cambios sin duplicar asignaciones, exceder los importes disponibles, perder crédito ni producir saldos negativos.</li>
+          <li><strong>Pruebas end-to-end y validación interna:</strong> Recorren los flujos de tutor y alumno desde la invitación y el control de acceso hasta el agendamiento, la finalización de una clase, la asignación y revisión de una tarea, la generación del cargo, la verificación de un pago y su imputación FIFO; incluyen ajustes y su efecto en la cuenta corriente. El equipo registra resultados y defectos usando datos de prueba, sin requerir pagos reales.</li>
+        </ul>
+        <p><strong>Criterio de salida:</strong> todos los escenarios definidos para los flujos críticos deben aprobarse y no deben quedar defectos bloqueantes abiertos antes del despliegue candidato.</p>
+      </section>
+
+      <section id="hitos">
+        <h2>Hitos Principales</h2>
+        <table class="milestones">
+          <thead>
+            <tr>
+              <th class="milestone-number">#</th>
+              <th>Hito / Entregable Principal</th>
+              <th>Fecha Estimada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="milestone-number">1</td>
+              <td>Aprobación del Acta, DER, Listado de Módulos y Diccionario de Datos</td>
+              <td>4 de diciembre de 2026 (Sem. 3)</td>
+            </tr>
+            <tr>
+              <td class="milestone-number">2</td>
+              <td>Backend base y API crítica (base de datos, identidad y roles, gestión de alumnos y calendario interno; pruebas unitarias y de integración de estos flujos)</td>
+              <td>28 de diciembre de 2026 (Sem. 6)</td>
+            </tr>
+            <tr>
+              <td class="milestone-number">3</td>
+              <td>MVP integrado y congelamiento de alcance (calendario, pedagogía, facturación FIFO y pruebas de integración y concurrencia de pagos y ajustes)</td>
+              <td>19 de enero de 2027 (Sem. 10)</td>
+            </tr>
+            <tr>
+              <td class="milestone-number">4</td>
+              <td>Regresión y QA end-to-end de flujos críticos, validación de uso interno sin errores bloqueantes, despliegue candidato y ensayo de demostración</td>
+              <td>29 de enero de 2027 (Sem. 11)</td>
+            </tr>
+            <tr>
+              <td class="milestone-number">5</td>
+              <td>Sistema y memoria listos para la defensa</td>
+              <td>2 de febrero de 2027 (Sem. 12)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer>
+        Proyecto de Grado: IDIOMAR (Axel Ramos &amp; Dmytro Cherednichenko)
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

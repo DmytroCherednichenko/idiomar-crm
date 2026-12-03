@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IDIOMAR — Registro de Cambios y Decisiones de Diseño</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 32px;
+      background: #fff;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #ff7a30;
+      color: #1e293b;
+      font-size: 24px;
+    }
+
+    p {
+      margin: 0 0 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+
+    th,
+    td {
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      background: #1e293b;
+      color: #fff;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+      }
+
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tr {
+        break-inside: auto;
+        page-break-inside: auto;
+      }
+
+      th,
+      td {
+        padding: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Registro de Cambios y Decisiones de Diseño</h1>
+    <p>Correcciones técnicas y decisiones arquitectónicas adoptadas durante la revisión del modelo de datos.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 14%;">Referencia / Fecha</th>
+          <th style="width: 24%;">Sección Afectada</th>
+          <th style="width: 30%;">Cambio / Corrección</th>
+          <th style="width: 32%;">Justificación y Decisión</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Issue 1.1</strong><br>01/12/2026</td>
+          <td><strong>Esquema Físico DDL</strong><br>Tabla <code>payments</code><br>(<code>fk_payments_report</code>)</td>
+          <td>Se corrigió la acción referencial de <code>ON DELETE SET NULL</code> a <code>ON DELETE RESTRICT</code> en la clave foránea compuesta <code>(payment_report_id, student_id)</code> que referencia a <code>payment_reports(id, student_id)</code>.</td>
+          <td>
+            En PostgreSQL 14, <code>ON DELETE SET NULL</code> sobre una clave foránea compuesta intenta asignar <code>NULL</code> a todas sus columnas, incluida <code>student_id</code> (que es <code>NOT NULL</code>), provocando un error de nulabilidad al eliminar un reporte vinculado.<br><br>
+            Se alineó el Esquema Físico DDL con el <strong>Diccionario de Datos</strong> adoptando <code>ON DELETE RESTRICT</code> para garantizar la <strong>trazabilidad financiera</strong>: una vez que un reporte de pago es verificado y vinculado a un pago confirmado e inmutable, no puede eliminarse ni perder su vínculo de auditoría.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.2</strong><br>01/12/2026</td>
+          <td><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Se cambió a <code>ON DELETE RESTRICT</code> la eliminación de perfiles de tutores y estudiantes desde <code>users</code>, y la eliminación de estudiantes desde <code>lessons</code>, <code>homework</code>, <code>vocabulary_items</code> y <code>student_billing_accounts</code>.</td>
+          <td>
+            Los perfiles de tutores y estudiantes no se eliminan para preservar la integridad del registro financiero y cumplir tanto con la <em>Ley 25.326 de Protección de Datos Personales</em> de Argentina como con las obligaciones ante ARCA/AFIP. Para permitir que los estudiantes ejerzan la eliminación de sus datos personales identificables (PII), se implementará la transacción <strong>“Erase Student Data” (<code>anonymizeStudent</code>)</strong>, que anonimizará esos datos sin borrar el historial financiero ni sus vínculos de auditoría.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.2 (ampliación)</strong><br>02/12/2026</td>
+          <td><strong>1.2 Student Management Module</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong><br>Tabla <code>payment_reports</code></td>
+          <td>Se cambió <code>payment_reports.resolved_by_tutor_id</code> de <code>ON DELETE SET NULL</code> a <code>ON DELETE RESTRICT</code>. La política de borrado y la operación <code>anonymizeStudent</code> se incorporaron a la especificación, y el diccionario indica ahora <code>ON DELETE RESTRICT</code> en <code>payments.payment_report_id</code> y en las claves foráneas de <code>payment_allocations</code>.</td>
+          <td>
+            Era la única clave foránea que conservaba <code>SET NULL</code>. Con <code>RESTRICT</code>, todas siguen el mismo criterio y se conserva qué tutor resolvió cada reporte. La columna sigue admitiendo <code>NULL</code> mientras el reporte está pendiente.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.3</strong><br>02/12/2026</td>
+          <td><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong><br>Tabla <code>lessons</code></td>
+          <td>Se eliminó <code>lessons.tutor_id</code> y su clave foránea e índice asociados. El tutor de cada clase se obtiene mediante <code>lessons.student_id</code> → <code>student_profiles.tutor_id</code>.</td>
+          <td>
+            La identidad del tutor de una clase queda determinada por el perfil de su estudiante. Almacenar también <code>tutor_id</code> en <code>lessons</code> duplicaba ese dato y creaba la dependencia transitiva <code>lesson_id → student_id → tutor_id</code>, incompatible con 3FN. Derivar el tutor desde el perfil del estudiante establece una única fuente de verdad y evita registrar clases, cargos o permisos con un tutor distinto del asignado al estudiante.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.4</strong><br>02/12/2026</td>
+          <td><strong>1.1 Identity &amp; Access Module</strong><br><strong>1.2 Student Management Module</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Se eliminó el valor por defecto <code>'student'</code> de <code>users.role</code> y se incorporó <code>student_invitations</code>, con vencimiento a las 48 horas, para formalizar la asociación entre tutor y alumno.</td>
+          <td>
+            El rol se asigna explícitamente mediante un flujo de alta confiable y no representa por sí solo una inscripción ni concede acceso a funciones de alumno. Solo una invitación vigente, compartida manualmente por el tutor y aceptada desde una cuenta local cuyo email normalizado coincide con <code>invitee_email</code>, crea el perfil de estudiante con los valores académicos y tarifarios aprobados por el tutor. Esta coincidencia es suficiente en el MVP y no se exige verificación por correo. La aceptación se procesa transaccionalmente y las demás invitaciones vigentes al mismo correo pasan a <code>superseded</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.4 (ampliación)</strong><br>02/12/2026</td>
+          <td><strong>1.1 Identity &amp; Access Module</strong><br><strong>1.2 Student Management Module</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong><br><strong>Acta de Constitución del Proyecto</strong></td>
+          <td>Se definió que toda cuenta creada fuera del formulario de tutores recibe el rol <code>student</code> al registrarse. Se agregó <code>student_invitations.code_hash</code> para exigir un código de un solo uso al aceptar una invitación.</td>
+          <td>
+            <code>users.role</code> es obligatorio, por lo que debe tener un valor antes de aceptar una invitación; el rol <code>student</code> no concede acceso sin un perfil de alumno. Como el MVP no verifica el email, la coincidencia de emails por sí sola permitía que otra persona registrara el email invitado y aceptara la invitación. El código, que el tutor comparte directamente, reduce ese riesgo; solo se almacena su hash. Esta regla reemplaza lo indicado en Issue 1.4 y en las Observaciones 3.1 y 3.3, donde bastaba la coincidencia del email. Limitación: otra persona aún podría registrar el email invitado antes que el alumno; en ese caso no podría aceptar la invitación, y el tutor debería emitir otra a un email diferente.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.5</strong><br>02/12/2026</td>
+          <td><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong><br>Consulta de conciliación</td>
+          <td>Se reordenó la consulta de conciliación para evitar recortes al imprimir; se agregaron al ERD <code>users.updated_at</code>, <code>student_profiles.learning_goals</code>, <code>lessons.created_at</code>, <code>homework.submitted_at</code>, <code>homework.reviewed_at</code>, <code>homework.created_at</code> y <code>vocabulary_items.review_count</code>; y se ajustó <code>cefr_level</code> de <code>VARCHAR(5)</code> a <code>VARCHAR(2)</code>.</td>
+          <td>
+            La consulta se dividió en líneas para que el contenido de <code>&lt;pre&gt;</code> no exceda el ancho imprimible. El ERD debe reflejar todas las columnas del esquema físico. Los niveles CEFR admitidos (<code>A1</code> a <code>C2</code>) tienen dos caracteres; <code>VARCHAR(2)</code> expresa ese tamaño con precisión y el <code>CHECK</code> existente conserva la validación del conjunto de valores permitidos.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.5 (ampliación)</strong><br>02/12/2026</td>
+          <td><strong>1.4 Pedagogic Module</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong><br>Tablas <code>homework</code> y <code>vocabulary_items</code></td>
+          <td>Se agregaron al DER <code>tutor_profiles.bio</code>, <code>default_hourly_rate</code> y <code>default_currency</code>, y la relación entre <code>student_profiles</code> y <code>homework</code>. Se corrigió la cardinalidad entre <code>tutor_profiles</code> y <code>payment_reports</code>. <code>lesson_id</code> pasó a ser obligatorio en <code>homework</code> y <code>vocabulary_items</code>.</td>
+          <td>
+            Toda tarea y todo término de vocabulario pertenecen a una clase, por lo que <code>lesson_id</code> es <code>NOT NULL</code>. La clave foránea compuesta <code>(lesson_id, student_id)</code> exige que la clase corresponda al mismo alumno. Se reemplazó <code>ON DELETE SET NULL</code> por <code>ON DELETE RESTRICT</code>, ya que una columna obligatoria no admite <code>NULL</code> y las clases se cancelan sin eliminarse. Un reporte de pago pendiente aún no tiene tutor que lo haya resuelto, por lo que esa relación es opcional en el DER.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.6</strong><br>02/12/2026</td>
+          <td><strong>Acta de Constitución del Proyecto</strong><br><strong>1.5 Billing &amp; Analytics</strong><br><strong>2. DER, 3. Diccionario y Esquema Físico DDL</strong></td>
+          <td>Durante el desarrollo se acotó el alcance respecto de la propuesta inicial de un tablero de pagos por clase o paquete con estados <code>Pendiente</code>, <code>Pagado</code> y <code>Vencido</code>. La versión actual sigue cargos por clase individual completada; los paquetes prepagos quedan como posible funcionalidad futura.</td>
+          <td>
+            El modelo genera un cargo por clase completada y determina <code>Pagado</code> cuando las imputaciones de <code>payment_allocations</code> cubren el importe completo; en caso contrario, el cargo está <code>Pendiente</code>. Se pueden registrar pagos como crédito monetario y asignarlos a cargos mediante FIFO, pero no se modelan paquetes fijos de clases. Las horas de clase equivalentes que muestra el wireframe son una estimación del crédito monetario dividida por la tarifa horaria vigente; no constituyen clases prepagas y el cargo real depende de la duración de cada clase. Como los cargos no tienen fecha límite de pago ni una regla de vencimiento, el estado <code>Vencido</code> queda fuera del alcance actual. Su incorporación, junto con paquetes prepagos, requerirá definir sus reglas y modelo de datos en una versión futura.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.6 (ampliación)</strong><br>02/12/2026</td>
+          <td><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>Acta de Constitución del Proyecto</strong><br>Entregables y Exclusiones</td>
+          <td>Se documentó en la especificación cómo se obtienen los estados <code>Pendiente</code> y <code>Pagado</code>. El Acta incorpora la vista de estado de pagos por clase como entregable y excluye de forma explícita los paquetes de clases y el estado <code>Vencido</code>.</td>
+          <td>
+            El estado se calcula a partir de <code>payment_allocations</code> y del importe neto del cargo; no se almacena, para evitar que difiera de las imputaciones tras un ajuste. Un cargo revertido por completo no muestra estado de pago, porque no hay importe exigible. No se requieren cambios al esquema de base de datos.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.1</strong><br>02/12/2026</td>
+          <td><strong>1.3 Scheduling Module</strong><br><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Se reemplazó la referencia a un evento de dominio para crear el cargo por el cierre síncrono de la clase y la creación del cargo dentro de una única transacción SQL.</td>
+          <td>
+            La actualización de la clase a <code>completed</code> y la inserción de su cargo se confirman juntas o se revierten juntas, evitando que una clase completada quede sin cargo. La restricción <code>uq_charges_lesson</code> permite como máximo un cargo por clase. Las notificaciones y otros efectos no críticos pueden procesarse asíncronamente después del commit.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.1 (ampliación)</strong><br>02/12/2026</td>
+          <td><strong>1.5 Billing &amp; Analytics Module</strong></td>
+          <td>Se definió que una clase cuyo importe calculado es cero no genera cargo.</td>
+          <td>
+            El tutor puede fijar una tarifa de USD 0, pero <code>charges.amount_due</code> debe ser mayor que cero. Intentar crear ese cargo revertía toda la transacción e impedía completar la clase. La transacción única se mantiene para las clases con importe mayor que cero. Si la tarifa de USD 0 fue un error, el tutor la corrige, revierte la clase a <code>scheduled</code> y vuelve a completarla, lo que crea el cargo. No se requieren cambios al esquema de base de datos.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.2</strong><br>02/12/2026</td>
+          <td><strong>1.3 Scheduling Module</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Se añadió el trigger <code>trg_lessons_prevent_tutor_overlap</code> para impedir intervalos superpuestos al guardar o reprogramar clases. La reasignación de estudiantes a otro tutor queda fuera del alcance de esta versión.</td>
+          <td>
+            El trigger deriva y bloquea el perfil del tutor antes de comprobar los intervalos, serializando reservas simultáneas. Ante un conflicto, PostgreSQL rechaza la escritura con SQLSTATE <code>23P01</code> y el backend devuelve HTTP <code>409 Conflict</code>. No se agregan entidades ni columnas al DER; la regla queda implementada en la capa DDL.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.3</strong><br>02/12/2026</td>
+          <td><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Se agregó <code>charge_adjustments</code> como libro append-only para corregir importes y revertir cargos sin modificar ni eliminar el cargo original.</td>
+          <td>
+            El importe neto es <code>charges.amount_due + SUM(charge_adjustments.amount_delta)</code>. Para revertir una clase completada por error, el tutor devuelve su estado a <code>scheduled</code> y registra un ajuste negativo que anula el saldo neto, junto con motivo, actor y fecha, dentro de una transacción. Si la clase se confirma correctamente después, un ajuste positivo restaura el importe aplicable sin crear un segundo cargo base. Si el cargo ya estaba pagado, el servicio recalcula las asignaciones FIFO y el importe liberado queda disponible como crédito del estudiante; los pagos verificados permanecen inmutables.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.3 (ampliación)</strong><br>02/12/2026</td>
+          <td><strong>1.3 Scheduling Module</strong><br><strong>1.5 Billing &amp; Analytics Module</strong></td>
+          <td>Una clase solo puede marcarse como <code>completed</code> después de su hora de fin. Se definió cómo cobrar una cancelación tardía cuando la clase ya tiene un cargo revertido.</td>
+          <td>
+            La validación de la hora corresponde al backend, porque depende del momento en que se ejecuta la operación, y reduce las finalizaciones registradas por error. Como cada clase admite un solo cargo base, una cancelación tardía posterior a una reversión se cobra con un ajuste positivo sobre el cargo original. El ajuste se registra a nombre del tutor del alumno, y <code>lessons.canceled_by_user_id</code> conserva quién canceló. No se requieren cambios al esquema de base de datos.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.4</strong><br>02/12/2026</td>
+          <td><strong>1.3 Scheduling Module</strong><br><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Se incorporó trazabilidad de cancelaciones y reprogramaciones, junto con una política configurable por tutor para cargos por cancelación tardía.</td>
+          <td>
+            <code>lessons</code> registra la fecha, el usuario y el motivo de cada cancelación. Una reprogramación cancela la clase original e inserta una nueva clase enlazada mediante <code>rescheduled_from_lesson_id</code>, ambas dentro de una transacción. Cada tutor configura el plazo de aviso (24 horas por defecto), cuyo valor se conserva en cada reserva. Una cancelación o reprogramación iniciada por el estudiante dentro del plazo genera un cargo inmutable por el importe íntegro de la sesión; las cancelaciones y reprogramaciones del tutor no generan cargos. <code>charges.charge_type</code> distingue <code>completed_lesson</code> de <code>late_cancellation</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.5</strong><br>02/12/2026</td>
+          <td><strong>1.4 Pedagogic Module</strong><br><strong>3. Diccionario de Datos</strong></td>
+          <td>Se acotó la revisión de vocabulario a un flujo manual, sin programación automática de repasos espaciados.</td>
+          <td>
+            El estudiante puede revisar todos los términos con <code>mastery_status = learning</code> y marcarlos manualmente como <code>mastered</code> para retirarlos de la lista de repaso. Puede devolver un término a <code>learning</code> cuando quiera repasarlo de nuevo. <code>review_count</code> registra la cantidad de repasos, pero no determina fechas ni intervalos de revisión.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.6</strong><br>02/12/2026</td>
+          <td><strong>1.1 Identity &amp; Access Module</strong><br><strong>1.2 Student Management Module</strong><br><strong>1.3 Scheduling Module</strong><br><strong>1.4 Pedagogic Module</strong><br><strong>1.5 Billing &amp; Analytics Module</strong></td>
+          <td>Se complementan las guardas por rol con autorización por pertenencia para limitar el acceso a los registros de cada tutor y estudiante.</td>
+          <td>
+            En cada operación, el backend limita al tutor a los perfiles de estudiante cuyo <code>student_profiles.tutor_id</code> coincide con su identidad autenticada, y al estudiante a los registros asociados a su propio perfil (<code>student_profiles.user_id</code>). Las clases, tareas y datos de facturación y pagos se autorizan siguiendo su relación con el estudiante titular. Los identificadores enviados por el cliente no bastan para conceder acceso; el backend aplica el alcance tanto en consultas de listas como en operaciones sobre registros individuales. La regla usa las relaciones existentes y no requiere cambios en el esquema.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.7</strong><br>02/12/2026</td>
+          <td><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>1.6 Servicios de Infraestructura Compartida</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Se documentó cómo se aplican los bloqueos de fila con PostgreSQL y Prisma, y se precisó el alcance de la protección contra inyección SQL.</td>
+          <td>
+            Los bloqueos definidos por triggers, como la prevención de solapamientos y la validación de ajustes, se ejecutan dentro de PostgreSQL. Para la reasignación FIFO, el servicio asegura y bloquea la fila de <code>student_billing_accounts</code> del estudiante y moneda mediante <code>SELECT ... FOR UPDATE</code> dentro de una transacción interactiva de Prisma; el bloqueo, los cambios de ajustes y asignaciones, y la actualización del saldo se mantienen en la misma transacción. La consulta se envía mediante <code>$queryRaw</code> con plantilla etiquetada y valores parametrizados; no se concatenan entradas ni se usan variantes <code>*Unsafe</code>. Prisma protege las consultas ORM y ofrece mecanismos para parametrizar SQL manual, pero no garantiza por sí solo la ausencia total de inyección SQL.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.8</strong><br>02/12/2026</td>
+          <td><strong>1.1 Identity &amp; Access Module</strong><br><strong>1.3 Scheduling Module</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong></td>
+          <td>Se detalló el cifrado, resguardo de clave y ciclo de vida de <code>google_refresh_token</code> en el diccionario.</td>
+          <td>
+            El backend cifra el token con AES-256-GCM y almacena el sobre cifrado, nonce, etiqueta de autenticación y versión de clave en la columna <code>TEXT</code> existente. La clave se guarda fuera de la base de datos, en un gestor de secretos o KMS; no se expone el token al cliente ni se registra en logs. Si Google revoca el grant o devuelve <code>invalid_grant</code>, el backend borra el token (<code>NULL</code>) y solicita reconectar; los errores transitorios no lo eliminan. La desconexión explícita intenta revocar el grant y elimina el token local. No se requieren cambios de esquema.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.9</strong><br>02/12/2026</td>
+          <td><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Se fijó una representación canónica para los códigos de moneda mediante validación en backend y restricciones de base de datos.</td>
+          <td>
+            El backend normaliza el código a mayúsculas antes de persistirlo. Las columnas de moneda, incluida <code>student_billing_accounts.currency</code>, aplican un <code>CHECK</code> que solo acepta <code>USD</code>, por lo que valores como <code>usd</code> no pueden crear una cuenta separada. Esta regla reemplaza la validación inicial de tres letras mayúsculas (<code>^[A-Z]{3}$</code>), tras limitar el MVP a USD en la Observación 3.1.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Observación 3.1</strong><br>02/12/2026</td>
+          <td><strong>Acta de Constitución</strong><br><strong>Listado de módulos</strong><br><strong>Diagramas C4</strong><br><strong>Diccionario de Datos y DDL</strong></td>
+          <td>Se acotó el MVP para alinear los módulos con el esfuerzo y los entregables comprometidos, manteniendo la facturación avanzada como capacidad esencial.</td>
+          <td>
+            El MVP incluye registro local y alta manual de alumnos: el tutor comparte directamente la invitación y la coincidencia entre el email invitado y el email de la cuenta basta para aceptarla, sin verificación ni correo automatizado. También incluye calendario interno, enlaces de videollamada ingresados manualmente, avisos dentro de la plataforma y facturación avanzada con verificación manual de pagos, FIFO y ajustes de cargos. Google OAuth, Google Calendar, FreeBusy, Meet automático y Resend se documentan como integraciones futuras, fuera del MVP. La moneda del MVP es USD; se conservan campos y claves compuestas como base técnica para una futura ampliación multimoneda, que queda fuera del alcance y requerirá relajar los <code>CHECK</code> de USD y adaptar la lógica de negocio. Se sustituye la estimación inicial de 240 horas por una estimación de planificación de 480 horas-persona (rango de 420–500), suponiendo que la implementación aún está pendiente: unas 29–30 horas semanales por integrante hasta congelar alcance el 19 de enero y alrededor de 20 horas semanales por integrante para QA, despliegue y preparación hasta la defensa del 2 de febrero. Los hitos se reprograman para completar el MVP integrado el 19 de enero y dejar el período final para estabilización.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Observación 3.2</strong><br>02/12/2026</td>
+          <td><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>Diagrama C4 Nivel 3</strong><br><strong>Entregable del Acta</strong></td>
+          <td>Se definieron los indicadores del tablero del tutor, sus fuentes de datos y la diferencia entre cargos devengados y pagos cobrados.</td>
+          <td>
+            El tablero muestra horas dictadas del mes, calculadas como la suma de <code>lessons.duration_minutes / 60</code> para clases completadas según <code>lessons.start_time</code>; cargos netos devengados del mes, calculados sobre cargos con <code>charges.charged_at</code> en el período y sus ajustes de <code>charge_adjustments</code>; y tareas pendientes de corrección, contadas desde <code>homework.status = 'submitted'</code>. Las consultas se limitan a los estudiantes del tutor mediante <code>student_profiles.tutor_id</code>. El indicador financiero representa cargos devengados, no efectivo recibido, por lo que excluye <code>payments</code> y <code>payment_allocations</code>; se usa el neto vigente del cargo, de modo que ajustes posteriores pueden modificar el total atribuido al mes de origen. En el MVP, los importes son USD. No se requieren cambios al esquema de base de datos.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Observación 3.3</strong><br>02/12/2026</td>
+          <td><strong>1.1 Identity &amp; Access Module</strong><br><strong>1.2 Student Management Module</strong><br><strong>Diagrama C4 Nivel 3</strong><br><strong>Acta de Constitución</strong></td>
+          <td>Se separó la gestión funcional de alumnos de la autenticación y se documentaron sus responsabilidades, sin crear un servicio ni entidades nuevas.</td>
+          <td>
+            El módulo Student Management gestiona invitaciones y altas, edición de datos académicos y tarifa, archivado/reactivación y acceso por pertenencia. El tutor comparte las invitaciones manualmente; en el MVP, basta que el email normalizado de la cuenta local coincida con <code>invitee_email</code>, sin verificación por correo. Las modificaciones de tarifa rigen para cargos futuros y no alteran cargos históricos. El archivado es organizativo: oculta al alumno de listas activas, pero no bloquea nuevas clases, tareas ni su acceso, y conserva el historial. Las columnas existentes de <code>student_profiles</code>, <code>student_invitations</code> y <code>charges</code> cubren estas responsabilidades; no se requieren cambios al esquema.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Observación 3.4</strong><br>02/12/2026</td>
+          <td><strong>Estrategia de pruebas del Acta</strong><br><strong>Listado de módulos</strong><br><strong>Hitos del proyecto</strong></td>
+          <td>Se especificaron las pruebas por nivel y los escenarios críticos, con atención a FIFO y concurrencia, y se vincularon con los hitos sin asignar responsables.</td>
+          <td>
+            Se documentan pruebas unitarias para reglas de acceso, invitaciones y facturación; integración con PostgreSQL para atomicidad, ajustes, asignaciones y conflictos de calendario; pruebas concurrentes de pagos y ajustes sobre una cuenta; y recorridos end-to-end con validación interna de los flujos críticos. El criterio de salida exige que todos los escenarios críticos pasen y que no queden defectos bloqueantes. Los hitos del 28 de diciembre, 19 de enero y 29 de enero ahora reflejan progresivamente pruebas de backend, integración/concurrencia de facturación y QA end-to-end. La cobertura se refiere a flujos críticos, no a cobertura porcentual del código. No se asignaron responsables individuales.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Observación 3.5</strong><br>02/12/2026</td>
+          <td><strong>Especificación (HTML y Markdown)</strong><br><strong>Justificación del stack</strong></td>
+          <td>Se moderaron afirmaciones absolutas para describir mecanismos verificables, límites y condiciones del diseño.</td>
+          <td>
+            Se sustituyeron afirmaciones como «prevención total» de inyección SQL, «consistencia absoluta» y «físicamente imposible» por descripciones de la parametrización de consultas, las claves foráneas compuestas y el uso previsto de bloqueos transaccionales, indicando que su cumplimiento depende de las restricciones habilitadas y de la implementación. También se aclaró que el diseño modular y las herramientas no garantizan por sí solos mantenibilidad, disponibilidad, rendimiento ni ausencia de vulnerabilidades. No se modificó el esquema de base de datos.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Observación 3.6</strong><br>02/12/2026</td>
+          <td><strong>Enfoque de Gestión / Ciclo de Vida del Acta</strong></td>
+          <td>Se reemplazó Scrum adaptado por un enfoque Kanban ligero para reflejar el tamaño del equipo y la incertidumbre técnica.</td>
+          <td>
+            El Acta establece un tablero compartido con tareas priorizadas, estados visibles, trabajo en curso limitado y revisión semanal de prioridades y bloqueos. Se mantienen revisiones quincenales para evaluar el avance y ajustar el plan, junto con los hitos y fechas ya definidos; no se crean sprints. La asignación de responsables se documentó posteriormente en la Observación 3.7.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Observación 3.7</strong><br>02/12/2026</td>
+          <td><strong>Asignación de módulos del Acta</strong></td>
+          <td>Se documentaron los responsables principales de frontend y módulos, manteniendo el trabajo coordinado entre ambos integrantes.</td>
+          <td>
+            Axel Ramos es responsable principal del frontend, Identity &amp; Access y Student Management. Dmytro Cherednichenko es responsable principal de Scheduling, Pedagogic y Billing &amp; Analytics. La división establece referentes, no silos: las interfaces entre módulos, la integración, las pruebas end-to-end y las decisiones transversales se coordinan y revisan en conjunto.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

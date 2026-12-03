@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>IDIOMAR — Módulos, DER y Diccionario de Datos</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --primary: #1E293B;
+      --primary-light: #334155;
+      --brand-orange: #FF7A30;
+      --brand-navy: #465C88;
+      --brand-light: #F8FAFC;
+      --accent-blue: #0284C7;
+      --border-color: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --bg-code: #F1F5F9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.6;
+      color: var(--text-main);
+      background-color: #FFFFFF;
+      padding: 0;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      height: 100vh;
+      min-height: 1000px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 80px 60px 60px 60px;
+      page-break-after: always;
+      break-after: page;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+      border-bottom: 4px solid var(--brand-orange);
+    }
+
+    .cover-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 20px;
+    }
+
+    .cover-header .institution {
+      font-size: 13pt;
+      font-weight: 800;
+      color: var(--brand-navy);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .cover-header .academic-year {
+      font-size: 10.5pt;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cover-main {
+      margin: auto 0;
+    }
+
+    .brand-logo-badge {
+      display: inline-block;
+      font-size: 38pt;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 15px;
+    }
+
+    .brand-logo-badge .idiom {
+      color: var(--text-main);
+    }
+
+    .brand-logo-badge .ar {
+      color: var(--brand-orange);
+    }
+
+    .cover-title {
+      font-size: 27pt;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+      margin-bottom: 15px;
+    }
+
+    .cover-subtitle {
+      font-size: 14pt;
+      font-weight: 500;
+      color: var(--brand-navy);
+      margin-bottom: 30px;
+      line-height: 1.4;
+    }
+
+    .cover-tags {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 9.5pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-primary {
+      background-color: #FFF3ED;
+      color: var(--brand-orange);
+      border: 1px solid #FFD8C4;
+    }
+
+    .tag-secondary {
+      background-color: #EEF2F6;
+      color: var(--brand-navy);
+      border: 1px solid #CBD5E1;
+    }
+
+    .cover-footer {
+      border-top: 2px solid var(--border-color);
+      padding-top: 25px;
+    }
+
+    .meta-box h4 {
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .meta-box p {
+      font-size: 13pt;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Content Layout */
+    .content-wrapper {
+      padding: 40px 50px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--primary);
+      font-weight: 700;
+      line-height: 1.3;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h1 {
+      font-size: 20pt;
+      border-bottom: 2px solid var(--brand-orange);
+      padding-bottom: 8px;
+      margin-top: 40px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 16pt;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 6px;
+      margin-top: 35px;
+      margin-bottom: 15px;
+    }
+
+    h3 {
+      font-size: 13pt;
+      margin-top: 25px;
+      margin-bottom: 10px;
+      color: var(--brand-navy);
+    }
+
+    h4 {
+      font-size: 11pt;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 14px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-left: 24px;
+      margin-bottom: 16px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Diagrams Cards */
+    .diagram-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 25px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      page-break-inside: avoid;
+      break-inside: avoid;
+      text-align: center;
+    }
+
+    .diagram-caption {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: var(--brand-navy);
+      margin-top: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .mermaid {
+      display: flex;
+      justify-content: center;
+      margin: 10px auto;
+    }
+
+    .mermaid svg {
+      max-width: 100% !important;
+      height: auto !important;
+    }
+
+    .c4-diagram-title {
+      font-size: 13.5pt;
+      font-weight: 800;
+      color: #1E293B;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 15px;
+    }
+
+    .first-diagram-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 10px auto;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0 25px 0;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: #1E293B;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:nth-child(even) {
+      background-color: #F8FAFC;
+    }
+
+    tr:hover {
+      background-color: #F1F5F9;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 8pt;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .badge-pk {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+
+    .badge-fk {
+      background-color: #E0E7FF;
+      color: #3730A3;
+      border: 1px solid #C7D2FE;
+    }
+
+    .badge-type {
+      background-color: #F1F5F9;
+      color: #334155;
+      border: 1px solid #E2E8F0;
+    }
+
+    .badge-check {
+      background-color: #DCFCE7;
+      color: #166534;
+      border: 1px solid #BBF7D0;
+    }
+
+    /* Code & Pre */
+    pre {
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--brand-navy);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 18px 0;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      line-height: 1.45;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9pt;
+      background-color: var(--bg-code);
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: #C2410C;
+    }
+
+    pre code {
+      padding: 0;
+      background-color: transparent;
+      color: #1E293B;
+    }
+
+    .callout {
+      background-color: #FFF7ED;
+      border-left: 4px solid var(--brand-orange);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 20px 0;
+      font-size: 10pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .callout h5 {
+      color: #C2410C;
+      font-size: 10.5pt;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    /* Print Setup */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 15mm 15mm 15mm 15mm;
+      }
+
+      body {
+        font-size: 9.5pt;
+        background: #FFFFFF;
+      }
+
+      .content-wrapper {
+        padding: 0;
+        max-width: 100%;
+      }
+
+      .cover-page {
+        height: 100%;
+        min-height: 260mm;
+        padding: 40mm 20mm 20mm 20mm;
+      }
+
+      .page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      h1, h2, h3, h4 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      .diagram-card, pre, tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      /* Let long tables continue on the next page, with their title kept attached. */
+      table {
+        page-break-inside: auto;
+        break-inside: auto;
+      }
+
+      h4 + p {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+  </style>
+  <script src="/tmp/mermaid.min.js"></script>
+  <script>
+    if (typeof mermaid === 'undefined') {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
+      document.head.appendChild(s);
+    }
+    document.addEventListener("DOMContentLoaded", function() {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        themeVariables: {
+          fontFamily: 'Inter, -apple-system, sans-serif',
+          primaryColor: '#F1F5F9',
+          primaryTextColor: '#0F172A',
+          primaryBorderColor: '#465C88',
+          lineColor: '#465C88',
+          secondaryColor: '#FFF3ED',
+          tertiaryColor: '#FFFFFF',
+          fontSize: '13px'
+        },
+        er: { useMaxWidth: true },
+        flowchart: { useMaxWidth: true, htmlLabels: true }
+      });
+    });
+  </script>
+</head>
+<body>
+  <div class="content-wrapper">
+    <h1>IDIOMAR — Módulos, DER y Diccionario de Datos</h1>
+
+    <h1 id="sec-1">1. Listado de módulos a desarrollar</h1>
+    <p>Los módulos se organizan por responsabilidad funcional, junto con los servicios de infraestructura compartidos.</p>
+
+    <h3>1.1 Identity & Access Module (Módulo de Identidad y Accesos)</h3>
+    <p>
+      <strong>Responsabilidad de Dominio:</strong> Centraliza el registro e inicio de sesión de cuentas, la emisión y validación de tokens de sesión (JWT), la asignación de roles y las políticas de control de acceso basadas en roles (RBAC: <em>Tutor</em> y <em>Student</em>). La gestión del ciclo de vida del perfil de estudiante corresponde al módulo de Gestión de Alumnos.
+    </p>
+    <ul>
+      <li><strong>Autenticación del MVP:</strong> Permite registro e inicio de sesión local mediante email y contraseña hasheada (Argon2/Bcrypt), con emisión y validación de JWT. Google Identity Services (OAuth 2.0) es una integración futura, fuera del MVP; las columnas opcionales existentes conservan el punto de extensión.</li>
+      <li><strong>Registro de Tutores:</strong> La opción «Registrarse como tutor» inicia un formulario de alta local separado; al completarlo, el servidor crea la cuenta con rol <code>tutor</code> y su <code>tutor_profile</code>. El alta de estudiantes sigue realizándose mediante invitación.</li>
+      <li><strong>Cuenta sin Invitación:</strong> Toda cuenta creada fuera del formulario de tutores recibe del servidor el rol <code>student</code>. Sin una invitación aceptada, el usuario solo ve una pantalla limitada que le indica que contacte a un tutor o solicite una invitación. No se crea <code>student_profiles</code> ni se habilita el acceso a la aplicación de alumno hasta que acepte una invitación válida. El rol por sí solo no concede acceso; ni su valor ni los controles de la interfaz sustituyen la autorización.</li>
+      <li><strong>Guardias de Seguridad:</strong> Provee <em>Guards</em> e interceptores en NestJS que validan la firma criptográfica del JWT y autorizan cada endpoint en el servidor. Las rutas de alumno requieren tanto el rol correspondiente como un <code>student_profile</code> aceptado; las rutas de tutor requieren un <code>tutor_profile</code>. Los recursos se limitan al usuario autenticado y a sus relaciones registradas.</li>
+    </ul>
+
+    <h3>1.2 Student Management Module (Módulo de Gestión de Alumnos)</h3>
+    <p>
+      <strong>Responsabilidad de Dominio:</strong> Administra la relación operativa entre el tutor y sus alumnos: invitación y alta, mantenimiento de su perfil académico y tarifario, y archivado o reactivación, sin sustituir la autenticación ni la autorización transversal.
+    </p>
+    <ul>
+      <li><strong>Invitaciones y Alta:</strong> El tutor crea una invitación con email, idioma meta y tarifa horaria, y el sistema genera un código aleatorio de un solo uso, que el tutor comparte directamente con el alumno fuera de la plataforma. Para aceptarla, una cuenta local con rol <code>student</code> debe ingresar ese código y su email normalizado debe coincidir con <code>invitee_email</code>; en el MVP no se verifica el email por correo. Así, conocer el email invitado no basta para aceptar la invitación. Las invitaciones vencen a las 48 horas; las vencidas se marcan <code>expired</code> y no se aceptan. La aceptación crea el perfil con los datos aprobados, marca la invitación como <code>accepted</code> y las demás invitaciones vigentes al mismo email como <code>superseded</code>, todo dentro de una transacción. Cada usuario puede tener un único perfil de estudiante.</li>
+      <li><strong>Edición del Perfil y Tarifa:</strong> El tutor puede mantener el idioma objetivo, nivel CEFR, objetivos de aprendizaje y tarifa del alumno en <code>student_profiles</code>. En el MVP, la moneda permanece en USD. Un cambio de tarifa se aplica solo a cargos creados posteriormente; no modifica los cargos históricos, cuyos importes se conservan en <code>charges</code> y se corrigen únicamente mediante <code>charge_adjustments</code>.</li>
+      <li><strong>Archivado y Reactivación:</strong> El tutor cambia <code>student_profiles.status</code> entre <code>active</code> y <code>archived</code>. El archivado es organizativo: retira al alumno de las listas activas del tutor, pero no bloquea nuevas clases o tareas ni cambia el acceso del alumno. No elimina el perfil ni su historial académico o financiero.</li>
+      <li><strong>Borrado y Datos Personales:</strong> Los perfiles de tutores y alumnos no se eliminan: las claves foráneas usan <code>ON DELETE RESTRICT</code>, sin distinguir entre alumnos activos y archivados. Para atender una solicitud de eliminación de datos personales (Ley 25.326), la operación <code>anonymizeStudent</code> reemplaza los datos identificables del alumno, como nombre, email (también en sus invitaciones) y credenciales, y conserva el historial financiero y sus vínculos de auditoría.</li>
+      <li><strong>Acceso por Pertenencia:</strong> El tutor administra únicamente perfiles cuyo <code>student_profiles.tutor_id</code> coincide con su identidad autenticada; cada alumno conserva acceso a su propio perfil y registros. Esta regla se aplica en todas las consultas y operaciones del backend.</li>
+    </ul>
+
+    <h3>1.3 Scheduling Module (Módulo de Gestión de Clases y Calendario)</h3>
+    <p>
+      <strong>Responsabilidad de Dominio:</strong> Administra el ciclo de vida completo de las sesiones pedagógicas (agendamiento, reprogramación, cancelación y ejecución), resolviendo la sincronización temporal y espacial de cada encuentro.
+    </p>
+    <ul>
+      <li><strong>Normalización Horaria (Timezone Handling):</strong> Al tratarse de tutorías transnacionales, almacena todos los horarios en UTC mediante el tipo nativo <code>TIMESTAMPTZ</code> de PostgreSQL, asociándolos a la zona horaria del usuario registrada bajo el estándar IANA (ej. <code>America/Argentina/Buenos_Aires</code>, <code>Europe/Madrid</code>). Esto previene desfasajes por cambio de horario de verano (<em>Daylight Saving Time - DST</em>).</li>
+      <li><strong>Calendario Interno del MVP:</strong> Las clases se programan, reprograman y consultan en el calendario de IDIOMAR. El tutor puede ingresar manualmente un enlace de videollamada en <code>meeting_url</code>. No se realizan llamadas a Google Calendar ni se generan salas Meet en el MVP.</li>
+      <li><strong>Integraciones Futuras (fuera del MVP):</strong> La sincronización con Google Calendar, la disponibilidad FreeBusy y la creación automática de enlaces Google Meet quedan postergadas. Las columnas opcionales existentes permiten incorporar estas integraciones posteriormente; la prevención de solapamientos entre clases de IDIOMAR sigue activa mediante el trigger de PostgreSQL.</li>
+      <li><strong>Cancelación y Reprogramación:</strong> Una cancelación marca la clase original como <code>canceled</code> sin eliminar ni sobrescribir la fila, y registra fecha, usuario que la solicitó y motivo informado. Reprogramar cancela la clase original y crea una nueva fila en <code>lessons</code> enlazada mediante <code>rescheduled_from_lesson_id</code>; ambas operaciones se confirman en una transacción y el vínculo debe corresponder al mismo estudiante.</li>
+      <li><strong>Política de Cancelación:</strong> Cada tutor configura un plazo de aviso para cancelaciones pagadas, con valor inicial de 24 horas. El plazo vigente al reservar se copia a la clase y se informa al estudiante. Si el estudiante cancela o reprograma cuando queda un tiempo igual o menor al plazo configurado (<code>canceled_at &gt;= start_time - paid_cancellation_cutoff_hours * INTERVAL '1 hour'</code>), se genera un cargo equivalente al precio íntegro de la sesión (<code>hourly_rate × duration_minutes / 60</code>); si cancela o reprograma antes de ese umbral no se cobra. Las cancelaciones y reprogramaciones iniciadas por el tutor no generan cargo.</li>
+      <li><strong>Prevención de Solapamientos Internos:</strong> Antes de guardar una clase nueva o reprogramada, el trigger de PostgreSQL <code>trg_lessons_prevent_tutor_overlap</code> obtiene el tutor desde <code>student_profiles</code>, bloquea su fila en <code>tutor_profiles</code> y comprueba los intervalos de las demás clases no canceladas. Los intervalos se interpretan como <code>[inicio, fin)</code>, por lo que dos clases consecutivas sí pueden compartir el límite. Un conflicto rechaza la operación con SQLSTATE <code>23P01</code>; el backend lo traduce a HTTP <code>409 Conflict</code> para mostrar un aviso inmediato. El bloqueo serializa las reservas simultáneas del mismo tutor.</li>
+      <li><strong>Alcance de Asignación:</strong> La reasignación de estudiantes a otro tutor no forma parte del alcance de esta versión.</li>
+      <li><strong>Flujo de Ejecución y Cierre:</strong> Al finalizar una clase, el tutor registra la retroalimentación y el resumen pedagógico (<code>lesson_summary</code>). Una clase solo puede marcarse como <code>completed</code> después de su hora de fin (<code>start_time</code> + <code>duration_minutes</code>); el backend valida esta regla con la hora del servidor. La actualización de <code>lessons.status</code> a <code>completed</code> y la creación del cargo se realizan en una transacción SQL. Las cancelaciones o reprogramaciones tardías iniciadas por el estudiante también se registran transaccionalmente con un cargo <code>late_cancellation</code>; las cancelaciones y reprogramaciones del tutor no generan cargos.</li>
+    </ul>
+
+    <h3>1.4 Pedagogic Module (Módulo Pedagógico y Vocabulario)</h3>
+    <p>
+      <strong>Responsabilidad de Dominio:</strong> Organiza los artefactos de aprendizaje del alumno —tareas (<em>homework</em>) y vocabulario (<em>Glossary Deck</em>)— para apoyar la continuidad pedagógica entre clases.
+    </p>
+    <ul>
+      <li><strong>Ciclo de Vida de Tareas (<code>homework</code>):</strong>
+        <ol>
+          <li><em>Asignación:</em> El tutor crea la consigna con título, instrucciones en formato Markdown y fecha límite de entrega (<code>due_date</code>), vinculada obligatoriamente a una clase del alumno (estado inicial: <code>pending</code>).</li>
+          <li><em>Entrega:</em> El alumno ingresa la resolución en texto o adjunta enlaces externos (Google Docs/Drive), marcando la tarea como entregada (estado: <code>submitted</code>) con marca de tiempo precisa (<code>submitted_at</code>).</li>
+          <li><em>Corrección y Devolución:</em> El tutor revisa el trabajo, redacta su retroalimentación pedagógica (<code>teacher_feedback</code>) y aprueba la entrega (estado: <code>reviewed</code>, con marca de tiempo <code>reviewed_at</code>).</li>
+        </ol>
+      </li>
+      <li><strong>Glosario de Vocabulario (<code>vocabulary_items</code>):</strong> Registra términos, expresiones idiomáticas y colocaciones introducidas en cada sesión, acompañados de su traducción al idioma nativo y oraciones de contexto pedagógico. El repaso es manual: el alumno revisa los términos en estado <code>learning</code>, los marca como <code>mastered</code> para retirarlos de la lista de repaso y puede devolverlos a <code>learning</code>. <code>review_count</code> registra la cantidad de repasos, pero no determina fechas ni intervalos. La repetición espaciada queda fuera del MVP.</li>
+    </ul>
+
+    <h3>1.5 Billing &amp; Analytics Module (Módulo de Facturación y Cuenta Corriente)</h3>
+    <p>
+      <strong>Responsabilidad de Dominio:</strong> Controla la gestión financiera y de cuenta corriente de los alumnos mediante un modelo de doble capa: registro inmutable de transacciones y cálculo atómico de balance disponible.
+    </p>
+    <ul>
+      <li><strong>Moneda única del MVP:</strong> El MVP opera exclusivamente en USD. El backend normaliza el valor recibido y rechaza cualquier código distinto de <code>USD</code>; las restricciones <code>CHECK</code> de PostgreSQL aplican la misma regla en todas las columnas de moneda. Se conservan los campos de moneda y las claves compuestas como base técnica para una futura ampliación, pero los pagos multimoneda quedan fuera del MVP. Habilitarlos requerirá relajar las restricciones <code>CHECK</code> de USD y adaptar la lógica de negocio.</li>
+      <li><strong>Generación Inmutable de Cargos (<code>charges</code>):</strong> El cargo <code>completed_lesson</code> se crea al completar una clase. Si el estudiante cancela o reprograma dentro del plazo configurado, se registra en la misma transacción un cargo <code>late_cancellation</code> por el precio íntegro. Las cancelaciones y reprogramaciones iniciadas por el tutor no generan cargo. El monto original queda congelado y cada clase tiene como máximo un cargo base. Si el importe calculado es cero (alumno con tarifa de USD 0), no se crea ningún cargo: la clase se completa o cancela normalmente y sus horas completadas se contabilizan en el tablero.</li>
+      <li><strong>Correcciones de Cargos (<code>charge_adjustments</code>):</strong> Los cargos no se modifican ni eliminan. Un registro append-only con importe firmado, tipo, motivo, tutor y fecha corrige o revierte su saldo. El importe neto exigible es <code>charges.amount_due + SUM(charge_adjustments.amount_delta)</code>. Para deshacer una finalización errónea, el tutor devuelve la clase a <code>scheduled</code> y registra un ajuste negativo que lleva el saldo neto a cero en la misma transacción. Si luego se completa correctamente, un ajuste positivo restaura el importe aplicable sin insertar un segundo cargo base. Lo mismo ocurre si la clase revertida termina en una cancelación tardía del alumno: un ajuste positivo, con ese motivo y a nombre del tutor del alumno, restaura el precio íntegro. El cargo original conserva su tipo <code>completed_lesson</code>; el motivo del ajuste y el estado <code>canceled</code> de la clase reflejan lo ocurrido.</li>
+      <li><strong>Reportes Opcionales de Pago (<code>payment_reports</code>):</strong> El alumno puede reportar voluntariamente que realizó una transferencia fuera de plataforma (PayPal, Wise, transferencia bancaria local), indicando monto, moneda, canal y referencia. Este reporte queda en estado <code>pending</code> y no altera los saldos hasta que el tutor lo verifique.</li>
+      <li><strong>Pagos Verificados (<code>payments</code>):</strong> Representa el hecho financiero inmutable. Solo el tutor puede asentar un pago tras verificar el ingreso del dinero en su cuenta bancaria o billetera virtual. Puede vincularse a un reporte previo o registrarse de forma directa.</li>
+      <li><strong>Asignación FIFO Estricta (<code>payment_allocations</code>):</strong> Los fondos verificados se imputan por FIFO a los cargos más antiguos, considerando su importe neto tras ajustes. Las asignaciones actuales se recalculan transaccionalmente si un cargo cambia; los pagos verificados originales permanecen inmutables. Una clase solo se considera saldada al cubrir su importe neto completo.</li>
+      <li><strong>Estado de Pago de los Cargos:</strong> El estado no se almacena; se obtiene al comparar las imputaciones vigentes de <code>payment_allocations</code> con el importe neto del cargo. Es <em>Pagado</em> cuando lo cubren por completo y <em>Pendiente</em> en caso contrario. Un cargo puede quedar <em>Pagado</em> en la misma transacción que lo crea, si el crédito disponible del alumno alcanza, o más adelante, cuando el tutor registra un pago que permite cubrirlo por FIFO. Un cargo revertido por completo (importe neto cero) no muestra estado de pago, porque no hay importe exigible; tampoco lo muestra una clase sin cargo. El estado <em>Vencido</em> y los paquetes de clases quedan fuera del MVP: los cargos no tienen fecha de vencimiento y no se modelan paquetes.</li>
+      <li><strong>Cuenta Corriente Transaccional (<code>student_billing_accounts</code>):</strong> Al reducirse un cargo ya pagado, el flujo de facturación previsto libera asignaciones, las redistribuye por FIFO y registra cualquier remanente como <code>unallocated_credit</code>. Para serializar cambios sobre una cuenta, el diseño requiere que el servicio cree la fila si falta y la bloquee con <code>SELECT ... FOR UPDATE</code> dentro de una transacción interactiva de Prisma, antes de modificar ajustes o asignaciones. Los bloqueos se mantienen hasta el commit; las operaciones deben procesar los cargos en orden FIFO.</li>
+      <li><strong>Indicadores del Tablero del Tutor:</strong> El panel muestra (1) horas dictadas en el mes: suma de <code>lessons.duration_minutes / 60</code> para clases con <code>status = 'completed'</code> y <code>start_time</code> dentro del mes; (2) cargos netos devengados en el mes: suma de <code>charges.amount_due</code> para cargos con <code>charged_at</code> en el período, neta de sus <code>charge_adjustments.amount_delta</code>; y (3) tareas pendientes de corrección: conteo de <code>homework</code> con <code>status = 'submitted'</code>. Los tres indicadores se limitan a los alumnos del tutor mediante <code>student_profiles.tutor_id</code> y se expresan en USD. El indicador financiero mide cargos devengados, no pagos cobrados: no suma <code>payments</code> ni <code>payment_allocations</code>. Se usa el neto vigente del cargo, por lo que un ajuste posterior puede modificar el total atribuido al mes de origen.</li>
+    </ul>
+
+    <h3>1.6 Servicios de Infraestructura Compartida</h3>
+    <ul>
+      <li><strong><code>Notification Service</code> (Servicio de Notificaciones):</strong> En el MVP presenta avisos dentro de la plataforma derivados de clases, tareas y pagos existentes; no mantiene una bandeja persistente de notificaciones. El envío de emails transaccionales mediante <strong>Resend</strong> es una integración futura, fuera del MVP, que puede añadirse detrás de este límite de servicio.</li>
+      <li><strong><code>Data Access Layer</code> (Capa de Acceso a Datos y Persistencia con Prisma ORM):</strong> Centraliza la definición declarativa de esquemas mediante <code>schema.prisma</code>, gestiona el pool de conexiones hacia PostgreSQL y provee tipos estáticos en tiempo de compilación con migraciones versionadas mediante <code>prisma migrate</code>. Los bloqueos definidos en triggers se ejecutan directamente en PostgreSQL. Para los bloqueos explícitos del diseño, las operaciones deben usar <code>$queryRaw</code> o <code>$executeRaw</code> con plantillas etiquetadas dentro de una transacción interactiva. Los valores deben enviarse como parámetros y los identificadores mantenerse fijos; la revisión del código debe comprobar que no se concatenen entradas ni se usen variantes <code>*Unsafe</code>.</li>
+    </ul>
+
+    <h3>Pruebas Transversales</h3>
+    <p>Las pruebas acompañan a los módulos y no son un módulo de negocio adicional:</p>
+    <ul>
+      <li>Pruebas unitarias para roles y pertenencia, invitaciones con código de un solo uso, coincidencia de email normalizado y vencimiento, archivado organizativo, tarifas futuras, tareas, cargos y reglas FIFO sobre saldos netos, incluidos ajustes y crédito no imputado.</li>
+      <li>Pruebas de integración con PostgreSQL para transacciones de lecciones y cargos, pagos, ajustes, recálculo de asignaciones, reversiones ante fallos e integridad del calendario.</li>
+      <li>Pruebas de concurrencia sobre operaciones simultáneas de pago y ajuste para confirmar que los bloqueos preserven asignaciones y saldos sin duplicados, sobreasignación ni pérdida de crédito.</li>
+      <li>Pruebas end-to-end y validación interna de invitación, roles, agendamiento, cierre de lección, tareas, cargo, pago FIFO y ajustes; todos los escenarios críticos deben pasar sin defectos bloqueantes.</li>
+    </ul>
+
+
+    <div class="page-break"></div>
+
+    <h1 id="sec-2">2. Diagrama Entidad-Relación (DER)</h1>
+    <p>El siguiente diagrama presenta las entidades, atributos y relaciones del modelo de datos de IDIOMAR.</p>
+
+    <div class="diagram-card">
+      <pre class="mermaid">
+erDiagram
+    USERS ||--o| STUDENT_PROFILES : "has"
+    USERS ||--o| TUTOR_PROFILES : "has"
+    USERS o|--o{ STUDENT_INVITATIONS : "accepts"
+    TUTOR_PROFILES ||--o{ STUDENT_PROFILES : "mentors"
+    TUTOR_PROFILES ||--o{ STUDENT_INVITATIONS : "issues"
+    
+    STUDENT_PROFILES ||--o{ LESSONS : "attends"
+    USERS o|--o{ LESSONS : "cancels"
+    LESSONS o|--o| LESSONS : "rescheduled from"
+    
+    STUDENT_PROFILES ||--o{ CHARGES : "owes"
+    LESSONS ||--o| CHARGES : "creates"
+    CHARGES ||--o{ CHARGE_ADJUSTMENTS : "adjusted by"
+    TUTOR_PROFILES ||--o{ CHARGE_ADJUSTMENTS : "records"
+    STUDENT_PROFILES ||--o{ PAYMENT_REPORTS : "may report"
+    TUTOR_PROFILES o|--o{ PAYMENT_REPORTS : "resolves"
+    STUDENT_PROFILES ||--o{ PAYMENTS : "has confirmed"
+    TUTOR_PROFILES ||--o{ PAYMENTS : "records"
+    PAYMENT_REPORTS o|--o| PAYMENTS : "may be confirmed as"
+    PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : "funds"
+    CHARGES ||--o{ PAYMENT_ALLOCATIONS : "settled by"
+    STUDENT_PROFILES ||--o{ STUDENT_BILLING_ACCOUNTS : "has currency credit"
+
+    LESSONS ||--o{ HOMEWORK : "assigns"
+    LESSONS ||--o{ VOCABULARY_ITEMS : "introduces"
+    STUDENT_PROFILES ||--o{ HOMEWORK : "completes"
+    STUDENT_PROFILES ||--o{ VOCABULARY_ITEMS : "learns"
+
+    USERS {
+        uuid id PK
+        string email UK
+        string password_hash "required for MVP local auth"
+        string google_id UK "nullable, future Google sign-in"
+        string auth_provider "local in MVP; google future"
+        string full_name
+        string role "tutor | student"
+        string timezone "IANA timezone e.g. America/Argentina/Buenos_Aires"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    STUDENT_PROFILES {
+        uuid user_id PK, FK
+        uuid tutor_id FK
+        string target_language
+        string cefr_level "VARCHAR(2), A1 to C2"
+        decimal hourly_rate "Agreed rate used for new charges"
+        string currency "USD in MVP; future multi-currency"
+        text learning_goals "nullable"
+        string status "active | archived"
+    }
+
+    STUDENT_INVITATIONS {
+        uuid id PK
+        uuid tutor_id FK
+        string invitee_email "normalized email"
+        string code_hash UK "SHA-256 of single-use code"
+        string target_language
+        decimal hourly_rate
+        string currency
+        string status "pending | accepted | revoked | superseded | expired"
+        timestamp created_at
+        timestamp expires_at
+        uuid accepted_by_user_id FK "nullable"
+        timestamp accepted_at "nullable"
+        timestamp updated_at
+    }
+
+    TUTOR_PROFILES {
+        uuid user_id PK, FK
+        text bio "nullable"
+        decimal default_hourly_rate "nullable"
+        string default_currency "USD in MVP; future multi-currency"
+        text payment_instructions "e.g. PayPal email, bank IBAN, payment notes"
+        text google_refresh_token "nullable; future Google Calendar integration"
+        string google_calendar_id "future Google Calendar integration"
+        int paid_cancellation_cutoff_hours "default 24; configurable"
+    }
+
+    CHARGES {
+        uuid id PK
+        uuid lesson_id FK, UK
+        uuid student_id FK
+        string charge_type "completed_lesson | late_cancellation"
+        decimal amount_due
+        string currency
+        timestamp charged_at
+    }
+
+    CHARGE_ADJUSTMENTS {
+        uuid id PK
+        uuid charge_id FK
+        string adjustment_type "correction | reversal"
+        decimal amount_delta "signed"
+        text reason
+        uuid created_by_tutor_id FK
+        timestamp created_at
+    }
+
+    PAYMENT_REPORTS {
+        uuid id PK
+        uuid student_id FK
+        decimal reported_amount "nullable"
+        string reported_currency "nullable"
+        string payment_method "nullable"
+        text student_note "nullable"
+        string status "pending | recorded | dismissed"
+        timestamp created_at
+        uuid resolved_by_tutor_id FK "nullable"
+        timestamp resolved_at "nullable"
+        text tutor_note "nullable"
+    }
+
+    PAYMENTS {
+        uuid id PK
+        uuid student_id FK
+        uuid payment_report_id FK, UK "nullable"
+        uuid verified_by_tutor_id FK
+        decimal verified_amount
+        string currency
+        string payment_method "nullable"
+        timestamp verified_at
+        text tutor_note "nullable"
+    }
+
+    PAYMENT_ALLOCATIONS {
+        uuid payment_id PK, FK
+        uuid charge_id PK, FK
+        uuid student_id FK
+        string currency
+        decimal amount_applied
+        timestamp allocated_at
+        timestamp updated_at
+    }
+
+    STUDENT_BILLING_ACCOUNTS {
+        uuid student_id PK, FK
+        string currency PK
+        decimal unallocated_credit "transactionally maintained summary"
+        timestamp updated_at
+    }
+
+    LESSONS {
+        uuid id PK
+        uuid student_id FK
+        uuid rescheduled_from_lesson_id FK "nullable, same student"
+        timestamp start_time
+        int duration_minutes
+        string status "scheduled | completed | canceled"
+        int paid_cancellation_cutoff_hours "snapshot at booking"
+        timestamp canceled_at "nullable"
+        uuid canceled_by_user_id FK "nullable"
+        text cancellation_reason "nullable"
+        string meeting_url "manually entered external meeting URL"
+        string google_event_id "nullable; future Google Calendar integration"
+        text lesson_summary
+        timestamp created_at
+    }
+
+    HOMEWORK {
+        uuid id PK
+        uuid lesson_id FK "required, same student"
+        uuid student_id FK
+        text title
+        text instructions
+        date due_date
+        string status "pending | submitted | reviewed"
+        text student_submission "Text or links to Google Docs/Drive"
+        text teacher_feedback
+        timestamp submitted_at "nullable"
+        timestamp reviewed_at "nullable"
+        timestamp created_at
+    }
+
+    VOCABULARY_ITEMS {
+        uuid id PK
+        uuid student_id FK
+        uuid lesson_id FK "required, same student"
+        string term
+        string translation
+        text context_sentence
+        string category "e.g. grammar, travel, business"
+        string mastery_status "new | learning | mastered"
+        int review_count "default 0"
+        timestamp created_at
+    }
+
+      </pre>
+      <div class="diagram-caption">Figura 1: Diagrama Entidad-Relación (DER) del modelo de datos de IDIOMAR</div>
+    </div>
+    <div class="page-break"></div>
+
+    <h1 id="sec-3">3. Diccionario de Datos</h1>
+    <p>
+      Esta sección describe los tipos de datos, reglas de nulabilidad, restricciones y función de las columnas de cada entidad.
+    </p>
+
+    <h3>3.1 Tipos Enumerados y Dominios de Valores Permitidos</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre del Enum / Restricción</th>
+          <th>Valores Permitidos</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>user_role</code></td>
+          <td><code>'tutor'</code>, <code>'student'</code></td>
+          <td>Rol del usuario utilizado por los <em>guards</em> de autorización RBAC.</td>
+        </tr>
+        <tr>
+          <td><code>auth_provider</code></td>
+          <td><code>'local'</code>, <code>'google'</code></td>
+          <td>Proveedor de identidad que validó el acceso del usuario.</td>
+        </tr>
+        <tr>
+          <td><code>student_status</code></td>
+          <td><code>'active'</code>, <code>'archived'</code></td>
+          <td>Estado de gestión pedagógica del alumno (activo o archivado).</td>
+        </tr>
+        <tr>
+          <td><code>student_invitation_status</code></td>
+          <td><code>'pending'</code>, <code>'accepted'</code>, <code>'revoked'</code>, <code>'superseded'</code>, <code>'expired'</code></td>
+          <td>Estado del ciclo de vida de una invitación a un alumno.</td>
+        </tr>
+        <tr>
+          <td><code>cefr_level</code></td>
+          <td><code>'A1'</code>, <code>'A2'</code>, <code>'B1'</code>, <code>'B2'</code>, <code>'C1'</code>, <code>'C2'</code></td>
+          <td>Nivel de dominio según el Marco Común Europeo de Referencia para las lenguas.</td>
+        </tr>
+        <tr>
+          <td><code>lesson_status</code></td>
+          <td><code>'scheduled'</code>, <code>'completed'</code>, <code>'canceled'</code></td>
+          <td>Estado operativo de una sesión de clase.</td>
+        </tr>
+        <tr>
+          <td><code>charge_type</code></td>
+          <td><code>'completed_lesson'</code>, <code>'late_cancellation'</code></td>
+          <td>Origen del cargo: clase completada o cancelación/reprogramación tardía iniciada por el estudiante.</td>
+        </tr>
+        <tr>
+          <td><code>charge_adjustment_type</code></td>
+          <td><code>'correction'</code>, <code>'reversal'</code></td>
+          <td>Corrección firmada del saldo de un cargo o reversión completa.</td>
+        </tr>
+        <tr>
+          <td><code>homework_status</code></td>
+          <td><code>'pending'</code>, <code>'submitted'</code>, <code>'reviewed'</code></td>
+          <td>Progresión del ciclo pedagógico de una tarea asignada.</td>
+        </tr>
+        <tr>
+          <td><code>payment_report_status</code></td>
+          <td><code>'pending'</code>, <code>'recorded'</code>, <code>'dismissed'</code></td>
+          <td>Estado de verificación del aviso de pago emitido por el estudiante.</td>
+        </tr>
+        <tr>
+          <td><code>mastery_status</code></td>
+          <td><code>'new'</code>, <code>'learning'</code>, <code>'mastered'</code></td>
+          <td>Nivel de asimilación y retención del término en el mazo de vocabulario.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>3.2 Especificación Tabular de Entidades</h3>
+    <p><strong>Regla común para los códigos de moneda:</strong> En el MVP, los campos <code>tutor_profiles.default_currency</code>, <code>student_profiles.currency</code>, <code>student_invitations.currency</code>, <code>charges.currency</code>, <code>payment_reports.reported_currency</code>, <code>payments.currency</code>, <code>payment_allocations.currency</code> y <code>student_billing_accounts.currency</code> admiten únicamente <code>USD</code>; <code>reported_currency</code> también puede ser <code>NULL</code>. El backend normaliza el código recibido y rechaza cualquier valor distinto de <code>USD</code>, y PostgreSQL aplica la misma regla con restricciones <code>CHECK</code>. Se conservan las columnas y claves compuestas como base técnica para futuras monedas, pero la facturación multimoneda queda fuera del MVP y su habilitación requerirá relajar estas restricciones y adaptar la lógica de negocio.</p>
+
+    <h4>Tabla: <code>users</code></h4>
+    <p>Centraliza las identidades del sistema. El MVP utiliza credenciales locales mediante contraseña; la federación OAuth con Google queda reservada como integración futura.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador universal único e inmutable del usuario.</td>
+        </tr>
+        <tr>
+          <td><code>email</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">UNIQUE</span></td>
+          <td>—</td>
+          <td>Correo electrónico principal; actúa como identificador de login y se normaliza de forma consistente con <code>student_invitations.invitee_email</code> para comparar invitaciones.</td>
+        </tr>
+        <tr>
+          <td><code>password_hash</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Hash criptográfico de la clave (Argon2/Bcrypt); requerido para cuentas locales del MVP.</td>
+        </tr>
+        <tr>
+          <td><code>google_id</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-pk">UNIQUE</span></td>
+          <td><code>NULL</code></td>
+          <td>Identificador único emitido por Google (<code>sub</code>), reservado para una futura integración de inicio de sesión.</td>
+        </tr>
+        <tr>
+          <td><code>auth_provider</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('local', 'google')</span></td>
+          <td><code>'local'</code></td>
+          <td>Mecanismo de autenticación asignado a la cuenta.</td>
+        </tr>
+        <tr>
+          <td><code>full_name</code></td>
+          <td><span class="badge badge-type">VARCHAR(150)</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Nombre y apellido completo para visualización.</td>
+        </tr>
+        <tr>
+          <td><code>role</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('tutor', 'student')</span></td>
+          <td>—</td>
+          <td>Rol asignado por el servidor al registrarse: <code>tutor</code> desde el formulario de tutores y <code>student</code> en los demás casos. No acredita por sí solo la asociación de un alumno ni concede acceso sin un perfil aceptado.</td>
+        </tr>
+        <tr>
+          <td><code>timezone</code></td>
+          <td><span class="badge badge-type">VARCHAR(50)</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>'UTC'</code></td>
+          <td>Identificador de huso horario estándar IANA (ej. <code>America/Argentina/Buenos_Aires</code>).</td>
+        </tr>
+        <tr>
+          <td><code>created_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Marca de tiempo UTC de creación de la cuenta.</td>
+        </tr>
+        <tr>
+          <td><code>updated_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Marca de tiempo UTC de última actualización de perfil.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>tutor_profiles</code></h4>
+    <p>Extensión de perfil que almacena las preferencias de enseñanza, tarifas base y datos de cobro. Los campos de Google Calendar se conservan para una integración futura, fuera del MVP.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>user_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-fk">FK -> users(id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Vínculo 1:1 con la tabla <code>users</code>.</td>
+        </tr>
+        <tr>
+          <td><code>bio</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Biografía pedagógica y presentación profesional del docente.</td>
+        </tr>
+        <tr>
+          <td><code>default_hourly_rate</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-check">CHECK (>= 0)</span></td>
+          <td><code>NULL</code></td>
+          <td>Tarifa monetaria base utilizada como referencia inicial.</td>
+        </tr>
+        <tr>
+          <td><code>default_currency</code></td>
+          <td><span class="badge badge-type">VARCHAR(3)</span></td>
+          <td>No</td>
+          <td>Solo <code>USD</code> en el MVP</td>
+          <td><code>'USD'</code></td>
+          <td>Moneda base de facturación del tutor.</td>
+        </tr>
+        <tr>
+          <td><code>payment_instructions</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Datos de cobro exhibidos al estudiante (CBU/CVU, alias, PayPal, Wise).</td>
+        </tr>
+        <tr>
+          <td><code>google_refresh_token</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Reservado para la futura sincronización con Google Calendar, fuera del MVP. Si se implementa, el backend cifrará el token con AES-256-GCM y guardará aquí el sobre cifrado; la clave se administrará fuera de la base de datos mediante un gestor de secretos o KMS. La integración deberá borrar el token y solicitar reconexión ante revocación o <code>invalid_grant</code>, sin borrarlo por errores transitorios. No requiere columnas adicionales.</td>
+        </tr>
+        <tr>
+          <td><code>google_calendar_id</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>'primary'</code></td>
+          <td>Identificador del calendario de Google donde se sincronizarían clases en una fase futura; no se utiliza en el MVP.</td>
+        </tr>
+        <tr>
+          <td><code>paid_cancellation_cutoff_hours</code></td>
+          <td><span class="badge badge-type">SMALLINT</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (&gt;= 0)</span></td>
+          <td><code>24</code></td>
+          <td>Plazo de aviso en horas elegido por el tutor; se copia a cada clase al reservar para conservar la política aplicable.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>student_profiles</code></h4>
+    <p>Extensión de perfil que define la relación académica y contractual de cada estudiante con su tutor asignado.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>user_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-fk">FK -> users(id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Vínculo 1:1 con la tabla <code>users</code>.</td>
+        </tr>
+        <tr>
+          <td><code>tutor_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> tutor_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Tutor independiente a cargo de la formación del alumno.</td>
+        </tr>
+        <tr>
+          <td><code>target_language</code></td>
+          <td><span class="badge badge-type">VARCHAR(50)</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Idioma meta que el alumno está estudiando (ej. Español, Alemán).</td>
+        </tr>
+        <tr>
+          <td><code>cefr_level</code></td>
+          <td><span class="badge badge-type">VARCHAR(2)</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-check">CHECK (A1-C2)</span></td>
+          <td><code>'A1'</code></td>
+          <td>Nivel de competencia según el marco MCER.</td>
+        </tr>
+        <tr>
+          <td><code>hourly_rate</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (>= 0)</span></td>
+          <td>—</td>
+          <td>Tarifa horaria pactada, base para liquidar nuevas clases.</td>
+        </tr>
+        <tr>
+          <td><code>currency</code></td>
+          <td><span class="badge badge-type">VARCHAR(3)</span></td>
+          <td>No</td>
+          <td>Solo <code>USD</code> en el MVP</td>
+          <td><code>'USD'</code></td>
+          <td>Moneda acordada en la que se devengan las clases.</td>
+        </tr>
+        <tr>
+          <td><code>learning_goals</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Objetivos pedagógicos particulares o notas docentes.</td>
+        </tr>
+        <tr>
+          <td><code>status</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('active', 'archived')</span></td>
+          <td><code>'active'</code></td>
+          <td>Permite archivar alumnos inactivos sin perder su historial contable.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>student_invitations</code></h4>
+    <p>Invitación persistente enviada por un tutor a un email específico. Puede aceptarla una cuenta local con rol <code>student</code> que ingrese el código de la invitación y cuyo email normalizado coincida con el email invitado; en el MVP no se verifica el email por correo (posible integración futura). Vence a las 48 horas de su creación. Al aceptarla, los datos académicos y tarifarios aprobados por el tutor se copian al perfil del alumno.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador único de la invitación.</td>
+        </tr>
+        <tr>
+          <td><code>tutor_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> tutor_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Tutor que crea y administra la invitación.</td>
+        </tr>
+        <tr>
+          <td><code>invitee_email</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>No</td>
+          <td>Única invitación <code>pending</code> por tutor y email</td>
+          <td>—</td>
+          <td>Dirección normalizada a la que el tutor comparte manualmente la invitación; debe coincidir con el email normalizado de la cuenta local del alumno. No se verifica por correo en el MVP.</td>
+        </tr>
+        <tr>
+          <td><code>code_hash</code></td>
+          <td><span class="badge badge-type">VARCHAR(64)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">UNIQUE</span></td>
+          <td>—</td>
+          <td>Hash SHA-256 del código aleatorio de un solo uso. El código se muestra al tutor solo al crear la invitación; si se pierde, se revoca y se crea otra.</td>
+        </tr>
+        <tr>
+          <td><code>target_language</code></td>
+          <td><span class="badge badge-type">VARCHAR(50)</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Idioma meta que se copia al perfil al aceptar la invitación.</td>
+        </tr>
+        <tr>
+          <td><code>hourly_rate</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (&gt;= 0)</span></td>
+          <td>—</td>
+          <td>Tarifa pactada y aprobada por el tutor, que se copia al perfil del alumno.</td>
+        </tr>
+        <tr>
+          <td><code>currency</code></td>
+          <td><span class="badge badge-type">VARCHAR(3)</span></td>
+          <td>No</td>
+          <td>Solo <code>USD</code> en el MVP</td>
+          <td>—</td>
+          <td>Moneda de la tarifa pactada, copiada al perfil al aceptar.</td>
+        </tr>
+        <tr>
+          <td><code>status</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (pending, accepted, revoked, superseded, expired)</span></td>
+          <td><code>'pending'</code></td>
+          <td>Estado actual. Una invitación vencida no se puede aceptar y se marca <code>expired</code>.</td>
+        </tr>
+        <tr>
+          <td><code>created_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Momento en que se crea y envía la invitación.</td>
+        </tr>
+        <tr>
+          <td><code>expires_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td><code>&gt; created_at</code></td>
+          <td><code>CURRENT_TIMESTAMP + INTERVAL '48 hours'</code></td>
+          <td>Fecha límite de aceptación, 48 horas después de su creación.</td>
+        </tr>
+        <tr>
+          <td><code>accepted_by_user_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-fk">FK -> users(id) ON DELETE RESTRICT</span></td>
+          <td><code>NULL</code></td>
+          <td>Cuenta local autenticada cuyo email normalizado coincide con <code>invitee_email</code> y que aceptó la invitación con el código correcto; no requiere verificación por correo en el MVP.</td>
+        </tr>
+        <tr>
+          <td><code>accepted_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Momento de aceptación; se registra junto con <code>accepted_by_user_id</code>.</td>
+        </tr>
+        <tr>
+          <td><code>updated_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Marca de tiempo UTC de la última transición de estado, actualizada por el servicio.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>lessons</code></h4>
+    <p>Registra las clases particulares programadas, completadas o canceladas de cada estudiante, con auditoría de cancelación y vínculo entre una clase reprogramada y su original. El tutor de la clase se obtiene del perfil asociado al estudiante.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-pk">UNIQUE (id, student_id)</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador de la clase; la clave compuesta respalda los cargos, las tareas y el vocabulario.</td>
+        </tr>
+        <tr>
+          <td><code>student_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> student_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Estudiante que recibe la sesión.</td>
+        </tr>
+        <tr>
+          <td><code>rescheduled_from_lesson_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-fk">FK -> lessons(id, student_id) ON DELETE RESTRICT</span>, máximo una sucesora</td>
+          <td><code>NULL</code></td>
+          <td>Clase anterior que originó esta reserva reprogramada; debe pertenecer al mismo estudiante.</td>
+        </tr>
+        <tr>
+          <td><code>start_time</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Fecha y hora de inicio de la clase almacenada en UTC.</td>
+        </tr>
+        <tr>
+          <td><code>duration_minutes</code></td>
+          <td><span class="badge badge-type">INT</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK IN (30,45,60,90,120)</span></td>
+          <td><code>60</code></td>
+          <td>Duración pactada de la sesión en minutos.</td>
+        </tr>
+        <tr>
+          <td><code>status</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('scheduled','completed','canceled')</span></td>
+          <td><code>'scheduled'</code></td>
+          <td>Estado operativo de la clase en el sistema.</td>
+        </tr>
+        <tr>
+          <td><code>paid_cancellation_cutoff_hours</code></td>
+          <td><span class="badge badge-type">SMALLINT</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (&gt;= 0)</span></td>
+          <td>Copiado desde el perfil del tutor al reservar</td>
+          <td>Plazo congelado para la clase; un cambio posterior del tutor afecta solo nuevas reservas.</td>
+        </tr>
+        <tr>
+          <td><code>canceled_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>Sí</td>
+          <td>Requerido cuando <code>status = 'canceled'</code></td>
+          <td><code>NULL</code></td>
+          <td>Fecha y hora UTC de cancelación.</td>
+        </tr>
+        <tr>
+          <td><code>canceled_by_user_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-fk">FK -> users(id) ON DELETE RESTRICT</span>; requerido cuando <code>status = 'canceled'</code></td>
+          <td><code>NULL</code></td>
+          <td>Usuario que inició la cancelación.</td>
+        </tr>
+        <tr>
+          <td><code>cancellation_reason</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>Requerido cuando <code>status = 'canceled'</code></td>
+          <td><code>NULL</code></td>
+          <td>Motivo informado por quien cancela; una reprogramación se identifica por el vínculo de la nueva clase con su predecesora.</td>
+        </tr>
+        <tr>
+          <td><code>meeting_url</code></td>
+          <td><span class="badge badge-type">VARCHAR(500)</span></td>
+          <td>Sí</td>
+          <td>URL válida</td>
+          <td><code>NULL</code></td>
+          <td>Enlace externo ingresado manualmente por el tutor (por ejemplo, Meet o Zoom); no se genera automáticamente en el MVP.</td>
+        </tr>
+        <tr>
+          <td><code>google_event_id</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Identificador del evento de Google Calendar, reservado para sincronización futura; no se utiliza en el MVP.</td>
+        </tr>
+        <tr>
+          <td><code>lesson_summary</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Resumen pedagógico registrado por el docente tras la clase.</td>
+        </tr>
+        <tr>
+          <td><code>created_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Marca de tiempo de reserva de la clase.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p><strong>Regla de integridad de clases:</strong> <code>trg_lessons_prevent_tutor_overlap</code> rechaza intervalos superpuestos entre clases no canceladas. Para reprogramar, se cancela la clase original con fecha, actor y motivo, y se inserta la nueva clase enlazada mediante <code>rescheduled_from_lesson_id</code> dentro de una transacción. Los campos de auditoría deben estar completos exactamente cuando el estado es <code>canceled</code>. Un conflicto de horario genera SQLSTATE <code>23P01</code>, que el backend convierte en HTTP <code>409 Conflict</code>.</p>
+
+    <h4>Tabla: <code>homework</code></h4>
+    <p>Registra las consignas pedagógicas asignadas a los alumnos, su progreso de entrega y la devolución docente.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador único de la tarea.</td>
+        </tr>
+        <tr>
+          <td><code>lesson_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> lessons(id, student_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Clase a la que pertenece la tarea; debe ser del mismo alumno.</td>
+        </tr>
+        <tr>
+          <td><code>student_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> student_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Alumno responsable de realizar la entrega.</td>
+        </tr>
+        <tr>
+          <td><code>title</code></td>
+          <td><span class="badge badge-type">VARCHAR(200)</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Título representativo de la consigna.</td>
+        </tr>
+        <tr>
+          <td><code>instructions</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Enunciado e instrucciones redactadas en Markdown.</td>
+        </tr>
+        <tr>
+          <td><code>due_date</code></td>
+          <td><span class="badge badge-type">DATE</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Fecha límite acordada para la entrega.</td>
+        </tr>
+        <tr>
+          <td><code>status</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('pending','submitted','reviewed')</span></td>
+          <td><code>'pending'</code></td>
+          <td>Estado del ciclo de corrección de la tarea.</td>
+        </tr>
+        <tr>
+          <td><code>student_submission</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Respuesta del estudiante o enlace a Google Docs/Drive.</td>
+        </tr>
+        <tr>
+          <td><code>teacher_feedback</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Devolución pedagógica y correcciones del tutor.</td>
+        </tr>
+        <tr>
+          <td><code>submitted_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Marca de tiempo UTC de entrega del alumno.</td>
+        </tr>
+        <tr>
+          <td><code>reviewed_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Marca de tiempo UTC de corrección docente.</td>
+        </tr>
+        <tr>
+          <td><code>created_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Fecha de alta de la consigna.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>vocabulary_items</code></h4>
+    <p>Almacena las unidades léxicas incorporadas al mazo personal de vocabulario (<em>Glossary Deck</em>) de cada estudiante.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador de la ficha de vocabulario.</td>
+        </tr>
+        <tr>
+          <td><code>student_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> student_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Alumno propietario de la ficha léxica.</td>
+        </tr>
+        <tr>
+          <td><code>lesson_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> lessons(id, student_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Clase donde surgió el término; debe ser del mismo alumno.</td>
+        </tr>
+        <tr>
+          <td><code>term</code></td>
+          <td><span class="badge badge-type">VARCHAR(150)</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Palabra, colocación o expresión en idioma meta.</td>
+        </tr>
+        <tr>
+          <td><code>translation</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Traducción o definición explicativa en lengua nativa.</td>
+        </tr>
+        <tr>
+          <td><code>context_sentence</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Oración de uso contextualizado del término.</td>
+        </tr>
+        <tr>
+          <td><code>category</code></td>
+          <td><span class="badge badge-type">VARCHAR(50)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>'General'</code></td>
+          <td>Etiqueta temática (ej. <code>Grammar</code>, <code>Business</code>, <code>Travel</code>).</td>
+        </tr>
+        <tr>
+          <td><code>mastery_status</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('new','learning','mastered')</span></td>
+          <td><code>'new'</code></td>
+          <td>Nivel de asimilación del término, actualizado manualmente.</td>
+        </tr>
+        <tr>
+          <td><code>review_count</code></td>
+          <td><span class="badge badge-type">INT</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (>= 0)</span></td>
+          <td><code>0</code></td>
+          <td>Cantidad de repasos; no determina fechas ni intervalos.</td>
+        </tr>
+        <tr>
+          <td><code>created_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Fecha de alta de la palabra en el glosario.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>charges</code></h4>
+    <p>Registro inmutable del cargo generado por una clase completada o una cancelación/reprogramación tardía iniciada por el estudiante.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-pk">UNIQUE (id, student_id, currency)</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador único del cargo devengado.</td>
+        </tr>
+        <tr>
+          <td><code>lesson_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">UNIQUE</span>, <span class="badge badge-fk">FK -> lessons(id, student_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Relación 1:1 estricta con la clase que originó el cargo.</td>
+        </tr>
+        <tr>
+          <td><code>charge_type</code></td>
+          <td><span class="badge badge-type">VARCHAR(30)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('completed_lesson','late_cancellation')</span></td>
+          <td>—</td>
+          <td>Indica si el cargo corresponde a una clase completada o a una cancelación/reprogramación tardía iniciada por el estudiante.</td>
+        </tr>
+        <tr>
+          <td><code>student_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> student_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Estudiante titular de la obligación de pago.</td>
+        </tr>
+        <tr>
+          <td><code>amount_due</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (> 0)</span></td>
+          <td>—</td>
+          <td>Monto base inmutable del cargo; el importe neto exigible suma los ajustes registrados.</td>
+        </tr>
+        <tr>
+          <td><code>currency</code></td>
+          <td><span class="badge badge-type">VARCHAR(3)</span></td>
+          <td>No</td>
+          <td>Solo <code>USD</code> en el MVP</td>
+          <td>—</td>
+          <td>Moneda de facturación del cargo.</td>
+        </tr>
+        <tr>
+          <td><code>charged_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Marca temporal que define el orden de imputación FIFO.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>charge_adjustments</code></h4>
+    <p>Libro append-only de correcciones y reversiones de cargos. No modifica ni elimina el cargo base.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador inmutable del ajuste.</td>
+        </tr>
+        <tr>
+          <td><code>charge_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> charges(id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Cargo cuyo importe neto se corrige.</td>
+        </tr>
+        <tr>
+          <td><code>adjustment_type</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('correction','reversal')</span></td>
+          <td>—</td>
+          <td><code>reversal</code> anula el saldo neto vigente; <code>correction</code> aumenta o reduce el importe exigible.</td>
+        </tr>
+        <tr>
+          <td><code>amount_delta</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (&lt;&gt; 0); reversión negativa</span></td>
+          <td>—</td>
+          <td>Variación firmada sumada al cargo base. Un trigger rechaza ajustes que dejarían el importe neto por debajo de cero.</td>
+        </tr>
+        <tr>
+          <td><code>reason</code></td>
+          <td><span class="badge badge-type">TEXT</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Motivo de auditoría, por ejemplo, finalización registrada por error o corrección de tarifa.</td>
+        </tr>
+        <tr>
+          <td><code>created_by_tutor_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> tutor_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Tutor que autorizó el ajuste.</td>
+        </tr>
+        <tr>
+          <td><code>created_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Fecha y hora UTC de registro.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>payment_reports</code></h4>
+    <p>Información voluntaria remitida por el estudiante para avisar sobre un pago efectuado por canales externos.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-pk">UNIQUE (id, student_id)</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador del comprobante reportado.</td>
+        </tr>
+        <tr>
+          <td><code>student_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> student_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Alumno que declara haber realizado el pago.</td>
+        </tr>
+        <tr>
+          <td><code>reported_amount</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-check">CHECK (IS NULL OR > 0)</span></td>
+          <td><code>NULL</code></td>
+          <td>Monto dinerario declarado por el alumno.</td>
+        </tr>
+        <tr>
+          <td><code>reported_currency</code></td>
+          <td><span class="badge badge-type">VARCHAR(3)</span></td>
+          <td>Sí</td>
+          <td>Solo <code>USD</code> en el MVP</td>
+          <td><code>NULL</code></td>
+          <td>Moneda declarada por el alumno.</td>
+        </tr>
+        <tr>
+          <td><code>payment_method</code></td>
+          <td><span class="badge badge-type">VARCHAR(50)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Canal de transferencia (ej. PayPal, Banco, Wise).</td>
+        </tr>
+        <tr>
+          <td><code>student_note</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Número de operación o nota de referencia.</td>
+        </tr>
+        <tr>
+          <td><code>status</code></td>
+          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK ('pending','recorded','dismissed')</span></td>
+          <td><code>'pending'</code></td>
+          <td>Estado del comprobante en la cola docente.</td>
+        </tr>
+        <tr>
+          <td><code>created_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Fecha y hora del envío del comprobante.</td>
+        </tr>
+        <tr>
+          <td><code>resolved_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Momento en que el tutor atendió la solicitud.</td>
+        </tr>
+        <tr>
+          <td><code>resolved_by_tutor_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-fk">FK -> tutor_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td><code>NULL</code></td>
+          <td>Tutor que validó o desestimó el aviso.</td>
+        </tr>
+        <tr>
+          <td><code>tutor_note</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Observación docente al resolver el reporte.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>payments</code></h4>
+    <p>Libro diario de fondos cuya acreditación real y efectiva ha sido confirmada por el tutor.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-pk">UNIQUE (id, student_id, currency)</span></td>
+          <td><code>gen_random_uuid()</code></td>
+          <td>Identificador del cobro asentado en la cuenta corriente.</td>
+        </tr>
+        <tr>
+          <td><code>student_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> student_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Estudiante titular de los fondos ingresados.</td>
+        </tr>
+        <tr>
+          <td><code>payment_report_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>Sí</td>
+          <td><span class="badge badge-pk">UNIQUE</span>, <span class="badge badge-fk">FK -> payment_reports(id, student_id) ON DELETE RESTRICT</span></td>
+          <td><code>NULL</code></td>
+          <td>Aviso previo verificado (nulo en cobros directos).</td>
+        </tr>
+        <tr>
+          <td><code>verified_amount</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (> 0)</span></td>
+          <td>—</td>
+          <td>Monto monetario constatado efectivamente en cuenta.</td>
+        </tr>
+        <tr>
+          <td><code>currency</code></td>
+          <td><span class="badge badge-type">VARCHAR(3)</span></td>
+          <td>No</td>
+          <td>Solo <code>USD</code> en el MVP</td>
+          <td>—</td>
+          <td>Moneda de acreditación de los fondos.</td>
+        </tr>
+        <tr>
+          <td><code>payment_method</code></td>
+          <td><span class="badge badge-type">VARCHAR(50)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Canal por el cual se percibió el dinero.</td>
+        </tr>
+        <tr>
+          <td><code>verified_by_tutor_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-fk">FK -> tutor_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Tutor que certifica la recepción de los fondos.</td>
+        </tr>
+        <tr>
+          <td><code>verified_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Fecha oficial de percepción de los fondos.</td>
+        </tr>
+        <tr>
+          <td><code>tutor_note</code></td>
+          <td><span class="badge badge-type">VARCHAR(255)</span></td>
+          <td>Sí</td>
+          <td>—</td>
+          <td><code>NULL</code></td>
+          <td>Comentarios o notas docentes sobre la operación.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>payment_allocations</code></h4>
+    <p>Proyección de las imputaciones vigentes (N:M) entre pagos verificados y cargos; puede recalcularse transaccionalmente cuando un ajuste modifica el saldo exigible.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>payment_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-fk">FK -> payments(id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Pago que aporta los fondos para la cancelación.</td>
+        </tr>
+        <tr>
+          <td><code>charge_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-fk">FK -> charges(id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Cargo de clase saldado por esta porción.</td>
+        </tr>
+        <tr>
+          <td><code>student_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td>Clave foránea compuesta</td>
+          <td>—</td>
+          <td>Garantiza que el pago y el cargo correspondan al mismo alumno.</td>
+        </tr>
+        <tr>
+          <td><code>currency</code></td>
+          <td><span class="badge badge-type">VARCHAR(3)</span></td>
+          <td>No</td>
+          <td>Clave foránea compuesta</td>
+          <td>—</td>
+          <td>Garantiza que no se crucen monedas en la imputación.</td>
+        </tr>
+        <tr>
+          <td><code>amount_applied</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (> 0)</span></td>
+          <td>—</td>
+          <td>Monto dinerario aplicado a cancelar este cargo.</td>
+        </tr>
+        <tr>
+          <td><code>allocated_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Fecha de asignación inicial; las modificaciones posteriores quedan marcadas en <code>updated_at</code>.</td>
+        </tr>
+        <tr>
+          <td><code>updated_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Última modificación de la asignación al recalcular saldos tras un ajuste.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Tabla: <code>student_billing_accounts</code></h4>
+    <p>Balance operacional transaccional que almacena el crédito a favor disponible del estudiante para una moneda específica, incluidos importes liberados al corregir cargos ya pagados.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Columna</th>
+          <th>Tipo</th>
+          <th>Nulo</th>
+          <th>Restricciones</th>
+          <th>Defecto</th>
+          <th>Descripción Funcional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>student_id</code></td>
+          <td><span class="badge badge-type">UUID</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, <span class="badge badge-fk">FK -> student_profiles(user_id) ON DELETE RESTRICT</span></td>
+          <td>—</td>
+          <td>Estudiante titular de este saldo en cuenta.</td>
+        </tr>
+        <tr>
+          <td><code>currency</code></td>
+          <td><span class="badge badge-type">VARCHAR(3)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-pk">PRIMARY KEY</span>, solo <code>USD</code> en el MVP</td>
+          <td>—</td>
+          <td>Moneda en la que se computa el saldo disponible.</td>
+        </tr>
+        <tr>
+          <td><code>unallocated_credit</code></td>
+          <td><span class="badge badge-type">DECIMAL(10,2)</span></td>
+          <td>No</td>
+          <td><span class="badge badge-check">CHECK (>= 0)</span></td>
+          <td><code>0.00</code></td>
+          <td>Crédito no asignado, calculado como pagos verificados menos asignaciones vigentes.</td>
+        </tr>
+        <tr>
+          <td><code>updated_at</code></td>
+          <td><span class="badge badge-type">TIMESTAMPTZ</span></td>
+          <td>No</td>
+          <td>—</td>
+          <td><code>CURRENT_TIMESTAMP</code></td>
+          <td>Fecha y hora del último ajuste de balance.</td>
+        </tr>
+      </tbody>
+    </table>
+
+
+  </div>
+</body>
+</html>

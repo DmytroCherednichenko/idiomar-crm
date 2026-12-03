@@ -1,15 +1,20 @@
 erDiagram
     USERS ||--o| STUDENT_PROFILES : "has"
     USERS ||--o| TUTOR_PROFILES : "has"
+    USERS o|--o{ STUDENT_INVITATIONS : "accepts"
     TUTOR_PROFILES ||--o{ STUDENT_PROFILES : "mentors"
-    
+    TUTOR_PROFILES ||--o{ STUDENT_INVITATIONS : "issues"
+
     STUDENT_PROFILES ||--o{ LESSONS : "attends"
-    TUTOR_PROFILES ||--o{ LESSONS : "conducts"
-    
+    USERS o|--o{ LESSONS : "cancels"
+    LESSONS o|--o| LESSONS : "rescheduled from"
+
     STUDENT_PROFILES ||--o{ CHARGES : "owes"
     LESSONS ||--o| CHARGES : "creates"
+    CHARGES ||--o{ CHARGE_ADJUSTMENTS : "adjusted by"
+    TUTOR_PROFILES ||--o{ CHARGE_ADJUSTMENTS : "records"
     STUDENT_PROFILES ||--o{ PAYMENT_REPORTS : "may report"
-    TUTOR_PROFILES ||--o{ PAYMENT_REPORTS : "resolves"
+    TUTOR_PROFILES o|--o{ PAYMENT_REPORTS : "resolves"
     STUDENT_PROFILES ||--o{ PAYMENTS : "has confirmed"
     TUTOR_PROFILES ||--o{ PAYMENTS : "records"
     PAYMENT_REPORTS o|--o| PAYMENTS : "may be confirmed as"
@@ -19,44 +24,78 @@ erDiagram
 
     LESSONS ||--o{ HOMEWORK : "assigns"
     LESSONS ||--o{ VOCABULARY_ITEMS : "introduces"
+    STUDENT_PROFILES ||--o{ HOMEWORK : "completes"
     STUDENT_PROFILES ||--o{ VOCABULARY_ITEMS : "learns"
 
     USERS {
         uuid id PK
         string email UK
-        string password_hash "nullable for Google OAuth"
-        string google_id UK "nullable, Google user ID"
-        string auth_provider "local | google"
+        string password_hash "required for MVP local auth"
+        string google_id UK "nullable, future Google sign-in"
+        string auth_provider "local in MVP; google future"
         string full_name
         string role "tutor | student"
         string timezone "IANA timezone e.g. America/Argentina/Buenos_Aires"
         timestamp created_at
+        timestamp updated_at
     }
 
     STUDENT_PROFILES {
         uuid user_id PK, FK
         uuid tutor_id FK
         string target_language
-        string cefr_level "A1 to C2"
+        string cefr_level "VARCHAR(2), A1 to C2"
         decimal hourly_rate "Agreed rate used for new charges"
-        string currency "USD, EUR, etc."
+        string currency "USD in MVP; future multi-currency"
+        text learning_goals "nullable"
         string status "active | archived"
+    }
+
+    STUDENT_INVITATIONS {
+        uuid id PK
+        uuid tutor_id FK
+        string invitee_email "normalized email"
+        string code_hash UK "SHA-256 of single-use code"
+        string target_language
+        decimal hourly_rate
+        string currency
+        string status "pending | accepted | revoked | superseded | expired"
+        timestamp created_at
+        timestamp expires_at
+        uuid accepted_by_user_id FK "nullable"
+        timestamp accepted_at "nullable"
+        timestamp updated_at
     }
 
     TUTOR_PROFILES {
         uuid user_id PK, FK
+        text bio "nullable"
+        decimal default_hourly_rate "nullable"
+        string default_currency "USD in MVP; future multi-currency"
         text payment_instructions "e.g. PayPal email, bank IBAN, payment notes"
-        text google_refresh_token "nullable, encrypted OAuth token for GCal"
-        string google_calendar_id "defaults to primary"
+        text google_refresh_token "nullable; future Google Calendar integration"
+        string google_calendar_id "future Google Calendar integration"
+        int paid_cancellation_cutoff_hours "default 24; configurable"
     }
 
     CHARGES {
         uuid id PK
         uuid lesson_id FK, UK
         uuid student_id FK
+        string charge_type "completed_lesson | late_cancellation"
         decimal amount_due
         string currency
         timestamp charged_at
+    }
+
+    CHARGE_ADJUSTMENTS {
+        uuid id PK
+        uuid charge_id FK
+        string adjustment_type "correction | reversal"
+        decimal amount_delta "signed"
+        text reason
+        uuid created_by_tutor_id FK
+        timestamp created_at
     }
 
     PAYMENT_REPORTS {
@@ -92,6 +131,7 @@ erDiagram
         string currency
         decimal amount_applied
         timestamp allocated_at
+        timestamp updated_at
     }
 
     STUDENT_BILLING_ACCOUNTS {
@@ -103,19 +143,24 @@ erDiagram
 
     LESSONS {
         uuid id PK
-        uuid tutor_id FK
         uuid student_id FK
+        uuid rescheduled_from_lesson_id FK "nullable, same student"
         timestamp start_time
         int duration_minutes
         string status "scheduled | completed | canceled"
-        string meeting_url "Google Meet / Zoom external URL"
-        string google_event_id "nullable, Google Calendar event identifier"
+        int paid_cancellation_cutoff_hours "snapshot at booking"
+        timestamp canceled_at "nullable"
+        uuid canceled_by_user_id FK "nullable"
+        text cancellation_reason "nullable"
+        string meeting_url "manually entered external meeting URL"
+        string google_event_id "nullable; future Google Calendar integration"
         text lesson_summary
+        timestamp created_at
     }
 
     HOMEWORK {
         uuid id PK
-        uuid lesson_id FK
+        uuid lesson_id FK "required, same student"
         uuid student_id FK
         text title
         text instructions
@@ -123,16 +168,20 @@ erDiagram
         string status "pending | submitted | reviewed"
         text student_submission "Text or links to Google Docs/Drive"
         text teacher_feedback
+        timestamp submitted_at "nullable"
+        timestamp reviewed_at "nullable"
+        timestamp created_at
     }
 
     VOCABULARY_ITEMS {
         uuid id PK
         uuid student_id FK
-        uuid lesson_id FK "nullable if logged independently"
+        uuid lesson_id FK "required, same student"
         string term
         string translation
         text context_sentence
         string category "e.g. grammar, travel, business"
         string mastery_status "new | learning | mastered"
+        int review_count "default 0"
         timestamp created_at
     }

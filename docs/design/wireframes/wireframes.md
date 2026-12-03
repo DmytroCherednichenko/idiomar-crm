@@ -13,7 +13,7 @@
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ [Logo] idiom[ar]        Home   Calendar   Students   [ Lessons ]          [🇺🇸 EN ▾]  [🔔]  [Avatar (G)] │
+│ [Logo] idiom[ar]        Home   Calendar   Students   [ Lessons ]          [🇺🇸 EN ▾]  [🔔]  [Avatar]     │
 │                                                      ──────────                                        │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -28,7 +28,7 @@
 3. **Utility Controls (Right):**
    * **Language Selector (`[🇺🇸 English (US) ▾]`):** Dropdown supporting **`English (US)`**, **`Spanish (Arg)`**, and **`Ukrainian`**.
    * **Notification Center (`[🔔]`):** Bell icon with a subtle Valencia Flame (`#FF7A30`) unread badge for homework submissions.
-   * **Teacher Profile Avatar (Prof. Camila Rossi):** Circular profile image with a Google OAuth badge indicating verified login status.
+   * **Teacher Profile Avatar (Prof. Camila Rossi):** Circular profile image with the tutor's name. Google sign-in is out of the MVP, so no Google badge is shown.
 
 ---
 
@@ -73,7 +73,7 @@ Cards prioritize pedagogical clarity—lesson content, homework progress, and di
 * **Payment badges:** Completed lessons may display one of two separate billing badges:
   1. **`Waiting for payment`:** Amber badge for a completed lesson not covered by verified payment credits.
   2. **`Paid`:** Reassuring green badge for a completed lesson covered by verified payment credits.
-* Only verified payments count toward a student's lesson-credit balance. The current data model calculates that balance per student and does not define how pooled credits are allocated to individual lessons, so per-lesson payment badges require an allocation rule.
+* Only verified payments count toward a student's credit balance. Credit is allocated to charges FIFO, and a lesson shows `Paid` when its charge's allocations cover the full net amount. A fully reversed charge shows no payment badge, and neither does a lesson without a charge ($0 rate).
 * **Unified Action Button:** All completed lessons feature the consistent pedagogical button **`[Recap & Words]`**, enabling the teacher to review summaries and flashcards at any time regardless of payment status.
 
 ---
@@ -84,7 +84,7 @@ Cards prioritize pedagogical clarity—lesson content, homework progress, and di
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ [Logo] idiom[ar]        Home   Calendar   [ Students ]   Lessons          [🇺🇸 EN ▾]  [🔔]  [Avatar (G)] │
+│ [Logo] idiom[ar]        Home   Calendar   [ Students ]   Lessons          [🇺🇸 EN ▾]  [🔔]  [Avatar]     │
 │                                           ────────────                                                 │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ [ 🔍 Search students...          ]   [ Active (3) | Archived (1) ]               [ + Add New Student ]│
@@ -128,20 +128,21 @@ Clicking any student row opens a right-side slide-over panel displaying their co
 │  "Preparing for DELE B2 exam in November. Focus on advanced  │
 │  subjunctive in adverbial clauses, formal email writing..." │
 ├──────────────────────────────────────────────────────────────┤
-│  AGREED LESSON PRICE            CURRENT BALANCE              │
-│  $24.00 USD / hour              3 lessons prepaid            │
+│  AGREED LESSON PRICE            AVAILABLE CREDIT             │
+│  $24.00 USD / hour              $72.00 USD                   │
+│  Estimate: ≈ 3 lesson-hours at current rate                  │
 ├──────────────────────────────────────────────────────────────┤
-│  [ + Log New Payment (Credit Lessons) ]                      │
+│  [ + Record Payment ]                                        │
 ├──────────────────────────────────────────────────────────────┤
 │  PAYMENT HISTORY LEDGER                     Total: $432.00   │
 │  ┌────────────────────────────────────────────────────────┐  │
-│  │ +$192.00 USD  [8 Lessons]                 [✓ Verified] │  │
+│  │ +$192.00 USD  [≈ 8 lesson-hours]          [✓ Verified] │  │
 │  │ Nov 05, 2026 • PayPal Transfer                         │  │
 │  ├────────────────────────────────────────────────────────┤  │
-│  │ +$144.00 USD  [6 Lessons]                 [✓ Verified] │  │
+│  │ +$144.00 USD  [≈ 6 lesson-hours]          [✓ Verified] │  │
 │  │ Oct 08, 2026 • Wise Transfer                           │  │
 │  ├────────────────────────────────────────────────────────┤  │
-│  │ +$96.00 USD   [4 Lessons]                 [✓ Verified] │  │
+│  │ +$96.00 USD   [≈ 4 lesson-hours]          [✓ Verified] │  │
 │  │ Sep 10, 2026 • Cash Handshake                          │  │
 │  └────────────────────────────────────────────────────────┘  │
 └──────────────────────────────────────────────────────────────┘
@@ -149,6 +150,7 @@ Clicking any student row opens a right-side slide-over panel displaying their co
 
 * **Dossier & Goals:** Displays full student pedagogical objectives (`learning_goals`).
 * **Agreed Rate:** Shows agreed legacy pricing protected per student.
-* **Log Payment CTA:** One-click drawer form to record off-platform cash/PayPal/Wise transfers and credit 1, 4, 8, or 10 lessons immediately to the student balance.
-* **Payment History Ledger:** Chronological audit trail showing payment date, transferred amount, credited lesson count, transfer channel, and verification status.
+* **Available Credit:** Displays the student's monetary balance. The lesson-hour figure is an estimate calculated from that credit and the current hourly rate; actual charges depend on each lesson's duration.
+* **Log Payment CTA:** One-click drawer form to record off-platform cash/PayPal/Wise transfers as monetary credit. It shows an informational lesson-hour estimate but does not sell or credit a fixed lesson package.
+* **Payment History Ledger:** Chronological audit trail showing payment date, transferred amount, estimated lesson-hours at the current rate, transfer channel, and verification status.
 

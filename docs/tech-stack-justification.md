@@ -10,12 +10,12 @@
 
 The architectural choices for **IDIOMAR** were determined by balancing academic rigor, software engineering best practices, and the concrete operational constraints defined in the project charter (*Acta de Constitución del Proyecto*):
 
-* **Human Resource Budget:** 240 total person-hours (120 hours per developer, ~7.5 hours/week).
-* **Delivery Deadline:** March 5, 2027 (Backend completion: Dec 2026; Frontend integration: Feb 2027).
+* **Human Resource Budget:** a planning estimate of 480 person-hours for the MVP (240 per developer; reasonable range 420–500): about 29–30 hours/week per developer until the scope freeze on January 19, 2027, then about 20 hours/week per developer for QA, deployment and defense preparation.
+* **Delivery Deadline:** February 2, 2027 (Charter, ERD, module list and data dictionary approval: Dec 4, 2026; backend core and critical API: Dec 28, 2026; integrated MVP and scope freeze: Jan 19, 2027; end-to-end QA and release candidate: Jan 29, 2027; system and report ready for the defense: Feb 2, 2027).
 * **Key Performance Indicators (KPIs):**
-  * System availability / uptime: **$\ge 99\%$** during pilot testing.
-  * API and page response times: **$< 1.5$ seconds** on primary views.
-  * Stability: **$100\%$** coverage of critical business flows (roles, scheduling, vocabulary, payment verification).
+  * **Availability target:** at least **99%** during the monitored pilot period, excluding planned maintenance; report observed availability rather than treating this as a provider guarantee.
+  * **Page-load target:** the **95th percentile** of calendar, history, and vocabulary view loads should be **under 1.5 seconds** in the test deployment with representative data, measured from navigation until primary content is available.
+  * **Critical-flow validation target:** **100%** of defined test scenarios for roles and student management, scheduling, lesson recording, homework, and payment processing with FIFO and adjustments should pass without blocking defects before the release candidate. This is scenario pass rate, not code coverage.
 
 ---
 
@@ -29,11 +29,11 @@ While consumer websites often opt for React/Next.js for search engine optimizati
    * Angular's reactive forms provide built-in validation, dynamic form arrays, and type-safe control models out of the box, reducing third-party dependency fragmentation.
 2. **Standardized Role-Based Navigation (`CanActivate` Guards):**
    * The platform requires strict isolation between **Tutor** views (revenue metrics, review queues, student pricing) and **Student** views (personal deck, homework submissions).
-   * Angular provides native route guards that enforce role-based access control (RBAC) cleanly at the client router level.
-3. **Team Velocity & Developer Synergy:**
-   * Axel has prior production experience with Angular. In a 2-person project with a strict 240-hour ceiling, leveraging proven developer familiarity dramatically lowers technical risk and accelerates sprint delivery.
+   * Angular route guards can control client-side navigation for each role. They are a user-interface measure, not a security boundary; the backend must independently authorize requests.
+3. **Standardized Architecture & Maintainability:**
+   * Angular includes dependency injection, compilation checks, and established design patterns. These conventions can reduce variation in implementation, but do not eliminate dependency changes or guarantee maintainability; those outcomes depend on project practices.
 4. **Modern Architecture (Signals & Standalone Components):**
-   * Modern Angular (v17+) eliminates the historical overhead of `NgModules` in favor of lightweight standalone components and fine-grained reactive signals, delivering high UI performance and sub-second rendering.
+   * Angular's standalone components reduce the need to organize features through `NgModules`, while signals provide a reactive state mechanism. Rendering performance depends on implementation and should be measured against the project's page-load target under representative test conditions.
 
 ---
 
@@ -42,43 +42,43 @@ While consumer websites often opt for React/Next.js for search engine optimizati
 ### 3.1 Why NestJS & TypeScript?
 1. **Architectural Symmetry with Angular:**
    * NestJS was intentionally designed around the same design patterns as Angular (controllers, providers, modules, dependency injection, and decorators).
-   * This architectural harmony allows both Axel and Dmytro to seamlessly read, review, and contribute to both ends of the codebase using consistent TypeScript syntax and conventions.
+   * Similar patterns and TypeScript use can make it easier to share selected types and coordinate API contracts. Runtime validation is still required for data received over HTTP.
 2. **Modular Monolith Pattern (Bounded Contexts):**
-   * Rather than introducing the operational complexity, network latency, and distributed transaction pitfalls of **microservices**, the system is structured as a **Modular Monolith**.
-   * Business logic is segregated into discrete modules (`IdentityModule`, `PedagogicModule`, `SchedulingModule`, `BillingModule`, `NotificationModule`).
-   * Evaluators in academic thesis defenses strongly favor this approach as it demonstrates **Domain-Driven Design (DDD)** and high cohesion without overengineering.
+   * The system is structured as a **Modular Monolith**, with modules deployed together rather than as separate microservices.
+   * Business logic is grouped into modules (`IdentityModule`, `PedagogicModule`, `SchedulingModule`, `BillingModule`, `NotificationModule`) using DDD-inspired boundaries. The code structure and dependency rules must be maintained for those boundaries to remain effective.
 3. **Single Deployable Unit:**
-   * Eliminates complex multi-container orchestration in production, making it trivial to achieve the **99% uptime KPI** while keeping infrastructure hosting costs at zero or minimal student tier pricing.
+   * A single deployable unit requires fewer independently deployed services than a microservice design. It does not by itself ensure the **99% availability target** or a particular hosting cost; both depend on provider, configuration, monitoring, and usage.
 
 ---
 
-## 4. Persistence Layer: PostgreSQL & Modern ORM
+## 4. Persistence Layer: PostgreSQL & Prisma ORM
 
 ### 4.1 Database Engine: PostgreSQL
-1. **Relational Integrity & ACID Guarantees:**
-   * Financial transactions (payment verifications and class credits) and scheduling reservations demand strict ACID compliance to prevent race conditions (e.g. double bookings or erroneous credit balances).
+1. **Relational Integrity and Transaction Support:**
+   * PostgreSQL transactions provide ACID properties for operations placed within a transaction. The application must group related writes and use appropriate constraints or locks to address concurrent reservations and billing updates.
 2. **Timezone Accuracy (`TIMESTAMPTZ`):**
-   * Independent language tutors frequently teach students living in different countries and timezones. PostgreSQL’s native handling of UTC timestamps combined with IANA timezone strings guarantees accurate calendar calculations without DST (Daylight Saving Time) drift.
+   * `TIMESTAMPTZ` stores instants, while IANA timezone identifiers support conversion for display and scheduling. Correct handling of recurring local times and daylight-saving transitions also depends on application logic and should be covered by tests.
 3. **Check Constraints & Enums:**
-   * Business constraints (e.g. positive credit amounts, CEFR level validation `A1-C2`, lesson durations of 30–120 minutes) are enforced at the database schema level, preventing data corruption regardless of API client bugs.
+   * Database constraints can reject invalid values for the rules explicitly represented in the schema (such as credit bounds, CEFR levels, and lesson duration). They do not prevent every form of data corruption or replace application validation.
 
-### 4.2 ORM Layer: Prisma or Drizzle ORM
-* **End-to-End Type Safety:** Database schema definitions automatically generate TypeScript types that are shared directly with API controllers and DTOs (Data Transfer Objects).
-* **Automated Migrations:** Database schema evolution is fully version-controlled, reproducible across development environments, and verifiable in CI pipelines.
+### 4.2 ORM Layer: Prisma
+* **Generated Client Types:** Prisma generates statically typed client models from `schema.prisma` for use during compilation. External input still requires runtime validation before it is used.
+* **Declarative Schema & Automated Migrations:** Prisma Migrate records schema changes as versioned SQL migrations. Reproducibility depends on applying the same migration sequence and compatible environment.
+* **Developer Productivity & Query Safety:** Prisma parameterizes values in supported ORM operations, which reduces SQL injection risk and provides auto-completion and compile-time checks for generated relational queries. Manually written SQL still requires parameterization and review; the ORM does not eliminate injection or syntax-error risk.
 
 ---
 
 ## 5. Scope Boundary & External Integrations
 
-To honor the project charter's *Exclusiones (Fuera de Alcance V1)* and complete development within 240 person-hours, third-party integrations were strategically bounded:
+To honor the project charter's *Exclusiones (Fuera de Alcance V1)* and complete development within the planned 480 person-hours, third-party integrations were strategically bounded:
 
 | Component | Architecture Decision | Justification |
 | :--- | :--- | :--- |
-| **Authentication** | **Hybrid Local & Google OAuth 2.0** | Tutors authenticate via local credentials (email/password); students can sign in with either local credentials or Google OAuth (via Google Identity Services). Minimizes onboarding friction for language learners while preserving instructor independence. |
-| **Payments** | **Manual Verification Handshake** (Off-platform PayPal / Wise / Cash) | Eliminates PCI-DSS compliance overhead, banking gateway approval delays, merchant fees, and country-specific KYC requirements. Perfectly models how independent tutors operate in practice. |
-| **Video Calls** | **Hybrid Generated & Custom URLs** (Google Meet / Zoom URL) | Leverages Google Calendar API to auto-generate native Google Meet rooms on event creation, with fallback support for manual video URLs (Zoom, Skype). Eliminates WebRTC implementation overhead while automating meeting link setup. |
-| **Calendar Sync** | **FullCalendar Angular (`@fullcalendar/angular`) + Google Calendar API** | The CRM uses FullCalendar for scheduling, with IDIOMAR lesson records as the source of truth. The backend pushes CRM lesson creations, updates, and cancellations one-way to Google Calendar, and reads Google FreeBusy data for a read-only availability overlay in the CRM. Google event edits are not synced back, and availability is not imported as CRM lessons. Tutor OAuth 2.0 authorization enables direct API integration without the polling lag of static iCalendar (.ics) feeds. |
-| **Email Service** | **Transactional API (Resend)** | Modern cloud email service tailored for TypeScript/Node.js ecosystems with first-class SDK support. Dispatches asynchronous notifications for scheduling confirmations and payment receipts with sub-100ms dispatch latency while remaining 100% cost-free on the 3,000 emails/month free tier. |
+| **Authentication** | **Local credentials (JWT) in MVP; Google OAuth 2.0 as future integration** | Tutors and students register and sign in with email and password. Students join only through a tutor's invitation, accepted with a single-use code from a local account whose normalized email matches the invited address. Email verification is not part of the MVP and is a possible future integration. Google sign-in (Google Identity Services) could later reduce onboarding friction for students. |
+| **Payments** | **Manual Verification Handshake** (Off-platform PayPal / Wise / Cash) | Avoids integrating an in-platform card processor in the MVP. It does not remove all legal, security, or operational obligations for handling payment information. |
+| **Video Calls** | **Manual URLs in MVP; automatic URL creation as future integration** | The MVP stores externally hosted meeting URLs and does not implement its own video-call service. Automatic Google Meet link creation would depend on the future Calendar/Meet integration. |
+| **Calendar Sync** | **Internal calendar in MVP; Google Calendar/FreeBusy as future integration** | IDIOMAR lesson records remain the source of truth in the MVP. A future integration could send lesson changes to Google Calendar and read FreeBusy availability; delivery timing, API limits, and synchronization behavior would need validation. |
+| **Email Service** | **In-platform notices in MVP; transactional email (Resend) as future integration** | The MVP shows notices inside the platform and sends no email. Resend is a possible future provider for transactional email; delivery latency, availability, quotas and pricing depend on the provider and selected plan. |
 
 ---
 
@@ -91,15 +91,13 @@ To honor the project charter's *Exclusiones (Fuera de Alcance V1)* and complete 
 │ Frontend                     │ Angular (TypeScript, SPA)    │
 │ Backend                      │ Node.js / NestJS (Mod-Mono)  │
 │ Language                     │ TypeScript (End-to-End)      │
-│ Database                     │ PostgreSQL (with ORM)        │
-│ Authentication               │ Local (JWT) & Google OAuth   │
+│ Database                     │ PostgreSQL (Prisma ORM)      │
+│ Authentication               │ Local (JWT); Google = future │
 │ Architecture Pattern         │ Modular Monolith / DDD       │
-│ Calendar Integration         │ Google Calendar API (REST v3)│
-│ Video Hosting                │ Meet (Auto) / Custom URL     │
-│ Email Notifications          │ Resend (REST API)            │
+│ Calendar                     │ Internal; GCal = future      │
+│ Video Calls                  │ Manual URL; Meet = future    │
+│ Notifications                │ In-app; Resend = future      │
 │ Payment Processing           │ Manual Ledger Verification   │
 │ Target Infrastructure        │ Dockerized PaaS / VPS        │
 └──────────────────────────────┴──────────────────────────────┘
 ```
-
-This stack satisfies every academic requirement for software quality, security, and architectural separation of concerns, while directly protecting the delivery schedule and KPI commitments of the degree project.
