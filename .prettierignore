@@ -1,0 +1,9 @@
+docs/
+node_modules/
+dist/
+coverage/
+.angular/
+package-lock.json
+CLAUDE.md
+README.md
+**/AGENTS.md

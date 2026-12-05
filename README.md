@@ -11,6 +11,10 @@
 ```
 idiomar-crm/
 │
+├── apps/
+│   ├── api/                          # NestJS backend (ESM, Vitest, oxlint)
+│   └── web/                          # Angular SPA (standalone, zoneless, Tailwind, Vitest, angular-eslint)
+│
 ├── docs/
 │   ├── tech-stack-justification.md           # Architectural decisions, trade-offs & constraints
 │   ├── acta-de-constitucion-del-proyecto.html     # Project charter (scope, effort estimate & milestones)
@@ -42,6 +46,29 @@ idiomar-crm/
 │           ├── wireframes-lessons.html  # Interactive teacher lessons & homework wireframe
 │           └── wireframes-students.html # Interactive students roster & payment history wireframe
 ```
+
+---
+
+## 🛠️ Development
+
+The repository is an npm workspaces monorepo. It requires **Node.js ≥ 24.15**; the version is pinned in [.nvmrc](.nvmrc), so `fnm use` or `nvm use` picks it up.
+
+```sh
+npm install          # installs both apps
+npm run dev          # api on http://localhost:3000, web on http://localhost:4200
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev:api` / `npm run dev:web` | Start one app in watch mode |
+| `npm run build` | Build both apps |
+| `npm run lint` | oxlint (api) and angular-eslint (web) |
+| `npm run typecheck` | `tsc --noEmit` for both apps |
+| `npm test` | Unit tests (Vitest) for both apps |
+| `npm run test:e2e` | API end-to-end tests |
+| `npm run format` / `npm run format:check` | Prettier, with the shared root config |
+
+To run a command in one app, use `-w`, for example `npm run test -w @idiomar/api`.
 
 ---
 
