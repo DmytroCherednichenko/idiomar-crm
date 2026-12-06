@@ -1,0 +1,34 @@
+# Local PostgreSQL for development and tests.
+# One container holds two databases: idiomar_dev (POSTGRES_DB) and
+# idiomar_test (created by docker/postgres/init on the first start).
+#
+# The host port defaults to 5433 so it doesn't clash with a local Postgres
+# on 5432. Override it with POSTGRES_PORT in a root .env file or the shell,
+# and update the URLs in apps/api/.env to match.
+
+name: idiomar
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: idiomar
+      POSTGRES_PASSWORD: idiomar
+      POSTGRES_DB: idiomar_dev
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - '${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/<major>/,
+      # so the volume mounts the parent directory.
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U idiomar -d idiomar_dev']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

@@ -1,4 +1,8 @@
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+// Reads apps/api/.env (and the process environment, which wins, e.g. in CI).
+const env = loadEnv('test', import.meta.dirname, '');
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -6,5 +10,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    // E2E tests run against the test database, never the dev one.
+    env: env.DATABASE_URL_TEST ? { DATABASE_URL: env.DATABASE_URL_TEST } : {},
   },
 });

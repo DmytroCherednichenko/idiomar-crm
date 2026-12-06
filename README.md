@@ -58,6 +58,21 @@ npm install          # installs both apps
 npm run dev          # api on http://localhost:3000, web on http://localhost:4200
 ```
 
+### Database
+
+PostgreSQL 18 runs in Docker ([compose.yaml](compose.yaml)). One container holds two databases: `idiomar_dev` for development and `idiomar_test` for the API's e2e tests.
+
+```sh
+cp apps/api/.env.example apps/api/.env   # once: connection strings for both databases
+npm run db:up                            # start Postgres and wait until it is ready
+```
+
+The container listens on host port **5433**, so it doesn't clash with a Postgres installed locally on 5432. To use another port, set `POSTGRES_PORT` in a root `.env` file (or in the shell) and change the port in `apps/api/.env` to match.
+
+`npm run test:e2e` connects to `DATABASE_URL_TEST`, which the e2e Vitest config passes to the tests as `DATABASE_URL`. A value set in the environment (as in CI) takes priority over `apps/api/.env`.
+
+`idiomar_test` is created only when the data volume is first initialised. If it is missing, or you want a clean slate, run `npm run db:reset`, which **deletes all local data**.
+
 | Command | What it does |
 |---|---|
 | `npm run dev:api` / `npm run dev:web` | Start one app in watch mode |
@@ -67,6 +82,9 @@ npm run dev          # api on http://localhost:3000, web on http://localhost:420
 | `npm test` | Unit tests (Vitest) for both apps |
 | `npm run test:e2e` | API end-to-end tests |
 | `npm run format` / `npm run format:check` | Prettier, with the shared root config |
+| `npm run db:up` / `npm run db:down` | Start / stop the Postgres container (data is kept) |
+| `npm run db:reset` | Delete the data volume and start fresh |
+| `npm run db:psql` | Open `psql` on `idiomar_dev` |
 
 To run a command in one app, use `-w`, for example `npm run test -w @idiomar/api`.
 
