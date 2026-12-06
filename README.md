@@ -88,6 +88,10 @@ The container listens on host port **5433**, so it doesn't clash with a Postgres
 
 To run a command in one app, use `-w`, for example `npm run test -w @idiomar/api`.
 
+### CI
+
+[GitHub Actions](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. It has two jobs: one runs the format check, lint, typecheck, unit tests and build; the other runs the API e2e tests against a Postgres 18 service container.
+
 ---
 
 ## 🚀 Quick Links & Key Documents
