@@ -78,6 +78,17 @@ The container listens on host port **5433**, so it doesn't clash with a Postgres
 
 Create test data with the factories in [apps/api/test/support/factories.ts](apps/api/test/support/factories.ts) (`createTutor`, `createStudent`, `createLesson`, `createCharge`). They fill in valid defaults and create related rows that are not passed.
 
+#### Demo data
+
+`npm run db:seed` fills an empty `idiomar_dev` with about a year of fictional data. It is generated around the current date, so there is always recent history and a few weeks of upcoming lessons.
+
+- **English tutor:** `english.tutor@example.com`, with 20 active and 3 archived students. The data includes reschedules, late cancellations, homework and vocabulary in every state, a student who owes money, one with credit, one with a $0 rate, a charge correction and reversal, a voided payment, pending and dismissed payment reports, and pending, expired and revoked invitations.
+- **Spanish tutor:** `spanish.tutor@example.com`, with a few students, so you can check that each tutor sees only their own data.
+
+Every account's password is `idiomar-demo`, which is only accepted for a database on this machine. Anywhere else, set `SEED_PASSWORD`.
+
+The seed runs only on an empty database, because billing records are append-only and cannot be deleted. To start over, run `npx prisma migrate reset` in `apps/api`: it deletes all data in `idiomar_dev`, applies the migrations again and runs the seed. `SEED_SCALE=load npm run db:seed` adds about 40 generated tutors (around 33,000 lessons, about a minute), to measure page load times with large tables. Billing in the seed follows the FIFO rules, and [test/seed.e2e-spec.ts](apps/api/test/seed.e2e-spec.ts) checks that it reconciles.
+
 `idiomar_test` is created only when the data volume is first initialised. If it is missing, or you want a clean slate, run `npm run db:reset`, which **deletes all local data**.
 
 | Command | What it does |
@@ -94,6 +105,7 @@ Create test data with the factories in [apps/api/test/support/factories.ts](apps
 | `npm run db:psql` | Open `psql` on `idiomar_dev` |
 | `npm run db:migrate` | Apply Prisma migrations to `idiomar_dev` (and create one if `schema.prisma` changed) |
 | `npm run db:status` | Show which migrations are applied |
+| `npm run db:seed` | Fill an empty `idiomar_dev` with demo data |
 
 To run a command in one app, use `-w`, for example `npm run test -w @idiomar/api`.
 
