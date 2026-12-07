@@ -1,3 +1,5 @@
+// Loads apps/api/.env into process.env (DATABASE_URL, PORT). Configuration handling is #8.
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 
