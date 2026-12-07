@@ -297,7 +297,9 @@ Esta sección describe los tipos de datos, reglas de nulabilidad, restricciones 
 
 ### 3.1 Tipos Enumerados y Dominios de Valores Permitidos
 
-| Nombre del Enum / Restricción | Valores Permitidos | Descripción Funcional |
+Cada dominio se implementa como un tipo `ENUM` nativo de PostgreSQL con el nombre indicado, de modo que la base de datos rechaza cualquier valor fuera de la lista. Los códigos de moneda no son un `ENUM`: se almacenan como `VARCHAR(3)` con una restricción `CHECK`, que puede relajarse si se habilitan otras monedas.
+
+| Tipo ENUM | Valores Permitidos | Descripción Funcional |
 | :--- | :--- | :--- |
 | `user_role` | `'tutor'`, `'student'` | Rol del usuario utilizado por los *guards* de autorización RBAC. |
 | `auth_provider` | `'local'`, `'google'` | Proveedor de identidad que validó el acceso del usuario. |
@@ -325,9 +327,9 @@ Centraliza las identidades del sistema. El MVP utiliza credenciales locales medi
 | `email` | VARCHAR(255) | No | UNIQUE | — | Correo electrónico principal; actúa como identificador de login y se normaliza de forma consistente con `student_invitations.invitee_email` para comparar invitaciones. |
 | `password_hash` | VARCHAR(255) | Sí | — | `NULL` | Hash criptográfico de la clave (Argon2/Bcrypt); requerido para cuentas locales del MVP. |
 | `google_id` | VARCHAR(255) | Sí | UNIQUE | `NULL` | Identificador único emitido por Google (`sub`), reservado para una futura integración de inicio de sesión. |
-| `auth_provider` | VARCHAR(20) | No | CHECK ('local', 'google') | `'local'` | Mecanismo de autenticación asignado a la cuenta. |
+| `auth_provider` | ENUM `auth_provider` | No | ENUM ('local', 'google') | `'local'` | Mecanismo de autenticación asignado a la cuenta. |
 | `full_name` | VARCHAR(150) | No | — | — | Nombre y apellido completo para visualización. |
-| `role` | VARCHAR(20) | No | CHECK ('tutor', 'student') | — | Rol asignado por el servidor al registrarse: `tutor` desde el formulario de tutores y `student` en los demás casos. No acredita por sí solo la asociación de un alumno ni concede acceso sin un perfil aceptado. |
+| `role` | ENUM `user_role` | No | ENUM ('tutor', 'student') | — | Rol asignado por el servidor al registrarse: `tutor` desde el formulario de tutores y `student` en los demás casos. No acredita por sí solo la asociación de un alumno ni concede acceso sin un perfil aceptado. |
 | `timezone` | VARCHAR(50) | No | — | `'UTC'` | Identificador de huso horario estándar IANA (ej. `America/Argentina/Buenos_Aires`). |
 | `created_at` | TIMESTAMPTZ | No | — | `CURRENT_TIMESTAMP` | Marca de tiempo UTC de creación de la cuenta. |
 | `updated_at` | TIMESTAMPTZ | No | — | `CURRENT_TIMESTAMP` | Marca de tiempo UTC de última actualización de perfil. |
@@ -356,11 +358,11 @@ Extensión de perfil que define la relación académica y contractual de cada es
 | `user_id` | UUID | No | PRIMARY KEY, FK -> users(id) ON DELETE RESTRICT | — | Vínculo 1:1 con la tabla `users`. |
 | `tutor_id` | UUID | No | FK -> tutor_profiles(user_id) ON DELETE RESTRICT | — | Tutor independiente a cargo de la formación del alumno. |
 | `target_language` | VARCHAR(50) | No | — | — | Idioma meta que el alumno está estudiando (ej. Español, Alemán). |
-| `cefr_level` | VARCHAR(2) | Sí | CHECK (A1-C2) | `'A1'` | Nivel de competencia según el marco MCER. |
+| `cefr_level` | ENUM `cefr_level` | Sí | ENUM ('A1', 'A2', 'B1', 'B2', 'C1', 'C2') | `'A1'` | Nivel de competencia según el marco MCER. |
 | `hourly_rate` | DECIMAL(10,2) | No | CHECK (>= 0) | — | Tarifa horaria pactada, base para liquidar nuevas clases. |
 | `currency` | VARCHAR(3) | No | Solo `USD` en el MVP | `'USD'` | Moneda acordada en la que se devengan las clases. |
 | `learning_goals` | TEXT | Sí | — | `NULL` | Objetivos pedagógicos particulares o notas docentes. |
-| `status` | VARCHAR(20) | No | CHECK ('active', 'archived') | `'active'` | Permite archivar alumnos inactivos sin perder su historial contable. |
+| `status` | ENUM `student_status` | No | ENUM ('active', 'archived') | `'active'` | Permite archivar alumnos inactivos sin perder su historial contable. |
 
 #### Tabla: `student_invitations`
 
@@ -375,7 +377,7 @@ Invitación persistente enviada por un tutor a un email específico. Puede acept
 | `target_language` | VARCHAR(50) | No | — | — | Idioma meta que se copia al perfil al aceptar la invitación. |
 | `hourly_rate` | DECIMAL(10,2) | No | CHECK (>= 0) | — | Tarifa pactada y aprobada por el tutor, que se copia al perfil del alumno. |
 | `currency` | VARCHAR(3) | No | Solo `USD` en el MVP | — | Moneda de la tarifa pactada, copiada al perfil al aceptar. |
-| `status` | VARCHAR(20) | No | CHECK (pending, accepted, revoked, superseded, expired) | `'pending'` | Estado actual. Una invitación vencida no se puede aceptar y se marca `expired`. |
+| `status` | ENUM `student_invitation_status` | No | ENUM ('pending', 'accepted', 'revoked', 'superseded', 'expired') | `'pending'` | Estado actual. Una invitación vencida no se puede aceptar y se marca `expired`. |
 | `created_at` | TIMESTAMPTZ | No | — | `CURRENT_TIMESTAMP` | Momento en que se crea y envía la invitación. |
 | `expires_at` | TIMESTAMPTZ | No | `> created_at` | `CURRENT_TIMESTAMP + INTERVAL '48 hours'` | Fecha límite de aceptación, 48 horas después de su creación. |
 | `accepted_by_user_id` | UUID | Sí | FK -> users(id) ON DELETE RESTRICT | `NULL` | Cuenta local autenticada cuyo email normalizado coincide con `invitee_email` y que aceptó la invitación con el código correcto; no requiere verificación por correo en el MVP. |
@@ -393,7 +395,7 @@ Registra las clases particulares programadas, completadas o canceladas de cada e
 | `rescheduled_from_lesson_id` | UUID | Sí | FK -> lessons(id, student_id) ON DELETE RESTRICT, máximo una sucesora | `NULL` | Clase anterior que originó esta reserva reprogramada; debe pertenecer al mismo estudiante. |
 | `start_time` | TIMESTAMPTZ | No | — | — | Fecha y hora de inicio de la clase almacenada en UTC. |
 | `duration_minutes` | INT | No | CHECK IN (30,45,60,90,120) | `60` | Duración pactada de la sesión en minutos. |
-| `status` | VARCHAR(20) | No | CHECK ('scheduled','completed','canceled') | `'scheduled'` | Estado operativo de la clase en el sistema. |
+| `status` | ENUM `lesson_status` | No | ENUM ('scheduled', 'completed', 'canceled') | `'scheduled'` | Estado operativo de la clase en el sistema. |
 | `paid_cancellation_cutoff_hours` | SMALLINT | No | CHECK (>= 0) | Copiado desde el perfil del tutor al reservar | Plazo congelado para la clase; un cambio posterior del tutor afecta solo nuevas reservas. |
 | `canceled_at` | TIMESTAMPTZ | Sí | Requerido cuando `status = 'canceled'` | `NULL` | Fecha y hora UTC de cancelación. |
 | `canceled_by_user_id` | UUID | Sí | FK -> users(id) ON DELETE RESTRICT; requerido cuando `status = 'canceled'` | `NULL` | Usuario que inició la cancelación. |
@@ -417,7 +419,7 @@ Registra las consignas pedagógicas asignadas a los alumnos, su progreso de entr
 | `title` | VARCHAR(200) | No | — | — | Título representativo de la consigna. |
 | `instructions` | TEXT | No | — | — | Enunciado e instrucciones redactadas en Markdown. |
 | `due_date` | DATE | No | — | — | Fecha límite acordada para la entrega. |
-| `status` | VARCHAR(20) | No | CHECK ('pending','submitted','reviewed') | `'pending'` | Estado del ciclo de corrección de la tarea. |
+| `status` | ENUM `homework_status` | No | ENUM ('pending', 'submitted', 'reviewed') | `'pending'` | Estado del ciclo de corrección de la tarea. |
 | `student_submission` | TEXT | Sí | — | `NULL` | Respuesta del estudiante o enlace a Google Docs/Drive. |
 | `teacher_feedback` | TEXT | Sí | — | `NULL` | Devolución pedagógica y correcciones del tutor. |
 | `submitted_at` | TIMESTAMPTZ | Sí | — | `NULL` | Marca de tiempo UTC de entrega del alumno. |
@@ -437,7 +439,7 @@ Almacena las unidades léxicas incorporadas al mazo personal de vocabulario (*Gl
 | `translation` | VARCHAR(255) | No | — | — | Traducción o definición explicativa en lengua nativa. |
 | `context_sentence` | TEXT | Sí | — | `NULL` | Oración de uso contextualizado del término. |
 | `category` | VARCHAR(50) | Sí | — | `'General'` | Etiqueta temática (ej. `Grammar`, `Business`, `Travel`). |
-| `mastery_status` | VARCHAR(20) | No | CHECK ('new','learning','mastered') | `'new'` | Nivel de asimilación del término, actualizado manualmente. |
+| `mastery_status` | ENUM `mastery_status` | No | ENUM ('new', 'learning', 'mastered') | `'new'` | Nivel de asimilación del término, actualizado manualmente. |
 | `review_count` | INT | No | CHECK (>= 0) | `0` | Cantidad de repasos; no determina fechas ni intervalos. |
 | `created_at` | TIMESTAMPTZ | No | — | `CURRENT_TIMESTAMP` | Fecha de alta de la palabra en el glosario. |
 
@@ -449,7 +451,7 @@ Registro inmutable del cargo generado por una clase completada o una cancelació
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `id` | UUID | No | PRIMARY KEY, UNIQUE (id, student_id, currency) | `gen_random_uuid()` | Identificador único del cargo devengado. |
 | `lesson_id` | UUID | No | UNIQUE, FK -> lessons(id, student_id) ON DELETE RESTRICT | — | Relación 1:1 estricta con la clase que originó el cargo. |
-| `charge_type` | VARCHAR(30) | No | CHECK ('completed_lesson','late_cancellation') | — | Indica si el cargo corresponde a una clase completada o a una cancelación/reprogramación tardía iniciada por el estudiante. |
+| `charge_type` | ENUM `charge_type` | No | ENUM ('completed_lesson', 'late_cancellation') | — | Indica si el cargo corresponde a una clase completada o a una cancelación/reprogramación tardía iniciada por el estudiante. |
 | `student_id` | UUID | No | FK -> student_profiles(user_id) ON DELETE RESTRICT | — | Estudiante titular de la obligación de pago. |
 | `amount_due` | DECIMAL(10,2) | No | CHECK (> 0) | — | Monto base inmutable del cargo; el importe neto exigible suma los ajustes registrados. |
 | `currency` | VARCHAR(3) | No | Solo `USD` en el MVP | — | Moneda de facturación del cargo. |
@@ -463,7 +465,7 @@ Libro append-only de correcciones y reversiones de cargos. No modifica ni elimin
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `id` | UUID | No | PRIMARY KEY | `gen_random_uuid()` | Identificador inmutable del ajuste. |
 | `charge_id` | UUID | No | FK -> charges(id) ON DELETE RESTRICT | — | Cargo cuyo importe neto se corrige. |
-| `adjustment_type` | VARCHAR(20) | No | CHECK ('correction','reversal') | — | `reversal` anula el saldo neto vigente; `correction` aumenta o reduce el importe exigible. |
+| `adjustment_type` | ENUM `charge_adjustment_type` | No | ENUM ('correction', 'reversal') | — | `reversal` anula el saldo neto vigente; `correction` aumenta o reduce el importe exigible. |
 | `amount_delta` | DECIMAL(10,2) | No | CHECK (<> 0); reversión negativa | — | Variación firmada sumada al cargo base. Un trigger rechaza ajustes que dejarían el importe neto por debajo de cero. |
 | `reason` | TEXT | No | — | — | Motivo de auditoría, por ejemplo, finalización registrada por error o corrección de tarifa. |
 | `created_by_tutor_id` | UUID | No | FK -> tutor_profiles(user_id) ON DELETE RESTRICT | — | Tutor que autorizó el ajuste. |
@@ -481,7 +483,7 @@ Información voluntaria remitida por el estudiante para avisar sobre un pago efe
 | `reported_currency` | VARCHAR(3) | Sí | Solo `USD` en el MVP | `NULL` | Moneda declarada por el alumno. |
 | `payment_method` | VARCHAR(50) | Sí | — | `NULL` | Canal de transferencia (ej. PayPal, Banco, Wise). |
 | `student_note` | VARCHAR(255) | Sí | — | `NULL` | Número de operación o nota de referencia. |
-| `status` | VARCHAR(20) | No | CHECK ('pending','recorded','dismissed') | `'pending'` | Estado del comprobante en la cola docente. |
+| `status` | ENUM `payment_report_status` | No | ENUM ('pending', 'recorded', 'dismissed') | `'pending'` | Estado del comprobante en la cola docente. |
 | `created_at` | TIMESTAMPTZ | No | — | `CURRENT_TIMESTAMP` | Fecha y hora del envío del comprobante. |
 | `resolved_at` | TIMESTAMPTZ | Sí | — | `NULL` | Momento en que el tutor atendió la solicitud. |
 | `resolved_by_tutor_id` | UUID | Sí | FK -> tutor_profiles(user_id) ON DELETE RESTRICT | `NULL` | Tutor que validó o desestimó el aviso. |

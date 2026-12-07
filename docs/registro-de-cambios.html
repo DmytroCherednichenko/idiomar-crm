@@ -215,6 +215,14 @@
           </td>
         </tr>
         <tr>
+          <td><strong>Issue 1.9</strong><br>06/12/2026</td>
+          <td><strong>3.1 Tipos Enumerados</strong><br><strong>3.2 Especificación Tabular de Entidades</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Los once dominios de valores de la sección 3.1 pasan de columnas <code>VARCHAR</code> con restricciones <code>CHECK</code> a tipos <code>ENUM</code> nativos de PostgreSQL con los mismos nombres (<code>user_role</code>, <code>lesson_status</code>, <code>charge_type</code>, entre otros). Los códigos de moneda conservan <code>VARCHAR(3)</code> con <code>CHECK (currency = 'USD')</code>. Se eliminó <code>CREATE EXTENSION "pgcrypto"</code> del DDL.</td>
+          <td>
+            Prisma genera y versiona los tipos <code>ENUM</code> en sus migraciones y los expone en el cliente como tipos de TypeScript, por lo que un valor inválido se detecta al compilar y no solo al escribir en la base de datos. Con <code>VARCHAR</code> y <code>CHECK</code>, las restricciones debían mantenerse en migraciones SQL manuales que Prisma no controla, y la lista de valores se duplicaba en el código. Agregar un valor a un <code>ENUM</code> requiere una migración simple; quitarlo es más costoso, lo que se considera aceptable porque estos dominios son estables. La moneda no se convierte en <code>ENUM</code> porque la ampliación multimoneda prevista requiere relajar su restricción. <code>gen_random_uuid()</code> forma parte de PostgreSQL desde la versión 13 y el esquema exige la versión 14 o superior, por lo que la extensión <code>pgcrypto</code> no era necesaria; quitarla evita depender de permisos para instalar extensiones en el proveedor de hosting.
+          </td>
+        </tr>
+        <tr>
           <td><strong>Aclaración 2.1</strong><br>02/12/2026</td>
           <td><strong>1.3 Scheduling Module</strong><br><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>Esquema Físico DDL</strong></td>
           <td>Se reemplazó la referencia a un evento de dominio para crear el cargo por el cierre síncrono de la clase y la creación del cargo dentro de una única transacción SQL.</td>

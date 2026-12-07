@@ -10,7 +10,9 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 
 ## 1. Domain Enums & Value Sets
 
-| Enum Type / Check Constraint | Allowed Values | Description |
+Each value set is a native PostgreSQL `ENUM` type (`CREATE TYPE ... AS ENUM`), generated from the Prisma schema, so the database rejects any value outside the list and the Prisma client exposes it as a TypeScript union. Currency codes are not an enum: they stay `VARCHAR(3)` with a `CHECK (currency = 'USD')` that can be relaxed for future multi-currency support.
+
+| PostgreSQL Enum Type | Allowed Values | Description |
 | :--- | :--- | :--- |
 | `user_role` | `'tutor'`, `'student'` | Role assigned to the user, used by the RBAC authorization guards |
 | `auth_provider` | `'local'`, `'google'` | Identity provider that validated the user's access (`'local'` only in the MVP) |
@@ -39,9 +41,9 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `email` | `VARCHAR(255)` | No | `UNIQUE` | None | Login identifier; normalized the same way as `student_invitations.invitee_email` so invitations can be matched |
 | `password_hash` | `VARCHAR(255)` | Yes | None | `NULL` | Argon2 or Bcrypt password hash; required for MVP local accounts |
 | `google_id` | `VARCHAR(255)` | Yes | `UNIQUE` | `NULL` | Google's unique user ID (`sub`), reserved for future Google sign-in |
-| `auth_provider` | `VARCHAR(20)` | No | `CHECK (auth_provider IN ('local', 'google'))` | `'local'` | Authentication method assigned to the account |
+| `auth_provider` | `auth_provider` (enum) | No | Enum type | `'local'` | Authentication method assigned to the account |
 | `full_name` | `VARCHAR(150)` | No | None | None | Display name of the user |
-| `role` | `VARCHAR(20)` | No | `CHECK (role IN ('tutor', 'student'))` | None | Assigned by the server at sign-up: `tutor` from the tutor form, `student` otherwise. It does not by itself link a student to a tutor or grant access without an accepted profile |
+| `role` | `user_role` (enum) | No | Enum type | None | Assigned by the server at sign-up: `tutor` from the tutor form, `student` otherwise. It does not by itself link a student to a tutor or grant access without an accepted profile |
 | `timezone` | `VARCHAR(50)` | No | Valid IANA timezone | `'UTC'` | Timezone identifier (e.g. `'America/Argentina/Buenos_Aires'`) used for calendar rendering |
 | `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Account creation timestamp |
 | `updated_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Last profile update timestamp |
@@ -72,11 +74,11 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `user_id` | `UUID` | No | `PRIMARY KEY`, `FK -> users(id) ON DELETE RESTRICT` | None | One-to-one relationship with `users` |
 | `tutor_id` | `UUID` | No | `FK -> tutor_profiles(user_id) ON DELETE RESTRICT` | None | The independent tutor mentoring this student. Reassigning a student to another tutor is out of scope for this version |
 | `target_language` | `VARCHAR(50)` | No | None | None | Language the student is learning (e.g. Spanish, German) |
-| `cefr_level` | `VARCHAR(2)` | Yes | `CHECK (cefr_level IN ('A1','A2','B1','B2','C1','C2'))` | `'A1'` | Assessed CEFR proficiency level |
+| `cefr_level` | `cefr_level` (enum) | Yes | Enum type | `'A1'` | Assessed CEFR proficiency level |
 | `hourly_rate` | `DECIMAL(10,2)` | No | `CHECK (hourly_rate >= 0)` | None | Agreed hourly rate used to calculate new charges. A rate change affects only charges created afterwards |
 | `currency` | `VARCHAR(3)` | No | `CHECK (currency = 'USD')` | `'USD'` | Billing currency agreed with the tutor |
 | `learning_goals` | `TEXT` | Yes | None | `NULL` | Student's motivation, target exams, or notes |
-| `status` | `VARCHAR(20)` | No | `CHECK (status IN ('active', 'archived'))` | `'active'` | Archiving is organizational: it removes the student from the tutor's active lists but does not block new lessons or homework, change the student's access, or delete any history |
+| `status` | `student_status` (enum) | No | Enum type | `'active'` | Archiving is organizational: it removes the student from the tutor's active lists but does not block new lessons or homework, change the student's access, or delete any history |
 
 ---
 
@@ -92,7 +94,7 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `target_language` | `VARCHAR(50)` | No | None | None | Target language copied to the profile on acceptance |
 | `hourly_rate` | `DECIMAL(10,2)` | No | `CHECK (hourly_rate >= 0)` | None | Rate approved by the tutor, copied to the profile on acceptance |
 | `currency` | `VARCHAR(3)` | No | `CHECK (currency = 'USD')` | None | Currency of the agreed rate, copied to the profile on acceptance |
-| `status` | `VARCHAR(20)` | No | `CHECK (status IN ('pending','accepted','revoked','superseded','expired'))` | `'pending'` | Current state. An expired invitation cannot be accepted and is marked `expired` |
+| `status` | `student_invitation_status` (enum) | No | Enum type | `'pending'` | Current state. An expired invitation cannot be accepted and is marked `expired` |
 | `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the invitation was created |
 | `expires_at` | `TIMESTAMPTZ` | No | `CHECK (expires_at > created_at)` | `CURRENT_TIMESTAMP + INTERVAL '48 hours'` | Acceptance deadline, 48 hours after creation |
 | `accepted_by_user_id` | `UUID` | Yes | `FK -> users(id) ON DELETE RESTRICT` | `NULL` | Authenticated local account that accepted the invitation |
@@ -113,7 +115,7 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `rescheduled_from_lesson_id` | `UUID` | Yes | Composite `FK (rescheduled_from_lesson_id, student_id) -> lessons(id, student_id) ON DELETE RESTRICT`; at most one successor per lesson (partial unique index) | `NULL` | Earlier lesson that this booking replaces; must belong to the same student |
 | `start_time` | `TIMESTAMPTZ` | No | None | None | Session start timestamp stored in UTC |
 | `duration_minutes` | `INT` | No | `CHECK (duration_minutes IN (30, 45, 60, 90, 120))` | `60` | Class duration in minutes |
-| `status` | `VARCHAR(20)` | No | `CHECK (status IN ('scheduled','completed','canceled'))` | `'scheduled'` | Current operational status |
+| `status` | `lesson_status` (enum) | No | Enum type | `'scheduled'` | Current operational status |
 | `paid_cancellation_cutoff_hours` | `SMALLINT` | No | `CHECK (paid_cancellation_cutoff_hours >= 0)` | Copied from the tutor profile at booking | Notice period frozen for this lesson; later changes to the tutor's setting affect only new bookings |
 | `canceled_at` | `TIMESTAMPTZ` | Yes | Required when `status = 'canceled'` | `NULL` | When the lesson was canceled (UTC) |
 | `canceled_by_user_id` | `UUID` | Yes | `FK -> users(id) ON DELETE RESTRICT`; required when `status = 'canceled'` | `NULL` | User who canceled the lesson |
@@ -143,7 +145,7 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `title` | `VARCHAR(200)` | No | None | None | Title or subject of the assignment |
 | `instructions` | `TEXT` | No | None | None | Markdown instructions provided by the tutor |
 | `due_date` | `DATE` | No | None | None | Target completion date |
-| `status` | `VARCHAR(20)` | No | `CHECK (status IN ('pending','submitted','reviewed'))` | `'pending'` | Homework lifecycle state |
+| `status` | `homework_status` (enum) | No | Enum type | `'pending'` | Homework lifecycle state |
 | `student_submission` | `TEXT` | Yes | None | `NULL` | Student's answer or external link (Google Docs/Drive) |
 | `teacher_feedback` | `TEXT` | Yes | None | `NULL` | Pedagogical comments and corrections from the tutor |
 | `submitted_at` | `TIMESTAMPTZ` | Yes | None | `NULL` | When the student submitted the work |
@@ -164,7 +166,7 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `translation` | `VARCHAR(255)` | No | None | None | Native language translation or target language definition |
 | `context_sentence` | `TEXT` | Yes | None | `NULL` | Example sentence demonstrating usage |
 | `category` | `VARCHAR(50)` | Yes | None | `'General'` | Classification tag (e.g. `'Grammar'`, `'Business'`, `'Travel'`) |
-| `mastery_status` | `VARCHAR(20)` | No | `CHECK (mastery_status IN ('new','learning','mastered'))` | `'new'` | Retention level for flashcard practice |
+| `mastery_status` | `mastery_status` (enum) | No | Enum type | `'new'` | Retention level for flashcard practice |
 | `review_count` | `INT` | No | `CHECK (review_count >= 0)` | `0` | Times reviewed; does not determine review dates or intervals |
 | `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the word was added to the deck |
 
@@ -178,7 +180,7 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `id` | `UUID` | No | `PRIMARY KEY`, `UNIQUE (id, student_id, currency)` | `gen_random_uuid()` | Unique charge identifier; the composite unique key supports allocation integrity |
 | `lesson_id` | `UUID` | No | `UNIQUE` (`uq_charges_lesson`), composite `FK (lesson_id, student_id) -> lessons(id, student_id) ON DELETE RESTRICT` | None | At most one base charge per lesson |
 | `student_id` | `UUID` | No | `FK -> student_profiles(user_id) ON DELETE RESTRICT` | None | Student responsible for the charge; the composite FK ensures it matches the lesson |
-| `charge_type` | `VARCHAR(30)` | No | `CHECK (charge_type IN ('completed_lesson','late_cancellation'))` | None | Whether the charge comes from a completed lesson or a late cancellation or reschedule by the student |
+| `charge_type` | `charge_type` (enum) | No | Enum type | None | Whether the charge comes from a completed lesson or a late cancellation or reschedule by the student |
 | `amount_due` | `DECIMAL(10,2)` | No | `CHECK (amount_due > 0)` | None | Immutable base amount; the net amount due adds the recorded adjustments |
 | `currency` | `VARCHAR(3)` | No | `CHECK (currency = 'USD')` | None | Currency of this charge; must match allocations |
 | `charged_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | FIFO order for charges; use `id` as a stable tie-breaker |
@@ -194,7 +196,7 @@ A `completed_lesson` charge is inserted in the same SQL transaction that sets th
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | No | `PRIMARY KEY` | `gen_random_uuid()` | Unique adjustment identifier |
 | `charge_id` | `UUID` | No | `FK -> charges(id) ON DELETE RESTRICT` | None | Charge whose net amount is corrected |
-| `adjustment_type` | `VARCHAR(20)` | No | `CHECK (adjustment_type IN ('correction','reversal'))` | None | `reversal` cancels the current net amount; `correction` raises or lowers the amount due |
+| `adjustment_type` | `charge_adjustment_type` (enum) | No | Enum type | None | `reversal` cancels the current net amount; `correction` raises or lowers the amount due |
 | `amount_delta` | `DECIMAL(10,2)` | No | `CHECK (amount_delta <> 0)`; negative for a reversal | None | Signed change added to the base charge |
 | `reason` | `TEXT` | No | None | None | Audit reason, e.g. lesson completed by mistake or rate correction |
 | `created_by_tutor_id` | `UUID` | No | `FK -> tutor_profiles(user_id) ON DELETE RESTRICT` | None | Tutor who authorized the adjustment |
@@ -215,7 +217,7 @@ A `completed_lesson` charge is inserted in the same SQL transaction that sets th
 | `reported_currency` | `VARCHAR(3)` | Yes | `CHECK (reported_currency IS NULL OR reported_currency = 'USD')` | `NULL` | Reported currency; may be omitted |
 | `payment_method` | `VARCHAR(50)` | Yes | None | `NULL` | Reported transfer channel (e.g. PayPal, bank, Wise); may be omitted |
 | `student_note` | `VARCHAR(255)` | Yes | None | `NULL` | Optional reference or note |
-| `status` | `VARCHAR(20)` | No | `CHECK (status IN ('pending','recorded','dismissed'))` | `'pending'` | `recorded` when linked to a confirmed payment; `dismissed` when not accepted |
+| `status` | `payment_report_status` (enum) | No | Enum type | `'pending'` | `recorded` when linked to a confirmed payment; `dismissed` when not accepted |
 | `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the student submitted the report |
 | `resolved_at` | `TIMESTAMPTZ` | Yes | None | `NULL` | When the tutor recorded or dismissed the report |
 | `resolved_by_tutor_id` | `UUID` | Yes | `FK -> tutor_profiles(user_id) ON DELETE RESTRICT` | `NULL` | Tutor who resolved the report |

@@ -766,10 +766,11 @@ erDiagram
     </p>
 
     <h3>3.1 Tipos Enumerados y Dominios de Valores Permitidos</h3>
+    <p>Cada dominio se implementa como un tipo <code>ENUM</code> nativo de PostgreSQL con el nombre indicado, de modo que la base de datos rechaza cualquier valor fuera de la lista. Los códigos de moneda no son un <code>ENUM</code>: se almacenan como <code>VARCHAR(3)</code> con una restricción <code>CHECK</code>, que puede relajarse si se habilitan otras monedas.</p>
     <table>
       <thead>
         <tr>
-          <th>Nombre del Enum / Restricción</th>
+          <th>Tipo ENUM</th>
           <th>Valores Permitidos</th>
           <th>Descripción Funcional</th>
         </tr>
@@ -884,9 +885,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>auth_provider</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM auth_provider</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('local', 'google')</span></td>
+          <td><span class="badge badge-check">ENUM ('local', 'google')</span></td>
           <td><code>'local'</code></td>
           <td>Mecanismo de autenticación asignado a la cuenta.</td>
         </tr>
@@ -900,9 +901,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>role</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM user_role</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('tutor', 'student')</span></td>
+          <td><span class="badge badge-check">ENUM ('tutor', 'student')</span></td>
           <td>—</td>
           <td>Rol asignado por el servidor al registrarse: <code>tutor</code> desde el formulario de tutores y <code>student</code> en los demás casos. No acredita por sí solo la asociación de un alumno ni concede acceso sin un perfil aceptado.</td>
         </tr>
@@ -1054,9 +1055,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>cefr_level</code></td>
-          <td><span class="badge badge-type">VARCHAR(2)</span></td>
+          <td><span class="badge badge-type">ENUM cefr_level</span></td>
           <td>Sí</td>
-          <td><span class="badge badge-check">CHECK (A1-C2)</span></td>
+          <td><span class="badge badge-check">ENUM ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')</span></td>
           <td><code>'A1'</code></td>
           <td>Nivel de competencia según el marco MCER.</td>
         </tr>
@@ -1086,9 +1087,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>status</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM student_status</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('active', 'archived')</span></td>
+          <td><span class="badge badge-check">ENUM ('active', 'archived')</span></td>
           <td><code>'active'</code></td>
           <td>Permite archivar alumnos inactivos sin perder su historial contable.</td>
         </tr>
@@ -1167,9 +1168,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>status</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM student_invitation_status</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK (pending, accepted, revoked, superseded, expired)</span></td>
+          <td><span class="badge badge-check">ENUM ('pending', 'accepted', 'revoked', 'superseded', 'expired')</span></td>
           <td><code>'pending'</code></td>
           <td>Estado actual. Una invitación vencida no se puede aceptar y se marca <code>expired</code>.</td>
         </tr>
@@ -1272,9 +1273,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>status</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM lesson_status</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('scheduled','completed','canceled')</span></td>
+          <td><span class="badge badge-check">ENUM ('scheduled', 'completed', 'canceled')</span></td>
           <td><code>'scheduled'</code></td>
           <td>Estado operativo de la clase en el sistema.</td>
         </tr>
@@ -1411,9 +1412,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>status</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM homework_status</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('pending','submitted','reviewed')</span></td>
+          <td><span class="badge badge-check">ENUM ('pending', 'submitted', 'reviewed')</span></td>
           <td><code>'pending'</code></td>
           <td>Estado del ciclo de corrección de la tarea.</td>
         </tr>
@@ -1532,9 +1533,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>mastery_status</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM mastery_status</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('new','learning','mastered')</span></td>
+          <td><span class="badge badge-check">ENUM ('new', 'learning', 'mastered')</span></td>
           <td><code>'new'</code></td>
           <td>Nivel de asimilación del término, actualizado manualmente.</td>
         </tr>
@@ -1589,9 +1590,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>charge_type</code></td>
-          <td><span class="badge badge-type">VARCHAR(30)</span></td>
+          <td><span class="badge badge-type">ENUM charge_type</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('completed_lesson','late_cancellation')</span></td>
+          <td><span class="badge badge-check">ENUM ('completed_lesson', 'late_cancellation')</span></td>
           <td>—</td>
           <td>Indica si el cargo corresponde a una clase completada o a una cancelación/reprogramación tardía iniciada por el estudiante.</td>
         </tr>
@@ -1662,9 +1663,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>adjustment_type</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM charge_adjustment_type</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('correction','reversal')</span></td>
+          <td><span class="badge badge-check">ENUM ('correction', 'reversal')</span></td>
           <td>—</td>
           <td><code>reversal</code> anula el saldo neto vigente; <code>correction</code> aumenta o reduce el importe exigible.</td>
         </tr>
@@ -1767,9 +1768,9 @@ erDiagram
         </tr>
         <tr>
           <td><code>status</code></td>
-          <td><span class="badge badge-type">VARCHAR(20)</span></td>
+          <td><span class="badge badge-type">ENUM payment_report_status</span></td>
           <td>No</td>
-          <td><span class="badge badge-check">CHECK ('pending','recorded','dismissed')</span></td>
+          <td><span class="badge badge-check">ENUM ('pending', 'recorded', 'dismissed')</span></td>
           <td><code>'pending'</code></td>
           <td>Estado del comprobante en la cola docente.</td>
         </tr>
