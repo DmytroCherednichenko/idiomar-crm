@@ -4,8 +4,8 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 
 // Checks that the migrated test database has the constraints and triggers of
 // docs/esquema-fisico-ddl.html that Prisma cannot express in schema.prisma, and that
-// the key ones behave as documented. Behaviour tests run inside a transaction that is
-// rolled back, because charges and payments are append-only and cannot be deleted.
+// the key ones behave as documented. Behaviour tests share one transaction and wrap each
+// statement in a savepoint, so an expected error does not abort the following checks.
 
 const connectionString = process.env.DATABASE_URL;
 

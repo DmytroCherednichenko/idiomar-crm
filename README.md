@@ -74,7 +74,9 @@ To change the schema: edit `schema.prisma`, run `npm run db:migrate -- --name <c
 
 The container listens on host port **5433**, so it doesn't clash with a Postgres installed locally on 5432. To use another port, set `POSTGRES_PORT` in a root `.env` file (or in the shell) and change the port in `apps/api/.env` to match.
 
-`npm run test:e2e` first applies pending migrations to `idiomar_test` (`prisma migrate deploy`, which never deletes data), then runs the tests against `DATABASE_URL_TEST`, which the e2e Vitest config passes to the tests as `DATABASE_URL`. A value set in the environment (as in CI) takes priority over `apps/api/.env`.
+`npm run test:e2e` runs the API tests against PostgreSQL. Each run migrates a template database (`idiomar_test_template`) from all migrations; each test file then gets its own copy of it, deleted when the file finishes. Test files therefore run in parallel, can commit, lock and write to append-only tables, and need no cleanup. `DATABASE_URL_TEST` (the base `idiomar_test` database) is only the admin connection used to create and drop these copies; a value set in the environment (as in CI) takes priority over `apps/api/.env`. Don't run two `test:e2e` runs at the same time: each run rebuilds the template.
+
+Create test data with the factories in [apps/api/test/support/factories.ts](apps/api/test/support/factories.ts) (`createTutor`, `createStudent`, `createLesson`, `createCharge`). They fill in valid defaults and create related rows that are not passed.
 
 `idiomar_test` is created only when the data volume is first initialised. If it is missing, or you want a clean slate, run `npm run db:reset`, which **deletes all local data**.
 

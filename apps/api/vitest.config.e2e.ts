@@ -10,9 +10,11 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
-    // Migrates the test database before the suite (see test/global-setup.ts).
+    // Once per run: migrate a template database (test/global-setup.ts).
     globalSetup: ['./test/global-setup.ts'],
-    // E2E tests run against the test database, never the dev one.
-    env: env.DATABASE_URL_TEST ? { DATABASE_URL: env.DATABASE_URL_TEST } : {},
+    // Per test file: clone the template into a private database and set DATABASE_URL to it.
+    setupFiles: ['./test/support/database.setup.ts'],
+    // DATABASE_URL_TEST is the base (admin) database; tests never write to it.
+    env: env.DATABASE_URL_TEST ? { DATABASE_URL_TEST: env.DATABASE_URL_TEST } : {},
   },
 });
