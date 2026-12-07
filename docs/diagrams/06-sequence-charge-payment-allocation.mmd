@@ -20,7 +20,7 @@ sequenceDiagram
         Sched->>Bill: createCharge(lesson, effectiveRate, USD)
         Note over Bill: No charge is created when the calculated amount is 0
         Bill->>DB: Lock or create USD billing account, INSERT charge (lesson_id, student_id, amount_due, currency = USD)
-        Note over Bill, DB: MVP is USD-only; retain currency fields and composite keys for future multi-currency support
+        Note over Bill, DB: MVP is USD-only#59; retain currency fields and composite keys for future multi-currency support
         Bill->>DB: Settle oldest USD charges fully when USD credit covers each charge
         Bill->>DB: Persist allocations and decrement cached credit in the same transaction
         DB-->>Bill: Return settled charges and remaining unallocated credit
@@ -71,4 +71,26 @@ sequenceDiagram
         Bill-->>API: 200 OK (RecordedPaymentDTO)
         API-->>UI: 200 OK (JSON)
         UI-->>Tutor: Shows paid or unpaid charges, credit, and payment history
+    end
+
+    rect rgb(255, 248, 240)
+        note over Tutor, Student: PHASE 3: Void a Wrongly Recorded Payment and Record the Correct One
+        Tutor->>UI: Opens payment history, selects the wrong payment and enters a void reason
+        UI-->>Tutor: Warns which charges will become unpaid again
+        Tutor->>UI: Confirms the void and enters the correct payment
+        UI->>API: POST /api/payments/{paymentId}/void {reason}
+        API->>Bill: voidPayment(paymentId, tutorId, reason)
+        Bill->>DB: BEGIN transaction, lock student billing account
+        Bill->>DB: DELETE payment_allocations funded by the payment
+        Bill->>DB: INSERT payment_voids (payment_id, reason, voided_by_tutor_id)
+        Note over DB: Triggers reject the void while allocations remain and block new allocations to a voided payment
+        Bill->>DB: Recalculate unallocated_credit from non-voided payments and remaining allocations
+        Bill->>DB: Re-run whole-charge FIFO with the remaining credit
+        Bill->>DB: COMMIT transaction
+        Bill-->>API: 200 OK (VoidedPaymentDTO, charges now unpaid)
+        API-->>UI: 200 OK (JSON)
+        UI->>API: POST /api/students/{studentId}/payments {verifiedAmount, currency: USD, ...}
+        Note over UI, Bill: The correct amount follows the normal payment flow from phase 2
+        Bill-)Notif: emit PaymentVoidedEvent(paymentId, unpaidCharges)
+        Notif--)Student: Shows in-platform cue that a payment entry was corrected
     end

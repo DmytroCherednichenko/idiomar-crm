@@ -4,7 +4,7 @@ sequenceDiagram
     participant UI as Angular SPA (Frontend)
     participant API as API Gateway / Router
     participant Sched as Scheduling Module
-    participant GCal as Google Calendar API (future; out of MVP)
+    participant GCal as Google Calendar API (future#59; out of MVP)
     participant Ped as Pedagogic Module
     participant Bill as Billing Module
     participant DB as PostgreSQL Database
@@ -23,7 +23,7 @@ sequenceDiagram
         Sched->>DB: Read tutor's paid_cancellation_cutoff_hours (default 24)
         DB-->>Sched: Current cancellation cutoff
 
-        opt Future integration (Google Calendar sync; out of MVP)
+        opt Future integration (Google Calendar sync#59; out of MVP)
             Sched->>GCal: POST /events (sync event and optionally create Meet room)
             GCal-->>Sched: 200 OK {id: google_event_id, hangoutLink: meeting_url}
         end
@@ -41,7 +41,7 @@ sequenceDiagram
         
         Sched-)Notif: emit LessonScheduledEvent(lessonDetails)
         Notif--)Student: Show in-platform class status cue
-        opt Future email integration (Resend; out of MVP)
+        opt Future email integration (Resend#59; out of MVP)
             Notif--)Student: Send email notification with meeting link
         end
         
@@ -109,11 +109,11 @@ sequenceDiagram
 
         Sched->>DB: BEGIN transaction, lock lesson, confirm it is scheduled
         Sched->>DB: UPDATE lessons SET status = 'canceled', canceled_at = NOW(), canceled_by_user_id, cancellation_reason
-        Note over Sched, DB: The row is never deleted; cancellation audit fields are required when status = 'canceled'
+        Note over Sched, DB: The row is never deleted#59; cancellation audit fields are required when status = 'canceled'
 
         opt Rescheduling
             Sched->>DB: INSERT new lesson (status = 'scheduled', rescheduled_from_lesson_id = original id, same student)
-            Note over DB: Overlap trigger applies; a conflict rolls back the whole transaction (409 Conflict)
+            Note over DB: Overlap trigger applies#59; a conflict rolls back the whole transaction (409 Conflict)
         end
 
         alt Started by the student AND canceled_at >= start_time - paid_cancellation_cutoff_hours
