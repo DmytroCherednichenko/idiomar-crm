@@ -7,3 +7,4 @@ package-lock.json
 CLAUDE.md
 README.md
 **/AGENTS.md
+apps/api/src/generated/
