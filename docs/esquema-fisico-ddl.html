@@ -848,6 +848,17 @@ CREATE TABLE payments (
     CONSTRAINT chk_payments_verified_amount CHECK (verified_amount > 0)
 );
 
+-- Payments are immutable; a wrongly recorded payment is voided in payment_voids.
+CREATE TRIGGER trg_payments_immutable
+BEFORE UPDATE OR DELETE ON payments
+FOR EACH ROW
+EXECUTE FUNCTION reject_ledger_mutation();
+
+CREATE TRIGGER trg_payments_no_truncate
+BEFORE TRUNCATE ON payments
+FOR EACH STATEMENT
+EXECUTE FUNCTION reject_ledger_mutation();
+
 -- Tabla: payment_allocations
 CREATE TABLE payment_allocations (
     payment_id UUID NOT NULL,
@@ -865,6 +876,95 @@ CREATE TABLE payment_allocations (
     CONSTRAINT chk_payment_allocations_currency CHECK (currency = 'USD'),
     CONSTRAINT chk_allocations_amount CHECK (amount_applied > 0)
 );
+
+-- Tabla: payment_voids
+CREATE TABLE payment_voids (
+    payment_id UUID PRIMARY KEY,
+    reason TEXT NOT NULL,
+    voided_by_tutor_id UUID NOT NULL,
+    voided_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_payment_voids_payment FOREIGN KEY (payment_id)
+        REFERENCES payments(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_payment_voids_tutor FOREIGN KEY (voided_by_tutor_id)
+        REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT
+);
+
+-- A payment can be voided only after its allocations have been released.
+-- FOR UPDATE on the payment conflicts with the FOR KEY SHARE taken by allocation inserts.
+CREATE OR REPLACE FUNCTION validate_payment_void()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM 1
+    FROM payments
+    WHERE id = NEW.payment_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23503',
+            MESSAGE = 'Payment void requires an existing payment';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM payment_allocations
+        WHERE payment_id = NEW.payment_id
+    ) THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23514',
+            MESSAGE = 'A payment with allocations cannot be voided; release them first';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_payment_voids_validate
+BEFORE INSERT ON payment_voids
+FOR EACH ROW
+EXECUTE FUNCTION validate_payment_void();
+
+CREATE TRIGGER trg_payment_voids_immutable
+BEFORE UPDATE OR DELETE ON payment_voids
+FOR EACH ROW
+EXECUTE FUNCTION reject_ledger_mutation();
+
+CREATE TRIGGER trg_payment_voids_no_truncate
+BEFORE TRUNCATE ON payment_voids
+FOR EACH STATEMENT
+EXECUTE FUNCTION reject_ledger_mutation();
+
+-- A voided payment cannot fund new allocations.
+CREATE OR REPLACE FUNCTION reject_allocation_to_voided_payment()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM 1
+    FROM payments
+    WHERE id = NEW.payment_id
+    FOR KEY SHARE;
+
+    IF EXISTS (
+        SELECT 1
+        FROM payment_voids
+        WHERE payment_id = NEW.payment_id
+    ) THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23514',
+            MESSAGE = 'A voided payment cannot fund allocations';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_payment_allocations_reject_voided
+BEFORE INSERT OR UPDATE OF payment_id ON payment_allocations
+FOR EACH ROW
+EXECUTE FUNCTION reject_allocation_to_voided_payment();
 
 -- Tabla: student_billing_accounts
 CREATE TABLE student_billing_accounts (

@@ -19,6 +19,8 @@ erDiagram
     TUTOR_PROFILES ||--o{ PAYMENTS : "records"
     PAYMENT_REPORTS o|--o| PAYMENTS : "may be confirmed as"
     PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : "funds"
+    PAYMENTS ||--o| PAYMENT_VOIDS : "may be voided by"
+    TUTOR_PROFILES ||--o{ PAYMENT_VOIDS : "records"
     CHARGES ||--o{ PAYMENT_ALLOCATIONS : "settled by"
     STUDENT_PROFILES ||--o{ STUDENT_BILLING_ACCOUNTS : "has currency credit"
 
@@ -122,6 +124,13 @@ erDiagram
         string payment_method "nullable"
         timestamp verified_at
         text tutor_note "nullable"
+    }
+
+    PAYMENT_VOIDS {
+        uuid payment_id PK, FK
+        text reason
+        uuid voided_by_tutor_id FK
+        timestamp voided_at
     }
 
     PAYMENT_ALLOCATIONS {

@@ -240,12 +240,30 @@ Do not create a report when the student chooses not to submit one. If all report
 | `verified_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the tutor confirmed receipt |
 | `tutor_note` | `VARCHAR(255)` | Yes | None | `NULL` | Optional note for a directly recorded or verified payment |
 
-Payments are immutable financial facts. Corrections are made on the charge side through `charge_adjustments`, never by changing a verified amount.
+Payments are immutable financial facts: triggers `trg_payments_immutable` and `trg_payments_no_truncate` reject `UPDATE`, `DELETE` and `TRUNCATE`. A wrong charge is corrected on the charge side through `charge_adjustments`. A payment recorded with wrong data, such as a mistyped amount, is voided in `payment_voids` and the correct payment is recorded as a new row.
 
 ---
 
-### 2.12 Table: `payment_allocations`
-**Description:** Current projection of which verified funds settle which charges (many-to-many). Allocations can be recalculated in a transaction when an adjustment changes a charge's net amount.
+### 2.12 Table: `payment_voids`
+**Description:** Append-only record of payments voided because they were recorded with wrong data. It never modifies or deletes the voided payment.
+
+| Column Name | Data Type | Nullable | Constraints | Default | Description / Business Rules |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `payment_id` | `UUID` | No | `PRIMARY KEY`, `FK -> payments(id) ON DELETE RESTRICT` | None | Voided payment; the primary key allows at most one void per payment |
+| `reason` | `TEXT` | No | None | None | Audit reason, e.g. amount entered incorrectly |
+| `voided_by_tutor_id` | `UUID` | No | `FK -> tutor_profiles(user_id) ON DELETE RESTRICT` | None | Tutor who voided the payment |
+| `voided_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the payment was voided |
+
+A void is total, permanent and allowed once per payment; a payment voided by mistake is recorded again as a new payment. The void runs in one transaction under the billing account lock: the service deletes the allocations funded by the payment, inserts the void, recalculates `unallocated_credit` and re-runs FIFO with the remaining credit. Charges that lose their coverage become unpaid again, so the UI warns the tutor before confirming. A voided payment no longer counts towards the student's credit.
+
+`trg_payment_voids_validate` locks the payment row (`FOR UPDATE`) and rejects the void while the payment still has allocations. `trg_payment_allocations_reject_voided` locks the same row (`FOR KEY SHARE`) and rejects allocations to a voided payment. The two locks conflict, so a concurrent void and allocation on the same payment cannot both commit. Triggers reject `UPDATE`, `DELETE` and `TRUNCATE` on this table.
+
+If the voided payment came from a `payment_report`, the report keeps the status `recorded` and the replacement payment is stored without `payment_report_id`, because `uq_payments_report` links each report to a single payment.
+
+---
+
+### 2.13 Table: `payment_allocations`
+**Description:** Current projection of which verified, non-voided funds settle which charges (many-to-many). Allocations can be recalculated in a transaction when an adjustment changes a charge's net amount.
 
 | Column Name | Data Type | Nullable | Constraints | Default | Description / Business Rules |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -261,17 +279,17 @@ The composite primary key is `(payment_id, charge_id)`. The composite foreign ke
 
 ---
 
-### 2.13 Table: `student_billing_accounts`
-**Description:** Transactionally maintained summary of a student's unallocated credit for one currency, including amounts released when a paid charge is corrected. Payment, allocation and adjustment rows remain the auditable source of truth; this table provides a fast balance read.
+### 2.14 Table: `student_billing_accounts`
+**Description:** Transactionally maintained summary of a student's unallocated credit for one currency, including amounts released when a paid charge is corrected. Payment, void, allocation and adjustment rows remain the auditable source of truth; this table provides a fast balance read.
 
 | Column Name | Data Type | Nullable | Constraints | Default | Description / Business Rules |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `student_id` | `UUID` | No | `PK`, `FK -> student_profiles(user_id) ON DELETE RESTRICT` | None | Student owning this billing account |
 | `currency` | `VARCHAR(3)` | No | `PK`, `CHECK (currency = 'USD')` | None | Credit is kept separately for each currency |
-| `unallocated_credit` | `DECIMAL(10,2)` | No | `CHECK (unallocated_credit >= 0)` | `0.00` | Verified payments minus current allocations |
+| `unallocated_credit` | `DECIMAL(10,2)` | No | `CHECK (unallocated_credit >= 0)` | `0.00` | Non-voided verified payments minus current allocations |
 | `updated_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Last balance update |
 
-The composite primary key is `(student_id, currency)`. Before changing adjustments or allocations, the service creates the account row if it is missing and locks it with `SELECT ... FOR UPDATE` inside a Prisma interactive transaction (`$queryRaw` with a tagged template and parameterized values, never `*Unsafe` variants). Locks are held until commit; operations take the account lock first and then process charges in FIFO order. Do not combine this value with outstanding charges into one net balance.
+The composite primary key is `(student_id, currency)`. Before changing adjustments, payment voids or allocations, the service creates the account row if it is missing and locks it with `SELECT ... FOR UPDATE` inside a Prisma interactive transaction (`$queryRaw` with a tagged template and parameterized values, never `*Unsafe` variants). Locks are held until commit; operations take the account lock first and then process charges in FIFO order. Do not combine this value with outstanding charges into one net balance.
 
 ---
 
@@ -285,13 +303,16 @@ Tutor and student profiles are never deleted (`ON DELETE RESTRICT` from `users`,
 
 The net amount of each charge is `charges.amount_due + SUM(charge_adjustments.amount_delta)`. A charge is **paid** when its current allocations cover that net amount; otherwise it is **unpaid**. This status is derived, not stored. A fully reversed charge (net amount zero) has no payment status. There is no overdue status in the MVP, because charges have no due date. Allocation runs FIFO by `charged_at` (then `id`) and only settles a charge when the available same-currency credit can cover its net amount in full. If credit is insufficient for the oldest open charge, stop and retain all remaining credit as unallocated. If a correction lowers a charge below what is already allocated, the billing flow recalculates FIFO allocations in the same transaction and records any remainder as `unallocated_credit`.
 
-`student_billing_accounts.unallocated_credit` is the mutable operational balance, maintained atomically with the immutable payment records. Reconcile it, and detect over-allocated or negative charges, with:
+`student_billing_accounts.unallocated_credit` is the mutable operational balance, maintained atomically with the immutable payment records. Voided payments are excluded from the calculated credit. Reconcile it, and detect over-allocated or negative charges, with:
 
 ```sql
 WITH payment_totals AS (
-    SELECT student_id, currency, SUM(verified_amount) AS total_verified
-    FROM payments
-    GROUP BY student_id, currency
+    SELECT payment.student_id, payment.currency, SUM(payment.verified_amount) AS total_verified
+    FROM payments payment
+    WHERE NOT EXISTS (
+        SELECT 1 FROM payment_voids void WHERE void.payment_id = payment.id
+    )
+    GROUP BY payment.student_id, payment.currency
 ),
 allocation_totals AS (
     SELECT student_id, currency, SUM(amount_applied) AS total_allocated

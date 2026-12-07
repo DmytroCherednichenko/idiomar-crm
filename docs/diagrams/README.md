@@ -31,6 +31,8 @@ erDiagram
     TUTOR_PROFILES ||--o{ PAYMENTS : "records"
     PAYMENT_REPORTS o|--o| PAYMENTS : "may be confirmed as"
     PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : "funds"
+    PAYMENTS ||--o| PAYMENT_VOIDS : "may be voided by"
+    TUTOR_PROFILES ||--o{ PAYMENT_VOIDS : "records"
     CHARGES ||--o{ PAYMENT_ALLOCATIONS : "settled by"
     STUDENT_PROFILES ||--o{ STUDENT_BILLING_ACCOUNTS : "has currency credit"
 
@@ -134,6 +136,13 @@ erDiagram
         string payment_method "nullable"
         timestamp verified_at
         text tutor_note "nullable"
+    }
+
+    PAYMENT_VOIDS {
+        uuid payment_id PK, FK
+        text reason
+        uuid voided_by_tutor_id FK
+        timestamp voided_at
     }
 
     PAYMENT_ALLOCATIONS {
@@ -564,7 +573,7 @@ sequenceDiagram
 
 ## 6. UML Sequence Diagram: Lesson Charges & Payment Allocation
 
-This agreed flow replaces the old payment-confirmation sequence. **Completing a billable lesson creates its charge (a late cancellation by the student also creates one, see section 4); a payment does not create a charge.** The MVP uses USD only; currency fields and composite keys remain as groundwork for future multi-currency support. Students may optionally report payment details, but the tutor can record a payment directly by entering the verified amount. Verified credit settles charges FIFO, and only when it can cover a charge in full. Any amount that cannot cover the oldest open charge remains as unallocated student credit. Notifications are in-platform in the MVP; Google and Resend integrations are future scope.
+This agreed flow replaces the old payment-confirmation sequence. **Completing a billable lesson creates its charge (a late cancellation by the student also creates one, see section 4); a payment does not create a charge.** The MVP uses USD only; currency fields and composite keys remain as groundwork for future multi-currency support. Students may optionally report payment details, but the tutor can record a payment directly by entering the verified amount. Verified credit settles charges FIFO, and only when it can cover a charge in full. Any amount that cannot cover the oldest open charge remains as unallocated student credit. A payment recorded with wrong data is never edited: the tutor voids it and records the correct payment (phase 3). Notifications are in-platform in the MVP; Google and Resend integrations are future scope.
 
 File: [06-sequence-charge-payment-allocation.mmd](./06-sequence-charge-payment-allocation.mmd)
 
@@ -643,14 +652,37 @@ sequenceDiagram
         API-->>UI: 200 OK (JSON)
         UI-->>Tutor: Shows paid or unpaid charges, credit, and payment history
     end
+
+    rect rgb(255, 248, 240)
+        note over Tutor, Student: PHASE 3: Void a Wrongly Recorded Payment and Record the Correct One
+        Tutor->>UI: Opens payment history, selects the wrong payment and enters a void reason
+        UI-->>Tutor: Warns which charges will become unpaid again
+        Tutor->>UI: Confirms the void and enters the correct payment
+        UI->>API: POST /api/payments/{paymentId}/void {reason}
+        API->>Bill: voidPayment(paymentId, tutorId, reason)
+        Bill->>DB: BEGIN transaction, lock student billing account
+        Bill->>DB: DELETE payment_allocations funded by the payment
+        Bill->>DB: INSERT payment_voids (payment_id, reason, voided_by_tutor_id)
+        Note over DB: Triggers reject the void while allocations remain and block new allocations to a voided payment
+        Bill->>DB: Recalculate unallocated_credit from non-voided payments and remaining allocations
+        Bill->>DB: Re-run whole-charge FIFO with the remaining credit
+        Bill->>DB: COMMIT transaction
+        Bill-->>API: 200 OK (VoidedPaymentDTO, charges now unpaid)
+        API-->>UI: 200 OK (JSON)
+        UI->>API: POST /api/students/{studentId}/payments {verifiedAmount, currency: USD, ...}
+        Note over UI, Bill: The correct amount follows the normal payment flow from phase 2
+        Bill-)Notif: emit PaymentVoidedEvent(paymentId, unpaidCharges)
+        Notif--)Student: Shows in-platform cue that a payment entry was corrected
+    end
 ```
 
 ### Billing Invariants
 
 1. **Charges:** Create at most one immutable base charge per lesson (`uq_charges_lesson`) and snapshot its amount and currency. `charge_type` is `completed_lesson` (created in the same transaction that completes the lesson) or `late_cancellation` (a student cancels or reschedules within the tutor's `paid_cancellation_cutoff_hours`, which is copied to the lesson at booking). Cancellations and reschedules started by the tutor create no charge.
 2. **Optional reports:** Student-submitted payment details are optional and do not count as credit until the tutor confirms receipt.
-3. **Confirmed payments:** Store only tutor-confirmed receipts in `payments`; `payment_report_id` is optional so a tutor can record a payment directly.
-4. **Mutable credit summary:** Maintain `student_billing_accounts.unallocated_credit` in the same transaction as payment recording and allocation. Payment and allocation rows remain the audit trail and allow the summary to be reconciled.
+3. **Confirmed payments:** Store only tutor-confirmed receipts in `payments`; `payment_report_id` is optional so a tutor can record a payment directly. Payments are immutable.
+4. **Mutable credit summary:** Maintain `student_billing_accounts.unallocated_credit` in the same transaction as payment recording, voiding and allocation. Payment, void and allocation rows remain the audit trail and allow the summary to be reconciled.
 5. **Whole-charge FIFO:** Allocate same-currency credit to the oldest charge only when enough credit exists to settle its net amount (`amount_due + SUM(charge_adjustments.amount_delta)`) fully. Stop if credit is insufficient; leave it unallocated and the charge unpaid.
-6. **Concurrency:** Serialize billing changes per student and currency, by locking the `student_billing_accounts` row with `SELECT ... FOR UPDATE` inside a Prisma interactive transaction, so concurrent lesson completions, payment entries and adjustments cannot reuse credit.
-7. **Corrections:** Charges and verified payments are never edited or deleted (triggers reject `UPDATE`, `DELETE` and `TRUNCATE` on `charges` and `charge_adjustments`). Corrections and reversals are append-only rows in `charge_adjustments`; a trigger rejects any adjustment that would make the net amount negative. To undo a lesson completed by mistake, return the lesson to `scheduled` and record a `reversal` that brings the net amount to zero, in one transaction. If an adjustment lowers a charge that is already paid, recalculate FIFO allocations in the same transaction and keep the released amount as unallocated credit.
+6. **Concurrency:** Serialize billing changes per student and currency, by locking the `student_billing_accounts` row with `SELECT ... FOR UPDATE` inside a Prisma interactive transaction, so concurrent lesson completions, payment entries, voids and adjustments cannot reuse credit.
+7. **Corrections:** Charges and verified payments are never edited or deleted (triggers reject `UPDATE`, `DELETE` and `TRUNCATE` on `charges`, `charge_adjustments`, `payments` and `payment_voids`). Corrections and reversals are append-only rows in `charge_adjustments`; a trigger rejects any adjustment that would make the net amount negative. To undo a lesson completed by mistake, return the lesson to `scheduled` and record a `reversal` that brings the net amount to zero, in one transaction. If an adjustment lowers a charge that is already paid, recalculate FIFO allocations in the same transaction and keep the released amount as unallocated credit.
+8. **Payment voids:** A payment recorded with wrong data is voided in `payment_voids` (once, permanently, with a reason) and the correct payment is recorded as a new row. In one transaction under the account lock, delete the payment's allocations, insert the void, recalculate the credit without it and re-run FIFO; charges that lose coverage become unpaid. Triggers reject a void while allocations remain, and an allocation to a voided payment.

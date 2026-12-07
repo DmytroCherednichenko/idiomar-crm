@@ -61,10 +61,11 @@ Los módulos se organizan por responsabilidad funcional, junto con los servicios
 * **Generación Inmutable de Cargos (`charges`):** El cargo `completed_lesson` se crea al completar una clase. Si el estudiante cancela o reprograma dentro del plazo configurado, se registra en la misma transacción un cargo `late_cancellation` por el precio íntegro. Las cancelaciones y reprogramaciones iniciadas por el tutor no generan cargo. El monto original queda congelado y cada clase tiene como máximo un cargo base. Si el importe calculado es cero (alumno con tarifa de USD 0), no se crea ningún cargo: la clase se completa o cancela normalmente y sus horas completadas se contabilizan en el tablero.
 * **Correcciones de Cargos (`charge_adjustments`):** Los cargos no se modifican ni eliminan. Un registro append-only con importe firmado, tipo, motivo, tutor y fecha corrige o revierte su saldo. El importe neto exigible es `charges.amount_due + SUM(charge_adjustments.amount_delta)`. Para deshacer una finalización errónea, el tutor devuelve la clase a `scheduled` y registra un ajuste negativo que lleva el saldo neto a cero en la misma transacción. Si luego se completa correctamente, un ajuste positivo restaura el importe aplicable sin insertar un segundo cargo base. Lo mismo ocurre si la clase revertida termina en una cancelación tardía del alumno: un ajuste positivo, con ese motivo y a nombre del tutor del alumno, restaura el precio íntegro. El cargo original conserva su tipo `completed_lesson`; el motivo del ajuste y el estado `canceled` de la clase reflejan lo ocurrido.
 * **Reportes Opcionales de Pago (`payment_reports`):** El alumno puede reportar voluntariamente que realizó una transferencia fuera de plataforma (PayPal, Wise, transferencia bancaria local), indicando monto, moneda, canal y referencia. Este reporte queda en estado `pending` y no altera los saldos hasta que el tutor lo verifique.
-* **Pagos Verificados (`payments`):** Representa el hecho financiero inmutable. Solo el tutor puede asentar un pago tras verificar el ingreso del dinero en su cuenta bancaria o billetera virtual. Puede vincularse a un reporte previo o registrarse de forma directa.
-* **Asignación FIFO Estricta (`payment_allocations`):** Los fondos verificados se imputan por FIFO a los cargos más antiguos, considerando su importe neto tras ajustes. Las asignaciones actuales se recalculan transaccionalmente si un cargo cambia; los pagos verificados originales permanecen inmutables. Una clase solo se considera saldada al cubrir su importe neto completo.
+* **Pagos Verificados (`payments`):** Representa el hecho financiero inmutable: un trigger de PostgreSQL rechaza la modificación o eliminación de sus filas. Solo el tutor puede asentar un pago tras verificar el ingreso del dinero en su cuenta bancaria o billetera virtual. Puede vincularse a un reporte previo o registrarse de forma directa.
+* **Anulación de Pagos Mal Registrados (`payment_voids`):** Si el tutor registra un pago con datos erróneos, por ejemplo un monto equivocado, no lo edita: lo anula indicando el motivo y registra el pago correcto como uno nuevo. En una transacción, con la cuenta del alumno bloqueada, el servicio elimina las asignaciones financiadas por ese pago, inserta la anulación, recalcula `unallocated_credit` y vuelve a imputar por FIFO el crédito restante. Los cargos que dejan de estar cubiertos vuelven a *Pendiente*, por lo que la interfaz lo advierte antes de confirmar. La anulación es total, única por pago e irreversible; si se anuló un pago por error, el tutor lo vuelve a registrar. Un pago anulado no cuenta en el crédito del alumno ni recibe nuevas asignaciones. Si provenía de un reporte, el reporte conserva el estado `recorded` y el pago de reemplazo se registra sin vínculo a él, porque cada reporte se vincula a un único pago.
+* **Asignación FIFO Estricta (`payment_allocations`):** Los fondos verificados y no anulados se imputan por FIFO a los cargos más antiguos, considerando su importe neto tras ajustes. Las asignaciones actuales se recalculan transaccionalmente si un cargo cambia; los pagos verificados originales permanecen inmutables. Una clase solo se considera saldada al cubrir su importe neto completo.
 * **Estado de Pago de los Cargos:** El estado no se almacena; se obtiene al comparar las imputaciones vigentes de `payment_allocations` con el importe neto del cargo. Es *Pagado* cuando lo cubren por completo y *Pendiente* en caso contrario. Un cargo puede quedar *Pagado* en la misma transacción que lo crea, si el crédito disponible del alumno alcanza, o más adelante, cuando el tutor registra un pago que permite cubrirlo por FIFO. Un cargo revertido por completo (importe neto cero) no muestra estado de pago, porque no hay importe exigible; tampoco lo muestra una clase sin cargo. El estado *Vencido* y los paquetes de clases quedan fuera del MVP: los cargos no tienen fecha de vencimiento y no se modelan paquetes.
-* **Cuenta Corriente Transaccional (`student_billing_accounts`):** Al reducirse un cargo ya pagado, el flujo de facturación previsto libera asignaciones, las redistribuye por FIFO y registra cualquier remanente como `unallocated_credit`. Para serializar cambios sobre una cuenta, el diseño requiere que el servicio cree la fila si falta y la bloquee con `SELECT ... FOR UPDATE` dentro de una transacción interactiva de Prisma, antes de modificar ajustes o asignaciones. Los bloqueos se mantienen hasta el commit; las operaciones deben procesar los cargos en orden FIFO.
+* **Cuenta Corriente Transaccional (`student_billing_accounts`):** Al reducirse un cargo ya pagado, el flujo de facturación previsto libera asignaciones, las redistribuye por FIFO y registra cualquier remanente como `unallocated_credit`. Para serializar cambios sobre una cuenta, el diseño requiere que el servicio cree la fila si falta y la bloquee con `SELECT ... FOR UPDATE` dentro de una transacción interactiva de Prisma, antes de modificar ajustes, anulaciones de pagos o asignaciones. Los bloqueos se mantienen hasta el commit; las operaciones deben procesar los cargos en orden FIFO.
 * **Indicadores del Tablero del Tutor:** El panel muestra (1) horas dictadas en el mes: suma de `lessons.duration_minutes / 60` para clases con `status = 'completed'` y `start_time` dentro del mes; (2) cargos netos devengados en el mes: suma de `charges.amount_due` para cargos con `charged_at` en el período, neta de sus `charge_adjustments.amount_delta`; y (3) tareas pendientes de corrección: conteo de `homework` con `status = 'submitted'`. Los tres indicadores se limitan a los alumnos del tutor mediante `student_profiles.tutor_id` y se expresan en USD. El indicador financiero mide cargos devengados, no pagos cobrados: no suma `payments` ni `payment_allocations`. Se usa el neto vigente del cargo, por lo que un ajuste posterior puede modificar el total atribuido al mes de origen.
 
 ### 1.6 Servicios de Infraestructura Compartida
@@ -76,10 +77,10 @@ Los módulos se organizan por responsabilidad funcional, junto con los servicios
 
 Las pruebas acompañan a los módulos y no son un módulo de negocio adicional:
 
-* Pruebas unitarias para roles y pertenencia, invitaciones con código de un solo uso, coincidencia de email normalizado y vencimiento, archivado organizativo, tarifas futuras, tareas, cargos y reglas FIFO sobre saldos netos, incluidos ajustes y crédito no imputado.
-* Pruebas de integración con PostgreSQL para transacciones de lecciones y cargos, pagos, ajustes, recálculo de asignaciones, reversiones ante fallos e integridad del calendario.
-* Pruebas de concurrencia sobre operaciones simultáneas de pago y ajuste para confirmar que los bloqueos preserven asignaciones y saldos sin duplicados, sobreasignación ni pérdida de crédito.
-* Pruebas end-to-end y validación interna de invitación, roles, agendamiento, cierre de lección, tareas, cargo, pago FIFO y ajustes; todos los escenarios críticos deben pasar sin defectos bloqueantes.
+* Pruebas unitarias para roles y pertenencia, invitaciones con código de un solo uso, coincidencia de email normalizado y vencimiento, archivado organizativo, tarifas futuras, tareas, cargos y reglas FIFO sobre saldos netos, incluidos ajustes, anulaciones de pagos y crédito no imputado.
+* Pruebas de integración con PostgreSQL para transacciones de lecciones y cargos, pagos, anulaciones de pagos, ajustes, recálculo de asignaciones, reversiones ante fallos e integridad del calendario.
+* Pruebas de concurrencia sobre operaciones simultáneas de pago, anulación y ajuste para confirmar que los bloqueos preserven asignaciones y saldos sin duplicados, sobreasignación ni pérdida de crédito.
+* Pruebas end-to-end y validación interna de invitación, roles, agendamiento, cierre de lección, tareas, cargo, pago FIFO, anulación de pagos y ajustes; todos los escenarios críticos deben pasar sin defectos bloqueantes.
 
 ---
 
@@ -109,6 +110,8 @@ erDiagram
     TUTOR_PROFILES ||--o{ PAYMENTS : "records"
     PAYMENT_REPORTS o|--o| PAYMENTS : "may be confirmed as"
     PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : "funds"
+    PAYMENTS ||--o| PAYMENT_VOIDS : "may be voided by"
+    TUTOR_PROFILES ||--o{ PAYMENT_VOIDS : "records"
     CHARGES ||--o{ PAYMENT_ALLOCATIONS : "settled by"
     STUDENT_PROFILES ||--o{ STUDENT_BILLING_ACCOUNTS : "has currency credit"
 
@@ -212,6 +215,13 @@ erDiagram
         string payment_method "nullable"
         timestamp verified_at
         text tutor_note "nullable"
+    }
+
+    PAYMENT_VOIDS {
+        uuid payment_id PK, FK
+        text reason
+        uuid voided_by_tutor_id FK
+        timestamp voided_at
     }
 
     PAYMENT_ALLOCATIONS {
@@ -479,13 +489,13 @@ Información voluntaria remitida por el estudiante para avisar sobre un pago efe
 
 #### Tabla: `payments`
 
-Libro diario de fondos cuya acreditación real y efectiva ha sido confirmada por el tutor.
+Libro diario de fondos cuya acreditación real y efectiva ha sido confirmada por el tutor. Sus filas son inmutables: un pago mal registrado se anula en `payment_voids` y se reemplaza por uno nuevo.
 
 | Columna | Tipo | Nulo | Restricciones | Defecto | Descripción Funcional |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `id` | UUID | No | PRIMARY KEY, UNIQUE (id, student_id, currency) | `gen_random_uuid()` | Identificador del cobro asentado en la cuenta corriente. |
 | `student_id` | UUID | No | FK -> student_profiles(user_id) ON DELETE RESTRICT | — | Estudiante titular de los fondos ingresados. |
-| `payment_report_id` | UUID | Sí | UNIQUE, FK -> payment_reports(id, student_id) ON DELETE RESTRICT | `NULL` | Aviso previo verificado (nulo en cobros directos). |
+| `payment_report_id` | UUID | Sí | UNIQUE, FK -> payment_reports(id, student_id) ON DELETE RESTRICT | `NULL` | Aviso previo verificado (nulo en cobros directos y en el reemplazo de un pago anulado que provenía de un reporte). |
 | `verified_amount` | DECIMAL(10,2) | No | CHECK (> 0) | — | Monto monetario constatado efectivamente en cuenta. |
 | `currency` | VARCHAR(3) | No | Solo `USD` en el MVP | — | Moneda de acreditación de los fondos. |
 | `payment_method` | VARCHAR(50) | Sí | — | `NULL` | Canal por el cual se percibió el dinero. |
@@ -493,9 +503,22 @@ Libro diario de fondos cuya acreditación real y efectiva ha sido confirmada por
 | `verified_at` | TIMESTAMPTZ | No | — | `CURRENT_TIMESTAMP` | Fecha oficial de percepción de los fondos. |
 | `tutor_note` | VARCHAR(255) | Sí | — | `NULL` | Comentarios o notas docentes sobre la operación. |
 
+#### Tabla: `payment_voids`
+
+Registro append-only de las anulaciones de pagos registrados con datos erróneos. No modifica ni elimina el pago anulado.
+
+| Columna | Tipo | Nulo | Restricciones | Defecto | Descripción Funcional |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `payment_id` | UUID | No | PRIMARY KEY, FK -> payments(id) ON DELETE RESTRICT | — | Pago anulado; la clave primaria impide anularlo más de una vez. |
+| `reason` | TEXT | No | — | — | Motivo de auditoría, por ejemplo, monto registrado por error. |
+| `voided_by_tutor_id` | UUID | No | FK -> tutor_profiles(user_id) ON DELETE RESTRICT | — | Tutor que anuló el pago. |
+| `voided_at` | TIMESTAMPTZ | No | — | `CURRENT_TIMESTAMP` | Fecha y hora UTC de la anulación. |
+
+**Regla de integridad de anulaciones:** `payments` y `payment_voids` son append-only, al igual que `charges` y `charge_adjustments`. `trg_payment_voids_validate` rechaza la anulación mientras el pago conserve asignaciones, y `trg_payment_allocations_reject_voided` rechaza asignaciones a un pago anulado. Ambos triggers bloquean la fila del pago, de modo que una anulación y una asignación simultáneas sobre el mismo pago no pueden confirmarse las dos.
+
 #### Tabla: `payment_allocations`
 
-Proyección de las imputaciones vigentes (N:M) entre pagos verificados y cargos; puede recalcularse transaccionalmente cuando un ajuste modifica el saldo exigible.
+Proyección de las imputaciones vigentes (N:M) entre pagos verificados no anulados y cargos; puede recalcularse transaccionalmente cuando un ajuste modifica el saldo exigible.
 
 | Columna | Tipo | Nulo | Restricciones | Defecto | Descripción Funcional |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -515,6 +538,6 @@ Balance operacional transaccional que almacena el crédito a favor disponible de
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `student_id` | UUID | No | PRIMARY KEY, FK -> student_profiles(user_id) ON DELETE RESTRICT | — | Estudiante titular de este saldo en cuenta. |
 | `currency` | VARCHAR(3) | No | PRIMARY KEY, solo `USD` en el MVP | — | Moneda en la que se computa el saldo disponible. |
-| `unallocated_credit` | DECIMAL(10,2) | No | CHECK (>= 0) | `0.00` | Crédito no asignado, calculado como pagos verificados menos asignaciones vigentes. |
+| `unallocated_credit` | DECIMAL(10,2) | No | CHECK (>= 0) | `0.00` | Crédito no asignado, calculado como pagos verificados no anulados menos asignaciones vigentes. |
 | `updated_at` | TIMESTAMPTZ | No | — | `CURRENT_TIMESTAMP` | Fecha y hora del último ajuste de balance. |
 
