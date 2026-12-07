@@ -311,6 +311,14 @@
           </td>
         </tr>
         <tr>
+          <td><strong>Aclaración 2.10</strong><br>07/12/2026</td>
+          <td><strong>1.1 Identity &amp; Access Module</strong><br>Registro de Tutores</td>
+          <td>Se restringió el alta de tutores durante el piloto. Una configuración del servidor admite los modos <code>open</code> y <code>code</code>; en modo <code>code</code>, el formulario de registro de tutores exige un código que el equipo entrega a cada tutor. Los endpoints de registro e inicio de sesión aplican <em>rate limiting</em> por dirección IP.</td>
+          <td>
+            Con el alta libre, cualquier persona podía crear una cuenta de tutor. El alcance de esa cuenta ya está limitado: el acceso por pertenencia impide ver datos de otros tutores y un alumno solo se vincula al ingresar el código de una invitación. El riesgo restante son cuentas automatizadas o de prueba que agregan registros sin uso. El código de registro permite decidir quién se registra durante el piloto y la defensa sin cambios en el esquema de base de datos, porque se valida contra un secreto de configuración del servidor. Se descartó la aprobación manual de tutores porque requiere un rol de administrador, un estado de aprobación y pantallas adicionales, fuera del esfuerzo estimado. La verificación de email continúa como integración futura (Observación 3.1).
+          </td>
+        </tr>
+        <tr>
           <td><strong>Observación 3.1</strong><br>02/12/2026</td>
           <td><strong>Acta de Constitución</strong><br><strong>Listado de módulos</strong><br><strong>Diagramas C4</strong><br><strong>Diccionario de Datos y DDL</strong></td>
           <td>Se acotó el MVP para alinear los módulos con el esfuerzo y los entregables comprometidos, manteniendo la facturación avanzada como capacidad esencial.</td>
