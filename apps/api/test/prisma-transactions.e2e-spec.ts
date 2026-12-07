@@ -7,6 +7,7 @@ import { Prisma } from '../src/generated/prisma/client.js';
 import { getPostgresErrorCode } from '../src/prisma/postgres-error.js';
 import { PrismaModule } from '../src/prisma/prisma.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { createStudent } from './support/factories.js';
 
 // Spike #5. Proves, against the migrated test database:
 //  1. a trigger's SQLSTATE 23P01 reaches the HTTP client as 409 through PrismaExceptionFilter;
@@ -51,8 +52,6 @@ class SpikeController {
 describe('Spike #5: Prisma transactions, FOR UPDATE and 23P01 -> 409', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
-  const suffix = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
-  let tutorId: string;
   let studentId: string;
 
   beforeAll(async () => {
@@ -64,31 +63,11 @@ describe('Spike #5: Prisma transactions, FOR UPDATE and 23P01 -> 409', () => {
     await app.init();
     prisma = app.get(PrismaService);
 
-    const tutor = await prisma.user.create({
-      data: { email: `spike-tutor-${suffix}@test.invalid`, fullName: 'Spike Tutor', role: 'tutor' },
-    });
-    await prisma.tutorProfile.create({ data: { userId: tutor.id } });
-    const student = await prisma.user.create({
-      data: {
-        email: `spike-student-${suffix}@test.invalid`,
-        fullName: 'Spike Student',
-        role: 'student',
-      },
-    });
-    await prisma.studentProfile.create({
-      data: { userId: student.id, tutorId: tutor.id, targetLanguage: 'Spanish', hourlyRate: 20 },
-    });
-    tutorId = tutor.id;
-    studentId = student.id;
+    // This file runs on its own database (test/support/database.setup.ts), so no cleanup is needed.
+    studentId = (await createStudent(prisma)).id;
   });
 
   afterAll(async () => {
-    // Only deletable tables are used here (no charges or payments, which are append-only).
-    await prisma.lesson.deleteMany({ where: { studentId } });
-    await prisma.studentBillingAccount.deleteMany({ where: { studentId } });
-    await prisma.studentProfile.delete({ where: { userId: studentId } });
-    await prisma.tutorProfile.delete({ where: { userId: tutorId } });
-    await prisma.user.deleteMany({ where: { id: { in: [studentId, tutorId] } } });
     await app.close();
   });
 
