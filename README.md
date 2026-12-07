@@ -68,7 +68,7 @@ npm run db:up                            # start Postgres and wait until it is r
 npm run db:migrate                       # apply Prisma migrations to idiomar_dev
 ```
 
-The schema is defined with Prisma in [apps/api/prisma/](apps/api/prisma/) and mirrors [esquema-fisico-ddl.html](docs/esquema-fisico-ddl.html). `schema.prisma` holds the tables, enums, keys and indexes; what Prisma cannot express (CHECK constraints, UNIQUE constraints, triggers) is in the hand-written migration `*_checks_and_triggers/migration.sql`. `npm install` generates the Prisma Client into `apps/api/src/generated/` (not committed).
+The schema is defined with Prisma in [apps/api/prisma/](apps/api/prisma/) and mirrors [esquema-fisico-ddl.html](docs/esquema-fisico-ddl.html). `schema.prisma` holds the tables, enums, keys and indexes; what Prisma cannot express (CHECK constraints, UNIQUE constraints, triggers) is in the hand-written migration `*_checks_and_triggers/migration.sql` and in later hand-written migrations that change it (for example `*_lesson_durations`). Applied migrations are never edited: a change is always a new migration. `npm install` generates the Prisma Client into `apps/api/src/generated/` (not committed).
 
 To change the schema: edit `schema.prisma`, run `npm run db:migrate -- --name <change>`, and for SQL that Prisma cannot express, create an empty migration with `npx prisma migrate dev --create-only --name <change>` (in `apps/api`) and write the SQL in it. Update the DDL and the data dictionary in `docs/` in the same change.
 

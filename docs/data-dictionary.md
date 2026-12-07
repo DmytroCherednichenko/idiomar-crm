@@ -114,7 +114,7 @@ Each value set is a native PostgreSQL `ENUM` type (`CREATE TYPE ... AS ENUM`), g
 | `student_id` | `UUID` | No | `FK -> student_profiles(user_id) ON DELETE RESTRICT` | None | Student attending the session |
 | `rescheduled_from_lesson_id` | `UUID` | Yes | Composite `FK (rescheduled_from_lesson_id, student_id) -> lessons(id, student_id) ON DELETE RESTRICT`; at most one successor per lesson (partial unique index) | `NULL` | Earlier lesson that this booking replaces; must belong to the same student |
 | `start_time` | `TIMESTAMPTZ` | No | None | None | Session start timestamp stored in UTC |
-| `duration_minutes` | `INT` | No | `CHECK (duration_minutes IN (30, 45, 60, 90, 120))` | `60` | Class duration in minutes |
+| `duration_minutes` | `INT` | No | `CHECK (duration_minutes IN (30, 60, 90, 120))` | `60` | Class duration in minutes |
 | `status` | `lesson_status` (enum) | No | Enum type | `'scheduled'` | Current operational status |
 | `paid_cancellation_cutoff_hours` | `SMALLINT` | No | `CHECK (paid_cancellation_cutoff_hours >= 0)` | Copied from the tutor profile at booking | Notice period frozen for this lesson; later changes to the tutor's setting affect only new bookings |
 | `canceled_at` | `TIMESTAMPTZ` | Yes | Required when `status = 'canceled'` | `NULL` | When the lesson was canceled (UTC) |

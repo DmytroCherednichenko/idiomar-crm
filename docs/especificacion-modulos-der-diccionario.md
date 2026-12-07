@@ -394,7 +394,7 @@ Registra las clases particulares programadas, completadas o canceladas de cada e
 | `student_id` | UUID | No | FK -> student_profiles(user_id) ON DELETE RESTRICT | — | Estudiante que recibe la sesión. |
 | `rescheduled_from_lesson_id` | UUID | Sí | FK -> lessons(id, student_id) ON DELETE RESTRICT, máximo una sucesora | `NULL` | Clase anterior que originó esta reserva reprogramada; debe pertenecer al mismo estudiante. |
 | `start_time` | TIMESTAMPTZ | No | — | — | Fecha y hora de inicio de la clase almacenada en UTC. |
-| `duration_minutes` | INT | No | CHECK IN (30,45,60,90,120) | `60` | Duración pactada de la sesión en minutos. |
+| `duration_minutes` | INT | No | CHECK IN (30,60,90,120) | `60` | Duración pactada de la sesión en minutos. |
 | `status` | ENUM `lesson_status` | No | ENUM ('scheduled', 'completed', 'canceled') | `'scheduled'` | Estado operativo de la clase en el sistema. |
 | `paid_cancellation_cutoff_hours` | SMALLINT | No | CHECK (>= 0) | Copiado desde el perfil del tutor al reservar | Plazo congelado para la clase; un cambio posterior del tutor afecta solo nuevas reservas. |
 | `canceled_at` | TIMESTAMPTZ | Sí | Requerido cuando `status = 'canceled'` | `NULL` | Fecha y hora UTC de cancelación. |
