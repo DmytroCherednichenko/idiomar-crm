@@ -65,11 +65,16 @@ PostgreSQL 18 runs in Docker ([compose.yaml](compose.yaml)). One container holds
 ```sh
 cp apps/api/.env.example apps/api/.env   # once: connection strings for both databases
 npm run db:up                            # start Postgres and wait until it is ready
+npm run db:migrate                       # apply Prisma migrations to idiomar_dev
 ```
+
+The schema is defined with Prisma in [apps/api/prisma/](apps/api/prisma/) and mirrors [esquema-fisico-ddl.html](docs/esquema-fisico-ddl.html). `schema.prisma` holds the tables, enums, keys and indexes; what Prisma cannot express (CHECK constraints, UNIQUE constraints, triggers) is in the hand-written migration `*_checks_and_triggers/migration.sql`. `npm install` generates the Prisma Client into `apps/api/src/generated/` (not committed).
+
+To change the schema: edit `schema.prisma`, run `npm run db:migrate -- --name <change>`, and for SQL that Prisma cannot express, create an empty migration with `npx prisma migrate dev --create-only --name <change>` (in `apps/api`) and write the SQL in it. Update the DDL and the data dictionary in `docs/` in the same change.
 
 The container listens on host port **5433**, so it doesn't clash with a Postgres installed locally on 5432. To use another port, set `POSTGRES_PORT` in a root `.env` file (or in the shell) and change the port in `apps/api/.env` to match.
 
-`npm run test:e2e` connects to `DATABASE_URL_TEST`, which the e2e Vitest config passes to the tests as `DATABASE_URL`. A value set in the environment (as in CI) takes priority over `apps/api/.env`.
+`npm run test:e2e` first applies pending migrations to `idiomar_test` (`prisma migrate deploy`, which never deletes data), then runs the tests against `DATABASE_URL_TEST`, which the e2e Vitest config passes to the tests as `DATABASE_URL`. A value set in the environment (as in CI) takes priority over `apps/api/.env`.
 
 `idiomar_test` is created only when the data volume is first initialised. If it is missing, or you want a clean slate, run `npm run db:reset`, which **deletes all local data**.
 
@@ -85,6 +90,8 @@ The container listens on host port **5433**, so it doesn't clash with a Postgres
 | `npm run db:up` / `npm run db:down` | Start / stop the Postgres container (data is kept) |
 | `npm run db:reset` | Delete the data volume and start fresh |
 | `npm run db:psql` | Open `psql` on `idiomar_dev` |
+| `npm run db:migrate` | Apply Prisma migrations to `idiomar_dev` (and create one if `schema.prisma` changed) |
+| `npm run db:status` | Show which migrations are applied |
 
 To run a command in one app, use `-w`, for example `npm run test -w @idiomar/api`.
 

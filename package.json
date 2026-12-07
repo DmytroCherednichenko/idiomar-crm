@@ -19,6 +19,8 @@
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "db:psql": "docker compose exec postgres psql -U idiomar -d idiomar_dev",
+    "db:migrate": "npm run db:migrate -w @idiomar/api",
+    "db:status": "npm run db:status -w @idiomar/api",
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces",

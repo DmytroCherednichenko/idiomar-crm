@@ -1,0 +1,408 @@
+// Mirrors docs/esquema-fisico-ddl.html. CHECK constraints and triggers cannot be
+// expressed here; they live in the hand-written migration
+// prisma/migrations/*_checks_and_triggers/migration.sql.
+//
+// Every relation sets onDelete: Restrict and onUpdate: NoAction explicitly, to match
+// the DDL. Prisma's defaults (SetNull for optional relations, Cascade on update) differ.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+  previewFeatures     = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums (section 3.1 of the data dictionary)
+// ---------------------------------------------------------------------------
+
+enum UserRole {
+  tutor
+  student
+
+  @@map("user_role")
+}
+
+enum AuthProvider {
+  local
+  google
+
+  @@map("auth_provider")
+}
+
+enum StudentStatus {
+  active
+  archived
+
+  @@map("student_status")
+}
+
+enum StudentInvitationStatus {
+  pending
+  accepted
+  revoked
+  superseded
+  expired
+
+  @@map("student_invitation_status")
+}
+
+enum CefrLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+
+  @@map("cefr_level")
+}
+
+enum LessonStatus {
+  scheduled
+  completed
+  canceled
+
+  @@map("lesson_status")
+}
+
+enum ChargeType {
+  completed_lesson
+  late_cancellation
+
+  @@map("charge_type")
+}
+
+enum ChargeAdjustmentType {
+  correction
+  reversal
+
+  @@map("charge_adjustment_type")
+}
+
+enum HomeworkStatus {
+  pending
+  submitted
+  reviewed
+
+  @@map("homework_status")
+}
+
+enum PaymentReportStatus {
+  pending
+  recorded
+  dismissed
+
+  @@map("payment_report_status")
+}
+
+enum MasteryStatus {
+  new
+  learning
+  mastered
+
+  @@map("mastery_status")
+}
+
+// ---------------------------------------------------------------------------
+// Identity & Access, Student Management
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String       @unique(map: "uq_users_email") @db.VarChar(255)
+  passwordHash String?      @map("password_hash") @db.VarChar(255)
+  googleId     String?      @unique(map: "uq_users_google_id") @map("google_id") @db.VarChar(255)
+  authProvider AuthProvider @default(local) @map("auth_provider")
+  fullName     String       @map("full_name") @db.VarChar(150)
+  role         UserRole
+  timezone     String       @default("UTC") @db.VarChar(50)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  tutorProfile        TutorProfile?
+  studentProfile      StudentProfile?
+  acceptedInvitations StudentInvitation[]
+  canceledLessons     Lesson[]
+
+  @@index([role], map: "idx_users_role")
+  @@map("users")
+}
+
+model TutorProfile {
+  userId                      String   @id @map("user_id") @db.Uuid
+  bio                         String?
+  defaultHourlyRate           Decimal? @map("default_hourly_rate") @db.Decimal(10, 2)
+  defaultCurrency             String   @default("USD") @map("default_currency") @db.VarChar(3)
+  paymentInstructions         String?  @map("payment_instructions")
+  googleRefreshToken          String?  @map("google_refresh_token")
+  googleCalendarId            String?  @default("primary") @map("google_calendar_id") @db.VarChar(255)
+  paidCancellationCutoffHours Int      @default(24) @map("paid_cancellation_cutoff_hours") @db.SmallInt
+
+  user              User                @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_tutor_profiles_user")
+  students          StudentProfile[]
+  invitations       StudentInvitation[]
+  chargeAdjustments ChargeAdjustment[]
+  resolvedReports   PaymentReport[]
+  verifiedPayments  Payment[]
+  paymentVoids      PaymentVoid[]
+
+  @@map("tutor_profiles")
+}
+
+model StudentProfile {
+  userId         String        @id @map("user_id") @db.Uuid
+  tutorId        String        @map("tutor_id") @db.Uuid
+  targetLanguage String        @map("target_language") @db.VarChar(50)
+  cefrLevel      CefrLevel?    @default(A1) @map("cefr_level")
+  hourlyRate     Decimal       @map("hourly_rate") @db.Decimal(10, 2)
+  currency       String        @default("USD") @db.VarChar(3)
+  learningGoals  String?       @map("learning_goals")
+  status         StudentStatus @default(active)
+
+  user            User                    @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_student_profiles_user")
+  tutor           TutorProfile            @relation(fields: [tutorId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_student_profiles_tutor")
+  lessons         Lesson[]
+  homework        Homework[]
+  vocabularyItems VocabularyItem[]
+  charges         Charge[]
+  paymentReports  PaymentReport[]
+  payments        Payment[]
+  billingAccounts StudentBillingAccount[]
+
+  @@index([tutorId], map: "idx_student_profiles_tutor")
+  @@index([status], map: "idx_student_profiles_status")
+  @@map("student_profiles")
+}
+
+model StudentInvitation {
+  id               String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tutorId          String                  @map("tutor_id") @db.Uuid
+  inviteeEmail     String                  @map("invitee_email") @db.VarChar(255)
+  codeHash         String                  @unique(map: "uq_student_invitations_code_hash") @map("code_hash") @db.VarChar(64)
+  targetLanguage   String                  @map("target_language") @db.VarChar(50)
+  hourlyRate       Decimal                 @map("hourly_rate") @db.Decimal(10, 2)
+  currency         String                  @db.VarChar(3)
+  status           StudentInvitationStatus @default(pending)
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  expiresAt        DateTime                @default(dbgenerated("(CURRENT_TIMESTAMP + '48:00:00'::interval)")) @map("expires_at") @db.Timestamptz
+  acceptedByUserId String?                 @map("accepted_by_user_id") @db.Uuid
+  acceptedAt       DateTime?               @map("accepted_at") @db.Timestamptz
+  updatedAt        DateTime                @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  tutor      TutorProfile @relation(fields: [tutorId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_student_invitations_tutor")
+  acceptedBy User?        @relation(fields: [acceptedByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_student_invitations_accepted_by")
+
+  @@unique([tutorId, inviteeEmail], map: "uq_student_invitations_pending_tutor_email", where: raw("status = 'pending'::student_invitation_status"))
+  @@index([inviteeEmail, status, expiresAt], map: "idx_student_invitations_email_status_expiry")
+  @@map("student_invitations")
+}
+
+// ---------------------------------------------------------------------------
+// Scheduling
+// ---------------------------------------------------------------------------
+
+model Lesson {
+  id                          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId                   String       @map("student_id") @db.Uuid
+  rescheduledFromLessonId     String?      @map("rescheduled_from_lesson_id") @db.Uuid
+  startTime                   DateTime     @map("start_time") @db.Timestamptz
+  durationMinutes             Int          @default(60) @map("duration_minutes")
+  status                      LessonStatus @default(scheduled)
+  paidCancellationCutoffHours Int          @map("paid_cancellation_cutoff_hours") @db.SmallInt
+  canceledAt                  DateTime?    @map("canceled_at") @db.Timestamptz
+  canceledByUserId            String?      @map("canceled_by_user_id") @db.Uuid
+  cancellationReason          String?      @map("cancellation_reason")
+  meetingUrl                  String?      @map("meeting_url") @db.VarChar(500)
+  googleEventId               String?      @map("google_event_id") @db.VarChar(255)
+  lessonSummary               String?      @map("lesson_summary")
+  createdAt                   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  student         StudentProfile   @relation(fields: [studentId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_lessons_student")
+  rescheduledFrom Lesson?          @relation("LessonReschedule", fields: [rescheduledFromLessonId, studentId], references: [id, studentId], onDelete: Restrict, onUpdate: NoAction, map: "fk_lessons_rescheduled_from")
+  rescheduledTo   Lesson[]         @relation("LessonReschedule")
+  canceledBy      User?            @relation(fields: [canceledByUserId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_lessons_canceled_by")
+  homework        Homework[]
+  vocabularyItems VocabularyItem[]
+  charges         Charge[]
+
+  @@unique([id, studentId], map: "uq_lessons_id_student")
+  @@unique([rescheduledFromLessonId], map: "uq_lessons_single_reschedule", where: raw("rescheduled_from_lesson_id IS NOT NULL"))
+  @@index([studentId, startTime], map: "idx_lessons_student_start")
+  @@index([status], map: "idx_lessons_status")
+  @@index([googleEventId], map: "idx_lessons_google_event", where: raw("google_event_id IS NOT NULL"))
+  @@map("lessons")
+}
+
+// ---------------------------------------------------------------------------
+// Pedagogic
+// ---------------------------------------------------------------------------
+
+model Homework {
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lessonId          String         @map("lesson_id") @db.Uuid
+  studentId         String         @map("student_id") @db.Uuid
+  title             String         @db.VarChar(200)
+  instructions      String
+  dueDate           DateTime       @map("due_date") @db.Date
+  status            HomeworkStatus @default(pending)
+  studentSubmission String?        @map("student_submission")
+  teacherFeedback   String?        @map("teacher_feedback")
+  submittedAt       DateTime?      @map("submitted_at") @db.Timestamptz
+  reviewedAt        DateTime?      @map("reviewed_at") @db.Timestamptz
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
+
+  lesson  Lesson         @relation(fields: [lessonId, studentId], references: [id, studentId], onDelete: Restrict, onUpdate: NoAction, map: "fk_homework_lesson")
+  student StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_homework_student")
+
+  @@index([studentId, status], map: "idx_homework_student_status")
+  @@map("homework")
+}
+
+model VocabularyItem {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId       String        @map("student_id") @db.Uuid
+  lessonId        String        @map("lesson_id") @db.Uuid
+  term            String        @db.VarChar(150)
+  translation     String        @db.VarChar(255)
+  contextSentence String?       @map("context_sentence")
+  category        String?       @default("General") @db.VarChar(50)
+  masteryStatus   MasteryStatus @default(new) @map("mastery_status")
+  reviewCount     Int           @default(0) @map("review_count")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  student StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_vocabulary_student")
+  lesson  Lesson         @relation(fields: [lessonId, studentId], references: [id, studentId], onDelete: Restrict, onUpdate: NoAction, map: "fk_vocabulary_lesson")
+
+  @@index([studentId, masteryStatus], map: "idx_vocabulary_student_mastery")
+  @@map("vocabulary_items")
+}
+
+// ---------------------------------------------------------------------------
+// Billing
+// ---------------------------------------------------------------------------
+
+model Charge {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lessonId   String     @unique(map: "uq_charges_lesson") @map("lesson_id") @db.Uuid
+  studentId  String     @map("student_id") @db.Uuid
+  chargeType ChargeType @map("charge_type")
+  amountDue  Decimal    @map("amount_due") @db.Decimal(10, 2)
+  currency   String     @db.VarChar(3)
+  chargedAt  DateTime   @default(now()) @map("charged_at") @db.Timestamptz
+
+  lesson      Lesson              @relation(fields: [lessonId, studentId], references: [id, studentId], onDelete: Restrict, onUpdate: NoAction, map: "fk_charges_lesson")
+  student     StudentProfile      @relation(fields: [studentId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_charges_student")
+  adjustments ChargeAdjustment[]
+  allocations PaymentAllocation[]
+
+  @@unique([id, studentId, currency], map: "uq_charges_id_student_currency")
+  @@index([studentId, currency, chargedAt], map: "idx_charges_student_fifo")
+  @@map("charges")
+}
+
+model ChargeAdjustment {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chargeId         String               @map("charge_id") @db.Uuid
+  adjustmentType   ChargeAdjustmentType @map("adjustment_type")
+  amountDelta      Decimal              @map("amount_delta") @db.Decimal(10, 2)
+  reason           String
+  createdByTutorId String               @map("created_by_tutor_id") @db.Uuid
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz
+
+  charge         Charge       @relation(fields: [chargeId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_charge_adjustments_charge")
+  createdByTutor TutorProfile @relation(fields: [createdByTutorId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_charge_adjustments_tutor")
+
+  @@index([chargeId, createdAt], map: "idx_charge_adjustments_charge_created")
+  @@map("charge_adjustments")
+}
+
+model PaymentReport {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId         String              @map("student_id") @db.Uuid
+  reportedAmount    Decimal?            @map("reported_amount") @db.Decimal(10, 2)
+  reportedCurrency  String?             @map("reported_currency") @db.VarChar(3)
+  paymentMethod     String?             @map("payment_method") @db.VarChar(50)
+  studentNote       String?             @map("student_note") @db.VarChar(255)
+  status            PaymentReportStatus @default(pending)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  resolvedAt        DateTime?           @map("resolved_at") @db.Timestamptz
+  resolvedByTutorId String?             @map("resolved_by_tutor_id") @db.Uuid
+  tutorNote         String?             @map("tutor_note") @db.VarChar(255)
+
+  student         StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_payment_reports_student")
+  resolvedByTutor TutorProfile?  @relation(fields: [resolvedByTutorId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_payment_reports_tutor")
+  payments        Payment[]
+
+  @@unique([id, studentId], map: "uq_payment_reports_id_student")
+  @@index([status], map: "idx_payment_reports_status")
+  @@map("payment_reports")
+}
+
+model Payment {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId         String   @map("student_id") @db.Uuid
+  paymentReportId   String?  @unique(map: "uq_payments_report") @map("payment_report_id") @db.Uuid
+  verifiedAmount    Decimal  @map("verified_amount") @db.Decimal(10, 2)
+  currency          String   @db.VarChar(3)
+  paymentMethod     String?  @map("payment_method") @db.VarChar(50)
+  verifiedByTutorId String   @map("verified_by_tutor_id") @db.Uuid
+  verifiedAt        DateTime @default(now()) @map("verified_at") @db.Timestamptz
+  tutorNote         String?  @map("tutor_note") @db.VarChar(255)
+
+  student         StudentProfile      @relation(fields: [studentId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_payments_student")
+  paymentReport   PaymentReport?      @relation(fields: [paymentReportId, studentId], references: [id, studentId], onDelete: Restrict, onUpdate: NoAction, map: "fk_payments_report")
+  verifiedByTutor TutorProfile        @relation(fields: [verifiedByTutorId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_payments_tutor")
+  allocations     PaymentAllocation[]
+  void            PaymentVoid?
+
+  @@unique([id, studentId, currency], map: "uq_payments_id_student_currency")
+  @@index([studentId, currency], map: "idx_payments_student")
+  @@map("payments")
+}
+
+model PaymentAllocation {
+  paymentId     String   @map("payment_id") @db.Uuid
+  chargeId      String   @map("charge_id") @db.Uuid
+  studentId     String   @map("student_id") @db.Uuid
+  currency      String   @db.VarChar(3)
+  amountApplied Decimal  @map("amount_applied") @db.Decimal(10, 2)
+  allocatedAt   DateTime @default(now()) @map("allocated_at") @db.Timestamptz
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  payment Payment @relation(fields: [paymentId, studentId, currency], references: [id, studentId, currency], onDelete: Restrict, onUpdate: NoAction, map: "fk_allocations_payment")
+  charge  Charge  @relation(fields: [chargeId, studentId, currency], references: [id, studentId, currency], onDelete: Restrict, onUpdate: NoAction, map: "fk_allocations_charge")
+
+  @@id([paymentId, chargeId], map: "pk_payment_allocations")
+  @@index([chargeId], map: "idx_allocations_charge")
+  @@map("payment_allocations")
+}
+
+model PaymentVoid {
+  paymentId       String   @id @map("payment_id") @db.Uuid
+  reason          String
+  voidedByTutorId String   @map("voided_by_tutor_id") @db.Uuid
+  voidedAt        DateTime @default(now()) @map("voided_at") @db.Timestamptz
+
+  payment       Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_payment_voids_payment")
+  voidedByTutor TutorProfile @relation(fields: [voidedByTutorId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_payment_voids_tutor")
+
+  @@map("payment_voids")
+}
+
+model StudentBillingAccount {
+  studentId         String   @map("student_id") @db.Uuid
+  currency          String   @db.VarChar(3)
+  unallocatedCredit Decimal  @default(0.00) @map("unallocated_credit") @db.Decimal(10, 2)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  student StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Restrict, onUpdate: NoAction, map: "fk_billing_accounts_student")
+
+  @@id([studentId, currency], map: "pk_student_billing_accounts")
+  @@map("student_billing_accounts")
+}
