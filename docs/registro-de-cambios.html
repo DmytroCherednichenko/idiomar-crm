@@ -319,6 +319,14 @@
           </td>
         </tr>
         <tr>
+          <td><strong>Aclaración 2.11</strong><br>07/12/2026</td>
+          <td><strong>3. Diccionario de Datos</strong><br><code>lessons.duration_minutes</code><br><strong>Esquema Físico DDL</strong></td>
+          <td>Las duraciones permitidas para una clase pasan a ser 30, 60, 90 y 120 minutos. Se eliminó la opción de 45 minutos del <code>CHECK chk_lessons_duration</code>.</td>
+          <td>
+            Las duraciones corresponden a media clase, una clase completa, una clase y media y una clase doble, lo que simplifica la agenda del tutor y el cálculo del precio. La columna se mantiene como <code>INT</code> con un <code>CHECK</code> en lugar de un tipo enumerado, porque los minutos se usan en cálculos: el precio de la clase (<code>hourly_rate × duration_minutes / 60</code>), las métricas del panel y el control de superposición de clases. Agregar o quitar una duración en el futuro requiere solo reemplazar el <code>CHECK</code> mediante una migración. Al momento del cambio no existían clases registradas, por lo que ningún dato quedó afectado.
+          </td>
+        </tr>
+        <tr>
           <td><strong>Observación 3.1</strong><br>02/12/2026</td>
           <td><strong>Acta de Constitución</strong><br><strong>Listado de módulos</strong><br><strong>Diagramas C4</strong><br><strong>Diccionario de Datos y DDL</strong></td>
           <td>Se acotó el MVP para alinear los módulos con el esfuerzo y los entregables comprometidos, manteniendo la facturación avanzada como capacidad esencial.</td>

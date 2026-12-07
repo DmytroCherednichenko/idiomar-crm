@@ -559,7 +559,7 @@ CREATE TABLE lessons (
         REFERENCES lessons(id, student_id) ON DELETE RESTRICT,
     CONSTRAINT fk_lessons_canceled_by FOREIGN KEY (canceled_by_user_id)
         REFERENCES users(id) ON DELETE RESTRICT,
-    CONSTRAINT chk_lessons_duration CHECK (duration_minutes IN (30, 45, 60, 90, 120)),
+    CONSTRAINT chk_lessons_duration CHECK (duration_minutes IN (30, 60, 90, 120)),
     CONSTRAINT chk_lessons_cancellation_cutoff CHECK (paid_cancellation_cutoff_hours >= 0),
     CONSTRAINT chk_lessons_cancellation_audit CHECK (
         (status = 'canceled'

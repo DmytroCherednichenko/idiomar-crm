@@ -70,12 +70,12 @@ describe('test harness', () => {
     const lesson = await createLesson(prisma, {
       student,
       status: 'completed',
-      durationMinutes: 45,
+      durationMinutes: 90,
     });
     const charge = await createCharge(prisma, { lesson });
 
     expect(charge.chargeType).toBe('completed_lesson');
-    expect(charge.amountDue.toFixed(2)).toBe('18.75');
+    expect(charge.amountDue.toFixed(2)).toBe('37.50');
     expect(charge.currency).toBe('USD');
   });
 
@@ -92,7 +92,7 @@ describe('test harness', () => {
   });
 
   it('rounds lesson prices half up to cents', () => {
-    expect(lessonPrice(new Prisma.Decimal('33.33'), 45).toFixed(2)).toBe('25.00'); // 24.9975
+    expect(lessonPrice(new Prisma.Decimal('33.33'), 90).toFixed(2)).toBe('50.00'); // 49.995
     expect(lessonPrice(new Prisma.Decimal('10'), 30).toFixed(2)).toBe('5.00');
   });
 });
