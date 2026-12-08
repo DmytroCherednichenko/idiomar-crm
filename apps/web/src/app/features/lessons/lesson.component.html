@@ -1,0 +1,52 @@
+@if (loading()) {
+  <app-loading message="Cargando clases..." />
+} @else {
+  @switch (view()) {
+    @case ('list') {
+      <div class="toolbar">
+        <h2>Clases</h2>
+        <select (change)="onFilter($event)">
+          <option value="all">Todas</option>
+          <option value="scheduled">Programadas</option>
+          <option value="completed">Completadas</option>
+          <option value="cancelled">Canceladas</option>
+        </select>
+        @if (auth.isTutor()) {
+          <button type="button" class="primary" (click)="openNew()">+ Nueva clase</button>
+        }
+      </div>
+
+      @for (l of visible(); track l.id) {
+        <app-lesson-card [lesson]="l" (select)="openDetail($event)" />
+      } @empty {
+        <app-empty-state
+          icon="📅"
+          title="Sin clases"
+          description="No hay clases para mostrar con este filtro"
+        />
+      }
+    }
+    @case ('form') {
+      <app-lesson-form
+        [lesson]="selected()"
+        [students]="students()"
+        [lessons]="lessons()"
+        [saving]="saving()"
+        (save)="save($event)"
+        (cancel)="selected() ? openDetail(selected()!) : backToList()"
+      />
+    }
+    @case ('detail') {
+      @if (selected(); as l) {
+        <app-lesson-detail
+          [lesson]="l"
+          [canEdit]="auth.isTutor()"
+          (back)="backToList()"
+          (edit)="openEdit(l)"
+          (remove)="remove(l)"
+          (statusChange)="changeStatus(l, $event)"
+        />
+      }
+    }
+  }
+}

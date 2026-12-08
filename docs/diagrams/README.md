@@ -5,82 +5,174 @@ This directory contains the visual specifications for the **IDIOMAR** (idiom.ar)
 ---
 
 ## 1. Entity-Relationship Diagram (ERD)
-File: [01-erd.mmd](file:///Users/dima/Documents/Programming/IDIOMAR/docs/diagrams/01-erd.mmd)
+File: [01-erd.mmd](./01-erd.mmd)
+
+The source of truth for this model is section 2 of [especificacion-modulos-der-diccionario.html](../especificacion-modulos-der-diccionario.html); the full PostgreSQL DDL is in [esquema-fisico-ddl.html](../esquema-fisico-ddl.html). The tutor of a lesson is derived through `lessons.student_id → student_profiles.tutor_id`; lessons have no `tutor_id` column. The trigger `trg_lessons_prevent_tutor_overlap` rejects overlapping non-canceled lessons for the same tutor with SQLSTATE `23P01`, which the backend maps to HTTP `409 Conflict`; it adds no entities or columns.
 
 ```mermaid
 erDiagram
     USERS ||--o| STUDENT_PROFILES : "has"
     USERS ||--o| TUTOR_PROFILES : "has"
+    USERS o|--o{ STUDENT_INVITATIONS : "accepts"
     TUTOR_PROFILES ||--o{ STUDENT_PROFILES : "mentors"
-    
+    TUTOR_PROFILES ||--o{ STUDENT_INVITATIONS : "issues"
+
     STUDENT_PROFILES ||--o{ LESSONS : "attends"
-    TUTOR_PROFILES ||--o{ LESSONS : "conducts"
-    
-    STUDENT_PROFILES ||--o{ PAYMENTS : "submits"
-    TUTOR_PROFILES ||--o{ PAYMENTS : "verifies"
+    USERS o|--o{ LESSONS : "cancels"
+    LESSONS o|--o| LESSONS : "rescheduled from"
+
+    STUDENT_PROFILES ||--o{ CHARGES : "owes"
+    LESSONS ||--o| CHARGES : "creates"
+    CHARGES ||--o{ CHARGE_ADJUSTMENTS : "adjusted by"
+    TUTOR_PROFILES ||--o{ CHARGE_ADJUSTMENTS : "records"
+    STUDENT_PROFILES ||--o{ PAYMENT_REPORTS : "may report"
+    TUTOR_PROFILES o|--o{ PAYMENT_REPORTS : "resolves"
+    STUDENT_PROFILES ||--o{ PAYMENTS : "has confirmed"
+    TUTOR_PROFILES ||--o{ PAYMENTS : "records"
+    PAYMENT_REPORTS o|--o| PAYMENTS : "may be confirmed as"
+    PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : "funds"
+    CHARGES ||--o{ PAYMENT_ALLOCATIONS : "settled by"
+    STUDENT_PROFILES ||--o{ STUDENT_BILLING_ACCOUNTS : "has currency credit"
 
     LESSONS ||--o{ HOMEWORK : "assigns"
     LESSONS ||--o{ VOCABULARY_ITEMS : "introduces"
+    STUDENT_PROFILES ||--o{ HOMEWORK : "completes"
     STUDENT_PROFILES ||--o{ VOCABULARY_ITEMS : "learns"
 
     USERS {
         uuid id PK
         string email UK
-        string password_hash "nullable for Google OAuth"
-        string google_id UK "nullable, Google user ID"
-        string auth_provider "local | google"
+        string password_hash "required for MVP local auth"
+        string google_id UK "nullable, future Google sign-in"
+        string auth_provider "local in MVP; google future"
         string full_name
         string role "tutor | student"
         string timezone "IANA timezone e.g. America/Argentina/Buenos_Aires"
         timestamp created_at
+        timestamp updated_at
     }
 
     STUDENT_PROFILES {
         uuid user_id PK, FK
         uuid tutor_id FK
         string target_language
-        string cefr_level "A1 to C2"
-        decimal hourly_rate "Agreed rate per lesson (supports legacy pricing)"
-        int default_payment_lessons "Default batch count e.g. 8 or 10"
-        string currency "USD, EUR, etc."
+        string cefr_level "VARCHAR(2), A1 to C2"
+        decimal hourly_rate "Agreed rate used for new charges"
+        string currency "USD in MVP; future multi-currency"
+        text learning_goals "nullable"
+        string status "active | archived"
+    }
+
+    STUDENT_INVITATIONS {
+        uuid id PK
+        uuid tutor_id FK
+        string invitee_email "normalized email"
+        string code_hash UK "SHA-256 of single-use code"
+        string target_language
+        decimal hourly_rate
+        string currency
+        string status "pending | accepted | revoked | superseded | expired"
+        timestamp created_at
+        timestamp expires_at
+        uuid accepted_by_user_id FK "nullable"
+        timestamp accepted_at "nullable"
+        timestamp updated_at
     }
 
     TUTOR_PROFILES {
         uuid user_id PK, FK
+        text bio "nullable"
+        decimal default_hourly_rate "nullable"
+        string default_currency "USD in MVP; future multi-currency"
         text payment_instructions "e.g. PayPal email, bank IBAN, payment notes"
-        text google_refresh_token "nullable, encrypted OAuth token for GCal"
-        string google_calendar_id "defaults to primary"
+        text google_refresh_token "nullable; future Google Calendar integration"
+        string google_calendar_id "future Google Calendar integration"
+        int paid_cancellation_cutoff_hours "default 24; configurable"
+    }
+
+    CHARGES {
+        uuid id PK
+        uuid lesson_id FK, UK
+        uuid student_id FK
+        string charge_type "completed_lesson | late_cancellation"
+        decimal amount_due
+        string currency
+        timestamp charged_at
+    }
+
+    CHARGE_ADJUSTMENTS {
+        uuid id PK
+        uuid charge_id FK
+        string adjustment_type "correction | reversal"
+        decimal amount_delta "signed"
+        text reason
+        uuid created_by_tutor_id FK
+        timestamp created_at
+    }
+
+    PAYMENT_REPORTS {
+        uuid id PK
+        uuid student_id FK
+        decimal reported_amount "nullable"
+        string reported_currency "nullable"
+        string payment_method "nullable"
+        text student_note "nullable"
+        string status "pending | recorded | dismissed"
+        timestamp created_at
+        uuid resolved_by_tutor_id FK "nullable"
+        timestamp resolved_at "nullable"
+        text tutor_note "nullable"
     }
 
     PAYMENTS {
         uuid id PK
         uuid student_id FK
-        uuid verified_by_tutor_id FK "nullable until verified"
-        decimal amount
+        uuid payment_report_id FK, UK "nullable"
+        uuid verified_by_tutor_id FK
+        decimal verified_amount
         string currency
-        int lessons_credited "e.g. 1, 5, 8, 10"
-        string payment_method "PayPal | Wise | Bank Transfer | Cash"
-        string status "pending_verification | verified | rejected"
-        text student_note "e.g. PayPal transaction reference"
-        timestamp requested_at
+        string payment_method "nullable"
         timestamp verified_at
+        text tutor_note "nullable"
+    }
+
+    PAYMENT_ALLOCATIONS {
+        uuid payment_id PK, FK
+        uuid charge_id PK, FK
+        uuid student_id FK
+        string currency
+        decimal amount_applied
+        timestamp allocated_at
+        timestamp updated_at
+    }
+
+    STUDENT_BILLING_ACCOUNTS {
+        uuid student_id PK, FK
+        string currency PK
+        decimal unallocated_credit "transactionally maintained summary"
+        timestamp updated_at
     }
 
     LESSONS {
         uuid id PK
-        uuid tutor_id FK
         uuid student_id FK
+        uuid rescheduled_from_lesson_id FK "nullable, same student"
         timestamp start_time
         int duration_minutes
-        string status "scheduled | completed | cancelled"
-        string meeting_url "Google Meet / Zoom external URL"
-        string google_event_id "nullable, Google Calendar event identifier"
+        string status "scheduled | completed | canceled"
+        int paid_cancellation_cutoff_hours "snapshot at booking"
+        timestamp canceled_at "nullable"
+        uuid canceled_by_user_id FK "nullable"
+        text cancellation_reason "nullable"
+        string meeting_url "manually entered external meeting URL"
+        string google_event_id "nullable; future Google Calendar integration"
         text lesson_summary
+        timestamp created_at
     }
 
     HOMEWORK {
         uuid id PK
-        uuid lesson_id FK
+        uuid lesson_id FK "required, same student"
         uuid student_id FK
         text title
         text instructions
@@ -88,17 +180,21 @@ erDiagram
         string status "pending | submitted | reviewed"
         text student_submission "Text or links to Google Docs/Drive"
         text teacher_feedback
+        timestamp submitted_at "nullable"
+        timestamp reviewed_at "nullable"
+        timestamp created_at
     }
 
     VOCABULARY_ITEMS {
         uuid id PK
         uuid student_id FK
-        uuid lesson_id FK "nullable if logged independently"
+        uuid lesson_id FK "required, same student"
         string term
         string translation
         text context_sentence
         string category "e.g. grammar, travel, business"
         string mastery_status "new | learning | mastered"
+        int review_count "default 0"
         timestamp created_at
     }
 ```
@@ -106,45 +202,58 @@ erDiagram
 ---
 
 ## 2. C4 Level 2: Container Diagram
-File: [02-c4-level2-containers.mmd](file:///Users/dima/Documents/Programming/IDIOMAR/docs/diagrams/02-c4-level2-containers.mmd)
+File: [02-c4-level2-containers.mmd](./02-c4-level2-containers.mmd)
 
 ```mermaid
 flowchart TD
+    %% Styling definitions
     classDef person fill:#08427b,stroke:#052e56,color:#ffffff,stroke-width:2px;
     classDef container fill:#1168bd,stroke:#0b4884,color:#ffffff,stroke-width:2px;
     classDef database fill:#1168bd,stroke:#0b4884,color:#ffffff,stroke-width:2px;
     classDef external fill:#888888,stroke:#555555,color:#ffffff,stroke-width:2px;
     classDef boundary fill:#f9f9f9,stroke:#999999,stroke-width:2px,stroke-dasharray: 5 5;
 
+    %% Actors
     Tutor["fa:fa-user Tutor\n[Person]\nIndependent language instructor managing classes, payments, and students"]:::person
     Student["fa:fa-user Student\n[Person]\nLanguage learner attending lessons, reviewing vocabulary, and reporting payments"]:::person
 
+    %% External Systems Out of Scope / Third-party
     subgraph ExternalServices["External Systems & Channels"]
-        GoogleAuth["Google Identity Platform\n[External: Google OAuth 2.0 / OpenID Connect]\nAuthenticates students via Google Sign-In and issues ID tokens"]:::external
-        GoogleCalendar["Google Calendar API\n[External: Google Calendar REST v3]\nDirectly pushes scheduled lessons, syncs updates, and generates Meet rooms"]:::external
-        EmailService["Email Service Provider\n[External: Resend]\nSends booking confirmations, reminders, and notifications"]:::external
-        MeetingPlatform["Video Conferencing\n[External: Google Meet / Zoom]\nThird-party video call rooms launched via external URLs"]:::external
+        GoogleAuth["Google Identity Platform\n[Future integration - out of MVP]\nGoogle OAuth 2.0 / OpenID Connect"]:::external
+        GoogleCalendar["Google Calendar API\n[Future integration - out of MVP]\nCalendar sync, FreeBusy availability, and Meet creation"]:::external
+        EmailService["Email Service Provider (Resend)\n[Future integration - out of MVP]"]:::external
+        MeetingPlatform["Video Conferencing\n[External service; link entered manually in MVP]\nGoogle Meet / Zoom"]:::external
         PaymentChannels["Payment Channels\n[External: PayPal / Wise / Banks]\nOff-platform monetary transfers executed directly by users"]:::external
     end
 
+    %% Main System Boundary
     subgraph IDIOMARSystem["System Boundary: IDIOMAR (idiom.ar)"]
-        WebApp["Web Application (SPA)\n[Container: Angular / TypeScript]\nDelivers responsive UI for dashboards, glossary decks, calendar scheduling, and payment management"]:::container
+        WebApp["Web Application (SPA)\n[Container: Angular / TypeScript, FullCalendar Angular]\nDelivers dashboards, glossary decks, internal lesson calendar, and payment management"]:::container
 
-        ApiServer["API & Application Server\n[Container: Node.js / NestJS or Express, TypeScript]\nHandles business logic, auth/JWT verification, Google Calendar synchronization, payment reconciliations, and vocabulary search"]:::container
+        ApiServer["API & Application Server\n[Container: Node.js / NestJS or Express, TypeScript]\nHandles business logic, local auth/JWT verification, FIFO billing, and vocabulary search"]:::container
 
         Database[("Relational Database\n[Container: PostgreSQL]\nStores users, profiles, lessons, homework, vocabulary cards, and payment logs")]:::database
     end
 
+    %% User Interactions
     Tutor -->|"Views dashboard, schedules classes, confirms payments, and logs vocabulary via HTTPS"| WebApp
-    Student -->|"Views schedule, reviews glossary deck, and requests payment confirmations via HTTPS"| WebApp
+    Student -->|"Views schedule and glossary deck; may optionally report a payment via HTTPS"| WebApp
 
+    %% Frontend to Backend
     WebApp -->|"Makes API requests\n[HTTPS / JSON / REST]"| ApiServer
-    ApiServer -->|"Reads and writes domain data\n[TCP / SQL via Prisma or Drizzle ORM]"| Database
-    ApiServer -->|"Dispatches transactional emails\n[HTTPS / REST API]"| EmailService
-    ApiServer -->|"Directly pushes lesson events & Meet links\n[HTTPS / REST API v3]"| GoogleCalendar
-    ApiServer -->|"Verifies Google ID tokens & OAuth tokens\n[HTTPS / OAuth 2.0]"| GoogleAuth
 
-    WebApp <-->|"OAuth 2.0 / Google Sign-In flow\n[HTTPS]"| GoogleAuth
+    %% Backend to Database
+    ApiServer -->|"Reads and writes domain data\n[TCP / SQL via Prisma ORM]"| Database
+
+    %% Backend to External
+    ApiServer -.->|"Future email delivery\n[HTTPS / REST API]"| EmailService
+    ApiServer -.->|"Future calendar sync, FreeBusy, and Meet creation\n[HTTPS / REST API v3]"| GoogleCalendar
+    GoogleCalendar -.->|"Future read-only FreeBusy windows\n[Google Calendar FreeBusy API]"| ApiServer
+    ApiServer -.->|"Future Google sign-in token verification\n[HTTPS / OAuth 2.0]"| GoogleAuth
+
+    %% External Redirects / Off-platform actions
+    WebApp -.->|"Future OAuth 2.0 / Google Sign-In flow\n[HTTPS]"| GoogleAuth
+    GoogleAuth -.->|"Future OAuth response\n[HTTPS]"| WebApp
     WebApp -.->|"Redirects / opens video room URL\n[HTTPS]"| MeetingPlatform
     Student -.->|"Transfers funds off-platform\n[PayPal, Wise, Cash]"| PaymentChannels
     Tutor -.->|"Checks balance / verifies incoming transfer"| PaymentChannels
@@ -153,7 +262,7 @@ flowchart TD
 ---
 
 ## 3. C4 Level 3: Component Diagram (Modular Monolith Backend)
-File: [03-c4-level3-components.mmd](file:///Users/dima/Documents/Programming/IDIOMAR/docs/diagrams/03-c4-level3-components.mmd)
+File: [03-c4-level3-components.mmd](./03-c4-level3-components.mmd)
 
 ```mermaid
 flowchart TD
@@ -167,57 +276,68 @@ flowchart TD
     Client["Web App Frontend (Angular SPA)\n[Container]"]:::client
 
     subgraph ModularMonolith["API Application Server (Modular Monolith) [Container: Node.js / NestJS or Express]"]
-        
+
         ApiGateway["API Routing & Controllers Layer\n(Route Handlers / Auth Middleware)"]:::shared
-        
+
         subgraph CoreModules["Bounded Business Modules"]
-            AuthMod["Identity & Access Module\n• Auth & JWT verification\n• Google OAuth token verification\n• User & Profile management\n• Role-based guards (Tutor vs Student)"]:::module
-            
+            AuthMod["Identity & Access Module\n• Local auth & JWT (MVP)\n• Google OAuth (future, out of MVP)\n• User and role management\n• Role-based guards (Tutor vs Student)"]:::module
+
+            StudentManagementMod["Student Management Module\n• Invitations and onboarding\n• Profile and tariff editing\n• Archive and reactivate students"]:::module
+
             PedagogicMod["Pedagogic Module\n• Glossary deck & Flashcards\n• Vocabulary mastery tracking\n• Homework assignment & review"]:::module
-            
-            SchedulingMod["Scheduling Module\n• Booking & Rescheduling\n• Timezone normalization\n• Google Calendar sync & Meet integration"]:::module
-            
-            BillingMod["Billing & Analytics Module\n• Payment confirmation handshake\n• Lesson credit ledger calculation\n• Tutor revenue & KPI dashboard"]:::module
+
+            SchedulingMod["Scheduling Module\n• Internal booking & rescheduling (MVP)\n• Timezone normalization\n• Google Calendar / Meet (future, out of MVP)"]:::module
+
+            BillingMod["Billing & Analytics Module\n• Payment confirmation handshake\n• Lesson credit ledger calculation\n• Tutor net charges earned & KPI dashboard"]:::module
         end
 
         subgraph SharedInfrastructure["Shared Infrastructure"]
-            NotificationMod["Notification Service\n• Dispatches transactional emails\n• Formats event templates"]:::shared
-            DataAccess["Data Access Layer\n(Prisma / Drizzle ORM)\n• Repositories & Connection Pool"]:::shared
+            NotificationMod["Notification Service\n• In-app cues from existing records (MVP)\n• Resend email (future, out of MVP)"]:::shared
+            DataAccess["Data Access Layer\n(Prisma ORM)\n• Repositories & Connection Pool"]:::shared
         end
     end
 
     Database[("PostgreSQL Database\n[Container]")]:::db
-    EmailService["Email Service (Resend)\n[External System]"]:::external
-    GoogleCalendar["Google Calendar API (v3)\n[External System]"]:::external
-    GoogleAuth["Google Identity Platform\n[External System]"]:::external
+    EmailService["Email Service (Resend)\n[Future integration - out of MVP]"]:::external
+    GoogleCalendar["Google Calendar API (v3)\n[Future integration - out of MVP]"]:::external
+    GoogleAuth["Google Identity Platform\n[Future integration - out of MVP]"]:::external
 
+    %% Inbound requests
     Client -->|"HTTPS / REST API Requests"| ApiGateway
 
+    %% Gateway to Modules
     ApiGateway --> AuthMod
+    ApiGateway --> StudentManagementMod
     ApiGateway --> PedagogicMod
     ApiGateway --> SchedulingMod
     ApiGateway --> BillingMod
 
-    SchedulingMod -.->|"Lesson completed event"| BillingMod
-    BillingMod -.->|"Triggers receipt email"| NotificationMod
-    SchedulingMod -.->|"Triggers booking email"| NotificationMod
+    %% Synchronous cross-module call for lesson completion and charge creation
+    SchedulingMod -->|"Complete lesson and create charge\nwithin one DB transaction"| BillingMod
+    BillingMod -.->|"In-app status cue"| NotificationMod
+    SchedulingMod -.->|"In-app status cue"| NotificationMod
 
+    %% Data layer connections
     AuthMod --> DataAccess
+    StudentManagementMod --> DataAccess
     PedagogicMod --> DataAccess
     SchedulingMod --> DataAccess
     BillingMod --> DataAccess
 
     DataAccess -->|"SQL / TCP Connections"| Database
 
-    NotificationMod -->|"HTTPS / REST"| EmailService
-    SchedulingMod -->|"Direct event sync & Meet generation\n[HTTPS / OAuth 2.0]"| GoogleCalendar
-    AuthMod -->|"Verifies ID tokens\n[HTTPS / OAuth 2.0]"| GoogleAuth
+    %% External outputs
+    NotificationMod -.->|"Future email delivery"| EmailService
+    SchedulingMod -.->|"Future calendar sync / Meet creation\n[HTTPS / OAuth 2.0]"| GoogleCalendar
+    AuthMod -.->|"Future Google sign-in\n[HTTPS / OAuth 2.0]"| GoogleAuth
 ```
 
 ---
 
-## 4. UML Sequence Diagram: Lesson Lifecycle (Scheduling & Completion)
-File: [04-sequence-lesson-lifecycle.mmd](file:///Users/dima/Documents/Programming/IDIOMAR/docs/diagrams/04-sequence-lesson-lifecycle.mmd)
+## 4. UML Sequence Diagram: Lesson Lifecycle (Scheduling, Completion & Cancellation)
+File: [04-sequence-lesson-lifecycle.mmd](./04-sequence-lesson-lifecycle.mmd)
+
+Each tutor sets `paid_cancellation_cutoff_hours` (24 by default), which is copied to the lesson at booking. A cancellation or reschedule started by the student when `canceled_at >= start_time - paid_cancellation_cutoff_hours * INTERVAL '1 hour'` creates a `late_cancellation` charge for the full session price (`hourly_rate × duration_minutes / 60`) in the same transaction. Cancellations and reschedules started by the tutor, or by the student before the cutoff, are never charged. Rescheduling cancels the original lesson and inserts a new one linked through `rescheduled_from_lesson_id`.
 
 ```mermaid
 sequenceDiagram
@@ -226,47 +346,66 @@ sequenceDiagram
     participant UI as Angular SPA (Frontend)
     participant API as API Gateway / Router
     participant Sched as Scheduling Module
-    participant GCal as Google Calendar API
+    participant GCal as Google Calendar API (future; out of MVP)
     participant Ped as Pedagogic Module
     participant Bill as Billing Module
     participant DB as PostgreSQL Database
     participant Notif as Notification Service
-    actor Student as Student (Browser/Email)
+    actor Student as Student (Browser)
 
+    %% ==========================================
+    %% PHASE 1: SCHEDULING A LESSON
+    %% ==========================================
     rect rgb(240, 248, 255)
         note over Tutor, Student: PHASE 1: Scheduling a Lesson
-        Tutor->>UI: Selects Student, Date/Time, Duration & Meeting URL (or auto-generate)
+        Tutor->>UI: Selects Student, Date/Time, Duration & enters external Meeting URL manually
         UI->>API: POST /api/lessons {student_id, start_time, duration, meeting_url}
         API->>Sched: scheduleLesson(dto)
         
-        Sched->>DB: Check for schedule conflicts (time overlaps)
-        DB-->>Sched: Conflict check OK (no overlaps)
+        Sched->>DB: Read tutor's paid_cancellation_cutoff_hours (default 24)
+        DB-->>Sched: Current cancellation cutoff
 
-        opt If tutor enabled Google Calendar sync
-            Sched->>GCal: POST /events (sync event, set reminders & auto-create Meet room)
+        opt Future integration (Google Calendar sync; out of MVP)
+            Sched->>GCal: POST /events (sync event and optionally create Meet room)
             GCal-->>Sched: 200 OK {id: google_event_id, hangoutLink: meeting_url}
         end
         
-        Sched->>DB: INSERT INTO lessons (status = 'scheduled', meeting_url, google_event_id)
-        DB-->>Sched: Lesson record created (id: uuid)
+        Sched->>DB: INSERT lesson (status = 'scheduled', manual meeting_url, cutoff snapshot, google_event_id = NULL in MVP)
+        Note over DB: trg_lessons_prevent_tutor_overlap locks the tutor row and rejects overlapping non-canceled lessons
+        alt Overlap with another lesson of the same tutor
+            DB-->>Sched: Error SQLSTATE 23P01
+            Sched-->>API: 409 Conflict
+            API-->>UI: 409 Conflict (JSON)
+            UI-->>Tutor: Shows schedule conflict warning
+        else No overlap
+            DB-->>Sched: Lesson record created (id: uuid)
+        end
         
         Sched-)Notif: emit LessonScheduledEvent(lessonDetails)
-        Notif--)Student: Send email notification with Google Meet/Zoom link
+        Notif--)Student: Show in-platform class status cue
+        opt Future email integration (Resend; out of MVP)
+            Notif--)Student: Send email notification with meeting link
+        end
         
         Sched-->>API: 201 Created (LessonDTO)
         API-->>UI: 201 Created (JSON)
         UI-->>Tutor: Displays confirmed lesson on Calendar
     end
 
+    %% ==========================================
+    %% PHASE 2: LESSON EXECUTION & COMPLETION
+    %% ==========================================
     rect rgb(245, 255, 245)
         note over Tutor, Student: PHASE 2: Completing Lesson & Post-Class Logging
         Tutor->>UI: Clicks "Complete Lesson" & fills recap, new vocab words, optional homework
         UI->>API: POST /api/lessons/{id}/complete {summary, vocab_items, homework}
         API->>Sched: completeLesson(id, completionData)
         
+        Sched->>DB: BEGIN transaction, lock lesson, confirm it is scheduled and its end time has passed
         Sched->>DB: UPDATE lessons SET status = 'completed', summary = ... WHERE id = ...
         DB-->>Sched: Lesson updated
         
+        %% Step 2A: Pedagogic Logging
         opt If new vocabulary items provided
             Sched->>Ped: recordVocabulary(student_id, lesson_id, vocab_items)
             Ped->>DB: INSERT INTO vocabulary_items (terms, translations, category)
@@ -279,84 +418,72 @@ sequenceDiagram
             DB-->>Ped: Homework record persisted
         end
 
-        Sched->>Bill: emit LessonCompletedEvent(student_id, lesson_id)
-        Bill->>DB: Query verified payments vs completed lessons count
-        DB-->>Bill: Returns balance data
-        Note over Bill: Recalculates student's available prepaid lessons
+        %% Step 2B: Charge Creation & Credit Allocation
+        Sched->>Bill: createCharge(lesson, 'completed_lesson', hourly_rate, USD)
+        Note over Bill: No charge is created when the calculated amount is 0
+        Bill->>DB: Lock or create student billing account, INSERT one immutable charge (charge_type = 'completed_lesson')
+        Bill->>DB: Settle oldest USD charges FIFO only when USD credit covers each charge in full
+        Bill->>DB: Persist allocations and decrement cached credit in the same transaction
+        DB-->>Bill: Returns paid or unpaid charge status and remaining unallocated credit
+        Sched->>DB: COMMIT transaction
         
+        %% Step 2C: Notifications
         Sched-)Notif: emit LessonSummaryReadyEvent(student_id, lesson_id)
-        Notif--)Student: Sends email with lesson recap & new vocabulary to review
+        Notif--)Student: Show in-platform cue for lesson recap & new vocabulary
         
         Sched-->>API: 200 OK (CompletedLessonDTO)
         API-->>UI: 200 OK (JSON)
         UI-->>Tutor: Updates Dashboard (Hours taught counter incremented)
     end
-```
 
----
+    %% ==========================================
+    %% PHASE 3: CANCELLATION & RESCHEDULING
+    %% ==========================================
+    rect rgb(255, 245, 238)
+        note over Tutor, Student: PHASE 3: Cancellation or Rescheduling (late cancellation charge)
+        alt Student cancels or reschedules
+            Student->>UI: Clicks "Cancel" or "Reschedule" and enters a reason
+        else Tutor cancels or reschedules
+            Tutor->>UI: Clicks "Cancel" or "Reschedule" and enters a reason
+        end
+        UI->>API: POST /api/lessons/{id}/cancel {reason, new_start_time?}
+        API->>Sched: cancelLesson(id, actorId, reason, newStartTime?)
 
-## 5. UML Sequence Diagram: Payment Confirmation Handshake
-File: [05-sequence-payment-confirmation.mmd](file:///Users/dima/Documents/Programming/IDIOMAR/docs/diagrams/05-sequence-payment-confirmation.mmd)
+        Sched->>DB: BEGIN transaction, lock lesson, confirm it is scheduled
+        Sched->>DB: UPDATE lessons SET status = 'canceled', canceled_at = NOW(), canceled_by_user_id, cancellation_reason
+        Note over Sched, DB: The row is never deleted; cancellation audit fields are required when status = 'canceled'
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Student as Student (Browser)
-    participant UI as Angular SPA (Frontend)
-    participant API as API Gateway / Router
-    participant Bill as Billing Module
-    participant DB as PostgreSQL Database
-    participant Notif as Notification Service
-    actor Tutor as Tutor (Browser)
+        opt Rescheduling
+            Sched->>DB: INSERT new lesson (status = 'scheduled', rescheduled_from_lesson_id = original id, same student)
+            Note over DB: Overlap trigger applies; a conflict rolls back the whole transaction (409 Conflict)
+        end
 
-    rect rgb(240, 248, 255)
-        note over Student, Tutor: PHASE 1: Student Requests Payment Confirmation
-        Note over Student: Student sends money off-platform (e.g. PayPal, Wise, Bank)
-        Student->>UI: Selects batch size (e.g. 5 lessons), payment method, optional note
-        UI->>API: POST /api/payments/request {lessons_credited, amount, currency, payment_method, student_note}
-        API->>Bill: requestPayment(dto, studentId)
-        
-        Bill->>DB: INSERT INTO payments (status = 'pending_verification', requested_at = NOW())
-        DB-->>Bill: Payment record created (id: uuid)
-        
-        Bill-)Notif: emit PaymentRequestedEvent(paymentDetails)
-        Notif--)Tutor: Sends email / dashboard alert: "Student requested payment verification"
-        
-        Bill-->>API: 201 Created (PaymentDTO)
-        API-->>UI: 201 Created (JSON)
-        UI-->>Student: Displays "Pending Tutor Verification" badge
-    end
+        alt Started by the student AND canceled_at >= start_time - paid_cancellation_cutoff_hours
+            Sched->>Bill: createCharge(lesson, 'late_cancellation', hourly_rate, USD)
+            Note over Bill: No charge is created when the calculated amount is 0
+            Bill->>DB: Lock or create student billing account
+            Bill->>DB: INSERT one immutable charge (charge_type = 'late_cancellation', amount = hourly_rate x duration_minutes / 60)
+            Bill->>DB: Settle oldest USD charges FIFO only when credit covers each charge in full
+            DB-->>Bill: Returns charge status and remaining unallocated credit
+        else Started by the tutor, or before the cutoff
+            Note over Sched, Bill: No charge is created
+        end
+        Sched->>DB: COMMIT transaction
 
-    rect rgb(245, 255, 245)
-        note over Student, Tutor: PHASE 2: Tutor Verification & Ledger Reconciliation
-        Tutor->>UI: Opens Dashboard -> Sees "Pending Verifications (1)"
-        Note over Tutor: Tutor inspects PayPal / Bank account to verify received funds
-        Tutor->>UI: Clicks "Confirm Payment" (confirms/adjusts lessons_credited and amount)
-        UI->>API: PATCH /api/payments/{id}/verify {lessons_credited, amount}
-        API->>Bill: verifyPayment(id, tutorId, updateData)
-        
-        Bill->>DB: UPDATE payments SET status = 'verified', verified_by = tutorId, verified_at = NOW() WHERE id = ...
-        DB-->>Bill: Payment status updated to 'verified'
-        
-        Bill->>DB: SELECT SUM(lessons_credited) FROM payments WHERE student_id = ... AND status = 'verified'
-        DB-->>Bill: Total credited lessons
-        Bill->>DB: SELECT COUNT(*) FROM lessons WHERE student_id = ... AND status = 'completed'
-        DB-->>Bill: Total attended lessons
-        Note over Bill: New Balance = (Total Credited) - (Total Attended)
-        
-        Bill-)Notif: emit PaymentVerifiedEvent(studentId, paymentId, newBalance)
-        Notif--)Student: Sends confirmation email with payment receipt & updated lesson balance
-        
-        Bill-->>API: 200 OK (VerifiedPaymentDTO)
+        Sched-)Notif: emit LessonCanceledEvent(lessonId, rescheduledLessonId?, chargeId?)
+        Notif--)Student: Show in-platform cue (cancellation, new time and any late cancellation charge)
+        Notif--)Tutor: Show in-platform cue when the student canceled or rescheduled
+
+        Sched-->>API: 200 OK (CanceledLessonDTO, new LessonDTO?, ChargeDTO?)
         API-->>UI: 200 OK (JSON)
-        UI-->>Tutor: Updates Dashboard (Monthly revenue KPI incremented, badge cleared)
+        UI-->>Tutor: Updates Calendar (original lesson canceled, new lesson shown)
     end
 ```
 
 ---
 
-## 6. UML Sequence Diagram: Homework Lifecycle
-File: [06-sequence-homework-lifecycle.mmd](file:///Users/dima/Documents/Programming/IDIOMAR/docs/diagrams/06-sequence-homework-lifecycle.mmd)
+## 5. UML Sequence Diagram: Homework Lifecycle
+File: [05-sequence-homework-lifecycle.mmd](./05-sequence-homework-lifecycle.mmd)
 
 ```mermaid
 sequenceDiagram
@@ -369,6 +496,9 @@ sequenceDiagram
     participant Notif as Notification Service
     actor Student as Student (Browser)
 
+    %% ==========================================
+    %% PHASE 1: TUTOR ASSIGNS HOMEWORK
+    %% ==========================================
     rect rgb(240, 248, 255)
         note over Tutor, Student: PHASE 1: Assigning Homework
         Tutor->>UI: Fills title, instructions, due date (attached to lesson)
@@ -379,13 +509,16 @@ sequenceDiagram
         DB-->>Ped: Homework record persisted (id: uuid)
         
         Ped-)Notif: emit HomeworkAssignedEvent(homeworkDetails)
-        Notif--)Student: Sends email: "New homework assigned: [Title]" with due date
+        Notif--)Student: Shows in-platform cue for new homework and due date
         
         Ped-->>API: 201 Created (HomeworkDTO)
         API-->>UI: 201 Created (JSON)
         UI-->>Tutor: Displays assignment in Lesson details
     end
 
+    %% ==========================================
+    %% PHASE 2: STUDENT SUBMITS HOMEWORK
+    %% ==========================================
     rect rgb(255, 250, 240)
         note over Tutor, Student: PHASE 2: Student Submission
         Student->>UI: Opens Homework tab, writes answer or pastes Google Doc/Drive link
@@ -397,13 +530,16 @@ sequenceDiagram
         DB-->>Ped: Homework updated
         
         Ped-)Notif: emit HomeworkSubmittedEvent(studentId, homeworkId)
-        Notif--)Tutor: Dashboard alert & email: "Student submitted homework for review"
+        Notif--)Tutor: Shows in-platform cue for homework submitted for review
         
         Ped-->>API: 200 OK (HomeworkDTO)
         API-->>UI: 200 OK (JSON)
         UI-->>Student: Displays status "Submitted - Awaiting Review"
     end
 
+    %% ==========================================
+    %% PHASE 3: TUTOR REVIEWS & PROVIDES FEEDBACK
+    %% ==========================================
     rect rgb(245, 255, 245)
         note over Tutor, Student: PHASE 3: Tutor Review & Feedback
         Tutor->>UI: Opens Dashboard -> Clicks "Pending Homework to Correct"
@@ -416,10 +552,105 @@ sequenceDiagram
         DB-->>Ped: Homework updated
         
         Ped-)Notif: emit HomeworkReviewedEvent(studentId, homeworkId)
-        Notif--)Student: Sends email: "Your homework was reviewed with teacher feedback"
+        Notif--)Student: Shows in-platform cue that feedback is available
         
         Ped-->>API: 200 OK (ReviewedHomeworkDTO)
         API-->>UI: 200 OK (JSON)
         UI-->>Tutor: Dashboard updates (Pending review counter decremented)
     end
 ```
+
+---
+
+## 6. UML Sequence Diagram: Lesson Charges & Payment Allocation
+
+This agreed flow replaces the old payment-confirmation sequence. **Completing a billable lesson creates its charge (a late cancellation by the student also creates one, see section 4); a payment does not create a charge.** The MVP uses USD only; currency fields and composite keys remain as groundwork for future multi-currency support. Students may optionally report payment details, but the tutor can record a payment directly by entering the verified amount. Verified credit settles charges FIFO, and only when it can cover a charge in full. Any amount that cannot cover the oldest open charge remains as unallocated student credit. Notifications are in-platform in the MVP; Google and Resend integrations are future scope.
+
+File: [06-sequence-charge-payment-allocation.mmd](./06-sequence-charge-payment-allocation.mmd)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Tutor as Tutor (Browser)
+    participant UI as Angular SPA (Frontend)
+    participant API as API Gateway / Router
+    participant Sched as Scheduling Module
+    participant Bill as Billing Module
+    participant DB as PostgreSQL Database
+    participant Notif as Notification Service
+    actor Student as Student (Browser)
+
+    rect rgb(245, 255, 245)
+        note over Tutor, Student: PHASE 1: Complete a Lesson and Create Its Charge
+        Tutor->>UI: Marks lesson complete and submits recap
+        UI->>API: POST /api/lessons/{id}/complete {summary, vocab_items, homework}
+        API->>Sched: completeLesson(id, completionData)
+        Sched->>DB: BEGIN transaction, lock lesson, confirm it is scheduled and its end time has passed
+        DB-->>Sched: Lesson is eligible for completion
+        Sched->>DB: UPDATE lesson status = 'completed' and save recap
+        Sched->>Bill: createCharge(lesson, effectiveRate, USD)
+        Note over Bill: No charge is created when the calculated amount is 0
+        Bill->>DB: Lock or create USD billing account, INSERT charge (lesson_id, student_id, amount_due, currency = USD)
+        Note over Bill, DB: MVP is USD-only; retain currency fields and composite keys for future multi-currency support
+        Bill->>DB: Settle oldest USD charges fully when USD credit covers each charge
+        Bill->>DB: Persist allocations and decrement cached credit in the same transaction
+        DB-->>Bill: Return settled charges and remaining unallocated credit
+        Bill->>DB: COMMIT transaction
+        Sched-->>API: 200 OK (CompletedLessonDTO, charge summary)
+        API-->>UI: 200 OK (JSON)
+        UI-->>Tutor: Shows lesson lifecycle and separate payment badge
+        Sched-)Notif: emit LessonSummaryReadyEvent(studentId, lessonId)
+        Notif--)Student: Shows in-platform cue for lesson recap and new vocabulary
+    end
+
+    rect rgb(240, 248, 255)
+        note over Student, Tutor: PHASE 2: Optional Student Report and Tutor-Recorded Payment
+        Note over Student: Student sends money off-platform (e.g. PayPal, Wise, Bank)
+        opt Student chooses to report payment details
+            Student->>UI: Optionally enters amount, payment method, and note (USD only)
+            UI->>API: POST /api/payments/reports {reportedAmount?, currency: USD, paymentMethod?, note?}
+            API->>Bill: reportPayment(optionalDetails, studentId)
+            Bill->>DB: Save optional report details (status = 'pending')
+            DB-->>Bill: Payment report created
+            Bill-)Notif: emit PaymentReportedEvent(paymentReport)
+            Notif--)Tutor: Shows in-platform cue to review the optional payment report
+            Bill-->>API: 201 Created (PaymentReportDTO)
+            API-->>UI: 201 Created (JSON)
+            UI-->>Student: Displays report status
+        end
+
+        Tutor->>UI: Selects a student and opens a report or records a payment directly
+        UI->>API: POST /api/students/{studentId}/payments {reportedPaymentId?, verifiedAmount, currency: USD, paymentMethod?, tutorNote?}
+        API->>Bill: recordVerifiedPayment(studentId, tutorId, paymentDetails)
+        Bill->>DB: BEGIN transaction, lock student billing account, report if selected, and relevant open charges
+        alt Existing student report selected
+            Bill->>DB: Create verified payment linked to report, mark report recorded
+        else Tutor records payment without a student report
+            Bill->>DB: Create verified payment with verified_amount and tutor
+        end
+        Bill->>DB: Add verified amount to student_billing_accounts.unallocated_credit
+        Bill->>DB: Allocate payment portions FIFO only when pooled credit covers each charge in full
+        Bill->>DB: Subtract allocations from cached credit and persist payment_allocations
+        alt Credit covers the oldest open charge
+            DB-->>Bill: Settle full charge and continue to the next oldest charge
+        else Credit cannot cover the oldest open charge or no open charges remain
+            DB-->>Bill: Retain remaining amount as unallocated student credit and leave any open charge unpaid
+        end
+        Bill->>DB: COMMIT transaction
+        Bill-)Notif: emit PaymentRecordedEvent(paymentId, settledCharges, remainingCredit)
+        Notif--)Student: Shows in-platform cue with settled charges and any remaining credit
+        Bill-->>API: 200 OK (RecordedPaymentDTO)
+        API-->>UI: 200 OK (JSON)
+        UI-->>Tutor: Shows paid or unpaid charges, credit, and payment history
+    end
+```
+
+### Billing Invariants
+
+1. **Charges:** Create at most one immutable base charge per lesson (`uq_charges_lesson`) and snapshot its amount and currency. `charge_type` is `completed_lesson` (created in the same transaction that completes the lesson) or `late_cancellation` (a student cancels or reschedules within the tutor's `paid_cancellation_cutoff_hours`, which is copied to the lesson at booking). Cancellations and reschedules started by the tutor create no charge.
+2. **Optional reports:** Student-submitted payment details are optional and do not count as credit until the tutor confirms receipt.
+3. **Confirmed payments:** Store only tutor-confirmed receipts in `payments`; `payment_report_id` is optional so a tutor can record a payment directly.
+4. **Mutable credit summary:** Maintain `student_billing_accounts.unallocated_credit` in the same transaction as payment recording and allocation. Payment and allocation rows remain the audit trail and allow the summary to be reconciled.
+5. **Whole-charge FIFO:** Allocate same-currency credit to the oldest charge only when enough credit exists to settle its net amount (`amount_due + SUM(charge_adjustments.amount_delta)`) fully. Stop if credit is insufficient; leave it unallocated and the charge unpaid.
+6. **Concurrency:** Serialize billing changes per student and currency, by locking the `student_billing_accounts` row with `SELECT ... FOR UPDATE` inside a Prisma interactive transaction, so concurrent lesson completions, payment entries and adjustments cannot reuse credit.
+7. **Corrections:** Charges and verified payments are never edited or deleted (triggers reject `UPDATE`, `DELETE` and `TRUNCATE` on `charges` and `charge_adjustments`). Corrections and reversals are append-only rows in `charge_adjustments`; a trigger rejects any adjustment that would make the net amount negative. To undo a lesson completed by mistake, return the lesson to `scheduled` and record a `reversal` that brings the net amount to zero, in one transaction. If an adjustment lowers a charge that is already paid, recalculate FIFO allocations in the same transaction and keep the released amount as unallocated credit.

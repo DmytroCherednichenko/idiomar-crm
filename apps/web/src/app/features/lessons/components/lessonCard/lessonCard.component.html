@@ -1,0 +1,18 @@
+<article
+  class="card"
+  [class.cancelled]="lesson().status === 'cancelled'"
+  (click)="select.emit(lesson())"
+>
+  <div class="date">
+    <strong>{{ lesson().date | date: 'd' }}</strong>
+    <small>{{ lesson().date | date: 'MMM' }}</small>
+  </div>
+
+  <div class="info">
+    <strong>{{ lesson().title }}</strong>
+    <small>{{ lesson().studentName }}</small>
+    <small>{{ lesson().startTime }} – {{ endTime() }} · {{ lesson().duration }} min</small>
+  </div>
+
+  <span [class]="'status ' + lesson().status">{{ statusLabel() }}</span>
+</article>

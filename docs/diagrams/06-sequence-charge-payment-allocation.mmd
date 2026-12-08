@@ -1,0 +1,74 @@
+sequenceDiagram
+    autonumber
+    actor Tutor as Tutor (Browser)
+    participant UI as Angular SPA (Frontend)
+    participant API as API Gateway / Router
+    participant Sched as Scheduling Module
+    participant Bill as Billing Module
+    participant DB as PostgreSQL Database
+    participant Notif as Notification Service
+    actor Student as Student (Browser)
+
+    rect rgb(245, 255, 245)
+        note over Tutor, Student: PHASE 1: Complete a Lesson and Create Its Charge
+        Tutor->>UI: Marks lesson complete and submits recap
+        UI->>API: POST /api/lessons/{id}/complete {summary, vocab_items, homework}
+        API->>Sched: completeLesson(id, completionData)
+        Sched->>DB: BEGIN transaction, lock lesson, confirm it is scheduled and its end time has passed
+        DB-->>Sched: Lesson is eligible for completion
+        Sched->>DB: UPDATE lesson status = 'completed' and save recap
+        Sched->>Bill: createCharge(lesson, effectiveRate, USD)
+        Note over Bill: No charge is created when the calculated amount is 0
+        Bill->>DB: Lock or create USD billing account, INSERT charge (lesson_id, student_id, amount_due, currency = USD)
+        Note over Bill, DB: MVP is USD-only; retain currency fields and composite keys for future multi-currency support
+        Bill->>DB: Settle oldest USD charges fully when USD credit covers each charge
+        Bill->>DB: Persist allocations and decrement cached credit in the same transaction
+        DB-->>Bill: Return settled charges and remaining unallocated credit
+        Bill->>DB: COMMIT transaction
+        Sched-->>API: 200 OK (CompletedLessonDTO, charge summary)
+        API-->>UI: 200 OK (JSON)
+        UI-->>Tutor: Shows lesson lifecycle and separate payment badge
+        Sched-)Notif: emit LessonSummaryReadyEvent(studentId, lessonId)
+        Notif--)Student: Shows in-platform cue for lesson recap and new vocabulary
+    end
+
+    rect rgb(240, 248, 255)
+        note over Student, Tutor: PHASE 2: Optional Student Report and Tutor-Recorded Payment
+        Note over Student: Student sends money off-platform (e.g. PayPal, Wise, Bank)
+        opt Student chooses to report payment details
+            Student->>UI: Optionally enters amount, payment method, and note (USD only)
+            UI->>API: POST /api/payments/reports {reportedAmount?, currency: USD, paymentMethod?, note?}
+            API->>Bill: reportPayment(optionalDetails, studentId)
+            Bill->>DB: Save optional report details (status = 'pending')
+            DB-->>Bill: Payment report created
+            Bill-)Notif: emit PaymentReportedEvent(paymentReport)
+            Notif--)Tutor: Shows in-platform cue to review the optional payment report
+            Bill-->>API: 201 Created (PaymentReportDTO)
+            API-->>UI: 201 Created (JSON)
+            UI-->>Student: Displays report status
+        end
+
+        Tutor->>UI: Selects a student and opens a report or records a payment directly
+        UI->>API: POST /api/students/{studentId}/payments {reportedPaymentId?, verifiedAmount, currency: USD, paymentMethod?, tutorNote?}
+        API->>Bill: recordVerifiedPayment(studentId, tutorId, paymentDetails)
+        Bill->>DB: BEGIN transaction, lock student billing account, report if selected, and relevant open charges
+        alt Existing student report selected
+            Bill->>DB: Create verified payment linked to report, mark report recorded
+        else Tutor records payment without a student report
+            Bill->>DB: Create verified payment with verified_amount and tutor
+        end
+        Bill->>DB: Add verified amount to student_billing_accounts.unallocated_credit
+        Bill->>DB: Allocate payment portions FIFO only when pooled credit covers each charge in full
+        Bill->>DB: Subtract allocations from cached credit and persist payment_allocations
+        alt Credit covers the oldest open charge
+            DB-->>Bill: Settle full charge and continue to the next oldest charge
+        else Credit cannot cover the oldest open charge or no open charges remain
+            DB-->>Bill: Retain remaining amount as unallocated student credit and leave any open charge unpaid
+        end
+        Bill->>DB: COMMIT transaction
+        Bill-)Notif: emit PaymentRecordedEvent(paymentId, settledCharges, remainingCredit)
+        Notif--)Student: Shows in-platform cue with settled charges and any remaining credit
+        Bill-->>API: 200 OK (RecordedPaymentDTO)
+        API-->>UI: 200 OK (JSON)
+        UI-->>Tutor: Shows paid or unpaid charges, credit, and payment history
+    end

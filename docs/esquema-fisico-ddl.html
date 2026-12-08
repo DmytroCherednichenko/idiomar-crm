@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>IDIOMAR — Esquema Físico DDL (PostgreSQL)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --primary: #1E293B;
+      --primary-light: #334155;
+      --brand-orange: #FF7A30;
+      --brand-navy: #465C88;
+      --brand-light: #F8FAFC;
+      --accent-blue: #0284C7;
+      --border-color: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --bg-code: #F1F5F9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.6;
+      color: var(--text-main);
+      background-color: #FFFFFF;
+      padding: 0;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      height: 100vh;
+      min-height: 1000px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 80px 60px 60px 60px;
+      page-break-after: always;
+      break-after: page;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+      border-bottom: 4px solid var(--brand-orange);
+    }
+
+    .cover-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 20px;
+    }
+
+    .cover-header .institution {
+      font-size: 13pt;
+      font-weight: 800;
+      color: var(--brand-navy);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .cover-header .academic-year {
+      font-size: 10.5pt;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cover-main {
+      margin: auto 0;
+    }
+
+    .brand-logo-badge {
+      display: inline-block;
+      font-size: 38pt;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 15px;
+    }
+
+    .brand-logo-badge .idiom {
+      color: var(--text-main);
+    }
+
+    .brand-logo-badge .ar {
+      color: var(--brand-orange);
+    }
+
+    .cover-title {
+      font-size: 27pt;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+      margin-bottom: 15px;
+    }
+
+    .cover-subtitle {
+      font-size: 14pt;
+      font-weight: 500;
+      color: var(--brand-navy);
+      margin-bottom: 30px;
+      line-height: 1.4;
+    }
+
+    .cover-tags {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 9.5pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-primary {
+      background-color: #FFF3ED;
+      color: var(--brand-orange);
+      border: 1px solid #FFD8C4;
+    }
+
+    .tag-secondary {
+      background-color: #EEF2F6;
+      color: var(--brand-navy);
+      border: 1px solid #CBD5E1;
+    }
+
+    .cover-footer {
+      border-top: 2px solid var(--border-color);
+      padding-top: 25px;
+    }
+
+    .meta-box h4 {
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .meta-box p {
+      font-size: 13pt;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Content Layout */
+    .content-wrapper {
+      padding: 40px 50px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--primary);
+      font-weight: 700;
+      line-height: 1.3;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h1 {
+      font-size: 20pt;
+      border-bottom: 2px solid var(--brand-orange);
+      padding-bottom: 8px;
+      margin-top: 40px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 16pt;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 6px;
+      margin-top: 35px;
+      margin-bottom: 15px;
+    }
+
+    h3 {
+      font-size: 13pt;
+      margin-top: 25px;
+      margin-bottom: 10px;
+      color: var(--brand-navy);
+    }
+
+    h4 {
+      font-size: 11pt;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 14px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-left: 24px;
+      margin-bottom: 16px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Diagrams Cards */
+    .diagram-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 25px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      page-break-inside: avoid;
+      break-inside: avoid;
+      text-align: center;
+    }
+
+    .diagram-caption {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: var(--brand-navy);
+      margin-top: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .mermaid {
+      display: flex;
+      justify-content: center;
+      margin: 10px auto;
+    }
+
+    .mermaid svg {
+      max-width: 100% !important;
+      height: auto !important;
+    }
+
+    .c4-diagram-title {
+      font-size: 13.5pt;
+      font-weight: 800;
+      color: #1E293B;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 15px;
+    }
+
+    .first-diagram-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 10px auto;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0 25px 0;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: #1E293B;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:nth-child(even) {
+      background-color: #F8FAFC;
+    }
+
+    tr:hover {
+      background-color: #F1F5F9;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 8pt;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .badge-pk {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+
+    .badge-fk {
+      background-color: #E0E7FF;
+      color: #3730A3;
+      border: 1px solid #C7D2FE;
+    }
+
+    .badge-type {
+      background-color: #F1F5F9;
+      color: #334155;
+      border: 1px solid #E2E8F0;
+    }
+
+    .badge-check {
+      background-color: #DCFCE7;
+      color: #166534;
+      border: 1px solid #BBF7D0;
+    }
+
+    /* Code & Pre */
+    pre {
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--brand-navy);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 18px 0;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      line-height: 1.45;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9pt;
+      background-color: var(--bg-code);
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: #C2410C;
+    }
+
+    pre code {
+      padding: 0;
+      background-color: transparent;
+      color: #1E293B;
+    }
+
+    .callout {
+      background-color: #FFF7ED;
+      border-left: 4px solid var(--brand-orange);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 20px 0;
+      font-size: 10pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .callout h5 {
+      color: #C2410C;
+      font-size: 10.5pt;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    /* Print Setup */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 15mm 15mm 15mm 15mm;
+      }
+
+      body {
+        font-size: 9.5pt;
+        background: #FFFFFF;
+      }
+
+      .content-wrapper {
+        padding: 0;
+        max-width: 100%;
+      }
+
+      .cover-page {
+        height: 100%;
+        min-height: 260mm;
+        padding: 40mm 20mm 20mm 20mm;
+      }
+
+      .page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      h1, h2, h3, h4 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table, .diagram-card, pre {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <style>
+    /* The DDL is one long block: let it flow across printed pages. */
+    @media print {
+      pre { page-break-inside: auto; break-inside: auto; white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="content-wrapper">
+    <h1>IDIOMAR — Esquema Físico DDL (PostgreSQL)</h1>
+    <p>
+      DDL propuesto para PostgreSQL 14+ con las tablas, claves compuestas, restricciones de dominio, triggers e índices del modelo descrito en
+      <a href="especificacion-modulos-der-diccionario.html">Módulos, DER y Diccionario de Datos</a>.
+    </p>
+
+    <pre><code>-- =============================================================================
+-- IDIOMAR CRM - Script DDL de Creacion de Base de Datos Relacional
+-- Motor: PostgreSQL 14+ | Trabajo Final Integrador
+-- =============================================================================
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- Tabla: users
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NULL,
+    google_id VARCHAR(255) NULL,
+    auth_provider VARCHAR(20) NOT NULL DEFAULT 'local',
+    full_name VARCHAR(150) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+    timezone VARCHAR(50) NOT NULL DEFAULT 'UTC',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_users_email UNIQUE (email),
+    CONSTRAINT uq_users_google_id UNIQUE (google_id),
+    CONSTRAINT chk_users_auth_provider CHECK (auth_provider IN ('local', 'google')),
+    CONSTRAINT chk_users_role CHECK (role IN ('tutor', 'student'))
+);
+
+-- Tabla: tutor_profiles
+CREATE TABLE tutor_profiles (
+    user_id UUID PRIMARY KEY,
+    bio TEXT NULL,
+    default_hourly_rate DECIMAL(10,2) NULL,
+    default_currency VARCHAR(3) NOT NULL DEFAULT 'USD',
+    payment_instructions TEXT NULL,
+    google_refresh_token TEXT NULL,
+    google_calendar_id VARCHAR(255) NULL DEFAULT 'primary',
+    paid_cancellation_cutoff_hours SMALLINT NOT NULL DEFAULT 24,
+    CONSTRAINT fk_tutor_profiles_user FOREIGN KEY (user_id) 
+        REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT chk_tutor_profiles_default_currency CHECK (default_currency = 'USD'),
+    CONSTRAINT chk_tutor_default_hourly_rate CHECK (default_hourly_rate IS NULL OR default_hourly_rate >= 0),
+    CONSTRAINT chk_tutor_cancellation_cutoff CHECK (paid_cancellation_cutoff_hours >= 0)
+);
+
+-- Tabla: student_profiles
+CREATE TABLE student_profiles (
+    user_id UUID PRIMARY KEY,
+    tutor_id UUID NOT NULL,
+    target_language VARCHAR(50) NOT NULL,
+    cefr_level VARCHAR(2) NULL DEFAULT 'A1',
+    hourly_rate DECIMAL(10,2) NOT NULL,
+    currency VARCHAR(3) NOT NULL DEFAULT 'USD',
+    learning_goals TEXT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'active',
+    CONSTRAINT fk_student_profiles_user FOREIGN KEY (user_id) 
+        REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_student_profiles_tutor FOREIGN KEY (tutor_id) 
+        REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_student_profiles_currency CHECK (currency = 'USD'),
+    CONSTRAINT chk_student_profiles_cefr CHECK (cefr_level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+    CONSTRAINT chk_student_profiles_hourly_rate CHECK (hourly_rate >= 0),
+    CONSTRAINT chk_student_profiles_status CHECK (status IN ('active', 'archived'))
+);
+
+-- Tabla: student_invitations
+CREATE TABLE student_invitations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tutor_id UUID NOT NULL,
+    invitee_email VARCHAR(255) NOT NULL,
+    code_hash VARCHAR(64) NOT NULL,
+    target_language VARCHAR(50) NOT NULL,
+    hourly_rate DECIMAL(10,2) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMPTZ NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL '48 hours'),
+    accepted_by_user_id UUID NULL,
+    accepted_at TIMESTAMPTZ NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_student_invitations_code_hash UNIQUE (code_hash),
+    CONSTRAINT fk_student_invitations_tutor FOREIGN KEY (tutor_id)
+        REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_student_invitations_accepted_by FOREIGN KEY (accepted_by_user_id)
+        REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT chk_student_invitations_currency CHECK (currency = 'USD'),
+    CONSTRAINT chk_student_invitations_status CHECK (status IN ('pending', 'accepted', 'revoked', 'superseded', 'expired')),
+    CONSTRAINT chk_student_invitations_hourly_rate CHECK (hourly_rate >= 0),
+    CONSTRAINT chk_student_invitations_expiry CHECK (expires_at > created_at),
+    CONSTRAINT chk_student_invitations_acceptance CHECK (
+        (status = 'accepted' AND accepted_by_user_id IS NOT NULL AND accepted_at IS NOT NULL)
+        OR
+        (status <> 'accepted' AND accepted_by_user_id IS NULL AND accepted_at IS NULL)
+    )
+);
+
+-- Tabla: lessons
+CREATE TABLE lessons (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id UUID NOT NULL,
+    rescheduled_from_lesson_id UUID NULL,
+    start_time TIMESTAMPTZ NOT NULL,
+    duration_minutes INT NOT NULL DEFAULT 60,
+    status VARCHAR(20) NOT NULL DEFAULT 'scheduled',
+    paid_cancellation_cutoff_hours SMALLINT NOT NULL,
+    canceled_at TIMESTAMPTZ NULL,
+    canceled_by_user_id UUID NULL,
+    cancellation_reason TEXT NULL,
+    meeting_url VARCHAR(500) NULL,
+    google_event_id VARCHAR(255) NULL,
+    lesson_summary TEXT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_lessons_id_student UNIQUE (id, student_id),
+    CONSTRAINT fk_lessons_student FOREIGN KEY (student_id) 
+        REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_lessons_rescheduled_from FOREIGN KEY (rescheduled_from_lesson_id, student_id)
+        REFERENCES lessons(id, student_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_lessons_canceled_by FOREIGN KEY (canceled_by_user_id)
+        REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT chk_lessons_duration CHECK (duration_minutes IN (30, 45, 60, 90, 120)),
+    CONSTRAINT chk_lessons_status CHECK (status IN ('scheduled', 'completed', 'canceled')),
+    CONSTRAINT chk_lessons_cancellation_cutoff CHECK (paid_cancellation_cutoff_hours >= 0),
+    CONSTRAINT chk_lessons_cancellation_audit CHECK (
+        (status = 'canceled'
+            AND canceled_at IS NOT NULL
+            AND canceled_by_user_id IS NOT NULL
+            AND cancellation_reason IS NOT NULL)
+        OR
+        (status <> 'canceled'
+            AND canceled_at IS NULL
+            AND canceled_by_user_id IS NULL
+            AND cancellation_reason IS NULL)
+    )
+);
+
+CREATE UNIQUE INDEX uq_lessons_single_reschedule
+    ON lessons(rescheduled_from_lesson_id)
+    WHERE rescheduled_from_lesson_id IS NOT NULL;
+
+-- Reject overlapping non-canceled lessons for the same tutor.
+CREATE OR REPLACE FUNCTION prevent_tutor_lesson_overlap()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+VOLATILE
+AS $$
+DECLARE
+    v_tutor_id UUID;
+    v_conflicting_lesson_id UUID;
+BEGIN
+    SELECT sp.tutor_id
+    INTO v_tutor_id
+    FROM student_profiles sp
+    WHERE sp.user_id = NEW.student_id
+    FOR SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23503',
+            MESSAGE = 'Lesson requires an existing student profile';
+    END IF;
+
+    PERFORM 1
+    FROM tutor_profiles tp
+    WHERE tp.user_id = v_tutor_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23503',
+            MESSAGE = 'Student profile references an unavailable tutor profile';
+    END IF;
+
+    IF NEW.status IS DISTINCT FROM 'canceled' THEN
+        SELECT existing.id
+        INTO v_conflicting_lesson_id
+        FROM lessons existing
+        JOIN student_profiles existing_student
+            ON existing_student.user_id = existing.student_id
+        WHERE existing_student.tutor_id = v_tutor_id
+          AND existing.status IS DISTINCT FROM 'canceled'
+          AND existing.id IS DISTINCT FROM NEW.id
+          AND existing.start_time &lt; NEW.start_time
+              + NEW.duration_minutes * INTERVAL '1 minute'
+          AND NEW.start_time &lt; existing.start_time
+              + existing.duration_minutes * INTERVAL '1 minute'
+        LIMIT 1;
+
+        IF FOUND THEN
+            RAISE EXCEPTION USING
+                ERRCODE = '23P01',
+                MESSAGE = 'Tutor already has a lesson during this interval',
+                DETAIL = format('Conflicting lesson id: %s', v_conflicting_lesson_id);
+        END IF;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_lessons_prevent_tutor_overlap
+BEFORE INSERT OR UPDATE OF student_id, start_time, duration_minutes, status
+ON lessons
+FOR EACH ROW
+EXECUTE FUNCTION prevent_tutor_lesson_overlap();
+
+-- Tabla: homework
+CREATE TABLE homework (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    lesson_id UUID NOT NULL,
+    student_id UUID NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    instructions TEXT NOT NULL,
+    due_date DATE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    student_submission TEXT NULL,
+    teacher_feedback TEXT NULL,
+    submitted_at TIMESTAMPTZ NULL,
+    reviewed_at TIMESTAMPTZ NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_homework_lesson FOREIGN KEY (lesson_id, student_id) 
+        REFERENCES lessons(id, student_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_homework_student FOREIGN KEY (student_id) 
+        REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_homework_status CHECK (status IN ('pending', 'submitted', 'reviewed'))
+);
+
+-- Tabla: vocabulary_items
+CREATE TABLE vocabulary_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id UUID NOT NULL,
+    lesson_id UUID NOT NULL,
+    term VARCHAR(150) NOT NULL,
+    translation VARCHAR(255) NOT NULL,
+    context_sentence TEXT NULL,
+    category VARCHAR(50) NULL DEFAULT 'General',
+    mastery_status VARCHAR(20) NOT NULL DEFAULT 'new',
+    review_count INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_vocabulary_student FOREIGN KEY (student_id) 
+        REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_vocabulary_lesson FOREIGN KEY (lesson_id, student_id) 
+        REFERENCES lessons(id, student_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_vocabulary_mastery CHECK (mastery_status IN ('new', 'learning', 'mastered')),
+    CONSTRAINT chk_vocabulary_review_count CHECK (review_count >= 0)
+);
+
+-- Tabla: charges
+CREATE TABLE charges (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    lesson_id UUID NOT NULL,
+    student_id UUID NOT NULL,
+    charge_type VARCHAR(30) NOT NULL,
+    amount_due DECIMAL(10,2) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    charged_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_charges_lesson UNIQUE (lesson_id),
+    CONSTRAINT uq_charges_id_student_currency UNIQUE (id, student_id, currency),
+    CONSTRAINT fk_charges_lesson FOREIGN KEY (lesson_id, student_id) 
+        REFERENCES lessons(id, student_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_charges_student FOREIGN KEY (student_id) 
+        REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_charges_currency CHECK (currency = 'USD'),
+    CONSTRAINT chk_charges_type CHECK (charge_type IN ('completed_lesson', 'late_cancellation')),
+    CONSTRAINT chk_charges_amount_due CHECK (amount_due > 0)
+);
+
+-- Tabla: charge_adjustments
+CREATE TABLE charge_adjustments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    charge_id UUID NOT NULL,
+    adjustment_type VARCHAR(20) NOT NULL,
+    amount_delta DECIMAL(10,2) NOT NULL,
+    reason TEXT NOT NULL,
+    created_by_tutor_id UUID NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_charge_adjustments_charge FOREIGN KEY (charge_id)
+        REFERENCES charges(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_charge_adjustments_tutor FOREIGN KEY (created_by_tutor_id)
+        REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_charge_adjustments_type CHECK (adjustment_type IN ('correction', 'reversal')),
+    CONSTRAINT chk_charge_adjustments_nonzero CHECK (amount_delta &lt;&gt; 0),
+    CONSTRAINT chk_charge_adjustments_reversal CHECK (
+        adjustment_type &lt;&gt; 'reversal' OR amount_delta &lt; 0
+    )
+);
+
+-- Serialize adjustments per charge and prevent a negative net amount.
+CREATE OR REPLACE FUNCTION validate_charge_adjustment()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_original_amount DECIMAL(10,2);
+    v_previous_adjustments DECIMAL(10,2);
+    v_current_net DECIMAL(10,2);
+BEGIN
+    SELECT amount_due
+    INTO v_original_amount
+    FROM charges
+    WHERE id = NEW.charge_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23503',
+            MESSAGE = 'Charge adjustment requires an existing charge';
+    END IF;
+
+    SELECT COALESCE(SUM(amount_delta), 0)
+    INTO v_previous_adjustments
+    FROM charge_adjustments
+    WHERE charge_id = NEW.charge_id;
+
+    v_current_net := v_original_amount + v_previous_adjustments;
+
+    IF NEW.adjustment_type = 'reversal'
+       AND NEW.amount_delta &lt;&gt; -v_current_net THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23514',
+            MESSAGE = 'A reversal must negate the current net charge';
+    END IF;
+
+    IF v_current_net + NEW.amount_delta &lt; 0 THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23514',
+            MESSAGE = 'Charge adjustments cannot make the net amount negative';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_charge_adjustments_validate
+BEFORE INSERT ON charge_adjustments
+FOR EACH ROW
+EXECUTE FUNCTION validate_charge_adjustment();
+
+CREATE OR REPLACE FUNCTION reject_ledger_mutation()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION '% records are append-only', TG_TABLE_NAME
+        USING ERRCODE = '55000';
+    RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER trg_charges_immutable
+BEFORE UPDATE OR DELETE ON charges
+FOR EACH ROW
+EXECUTE FUNCTION reject_ledger_mutation();
+
+CREATE TRIGGER trg_charges_no_truncate
+BEFORE TRUNCATE ON charges
+FOR EACH STATEMENT
+EXECUTE FUNCTION reject_ledger_mutation();
+
+CREATE TRIGGER trg_charge_adjustments_immutable
+BEFORE UPDATE OR DELETE ON charge_adjustments
+FOR EACH ROW
+EXECUTE FUNCTION reject_ledger_mutation();
+
+CREATE TRIGGER trg_charge_adjustments_no_truncate
+BEFORE TRUNCATE ON charge_adjustments
+FOR EACH STATEMENT
+EXECUTE FUNCTION reject_ledger_mutation();
+
+-- Tabla: payment_reports
+CREATE TABLE payment_reports (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id UUID NOT NULL,
+    reported_amount DECIMAL(10,2) NULL,
+    reported_currency VARCHAR(3) NULL,
+    payment_method VARCHAR(50) NULL,
+    student_note VARCHAR(255) NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolved_at TIMESTAMPTZ NULL,
+    resolved_by_tutor_id UUID NULL,
+    tutor_note VARCHAR(255) NULL,
+    CONSTRAINT uq_payment_reports_id_student UNIQUE (id, student_id),
+    CONSTRAINT fk_payment_reports_student FOREIGN KEY (student_id) 
+        REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_payment_reports_tutor FOREIGN KEY (resolved_by_tutor_id) 
+        REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_payment_reports_reported_currency CHECK (
+        reported_currency IS NULL OR reported_currency = 'USD'
+    ),
+    CONSTRAINT chk_payment_reports_amount CHECK (reported_amount IS NULL OR reported_amount > 0),
+    CONSTRAINT chk_payment_reports_status CHECK (status IN ('pending', 'recorded', 'dismissed'))
+);
+
+-- Tabla: payments
+CREATE TABLE payments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id UUID NOT NULL,
+    payment_report_id UUID NULL,
+    verified_amount DECIMAL(10,2) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    payment_method VARCHAR(50) NULL,
+    verified_by_tutor_id UUID NOT NULL,
+    verified_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    tutor_note VARCHAR(255) NULL,
+    CONSTRAINT uq_payments_report UNIQUE (payment_report_id),
+    CONSTRAINT uq_payments_id_student_currency UNIQUE (id, student_id, currency),
+    CONSTRAINT fk_payments_student FOREIGN KEY (student_id) 
+        REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_payments_report FOREIGN KEY (payment_report_id, student_id) 
+        REFERENCES payment_reports(id, student_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_payments_tutor FOREIGN KEY (verified_by_tutor_id) 
+        REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_payments_currency CHECK (currency = 'USD'),
+    CONSTRAINT chk_payments_verified_amount CHECK (verified_amount > 0)
+);
+
+-- Tabla: payment_allocations
+CREATE TABLE payment_allocations (
+    payment_id UUID NOT NULL,
+    charge_id UUID NOT NULL,
+    student_id UUID NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    amount_applied DECIMAL(10,2) NOT NULL,
+    allocated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_payment_allocations PRIMARY KEY (payment_id, charge_id),
+    CONSTRAINT fk_allocations_payment FOREIGN KEY (payment_id, student_id, currency) 
+        REFERENCES payments(id, student_id, currency) ON DELETE RESTRICT,
+    CONSTRAINT fk_allocations_charge FOREIGN KEY (charge_id, student_id, currency) 
+        REFERENCES charges(id, student_id, currency) ON DELETE RESTRICT,
+    CONSTRAINT chk_payment_allocations_currency CHECK (currency = 'USD'),
+    CONSTRAINT chk_allocations_amount CHECK (amount_applied > 0)
+);
+
+-- Tabla: student_billing_accounts
+CREATE TABLE student_billing_accounts (
+    student_id UUID NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    unallocated_credit DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_student_billing_accounts PRIMARY KEY (student_id, currency),
+    CONSTRAINT fk_billing_accounts_student FOREIGN KEY (student_id) 
+        REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_student_billing_accounts_currency CHECK (currency = 'USD'),
+    CONSTRAINT chk_billing_accounts_credit CHECK (unallocated_credit >= 0)
+);
+
+-- Indices Estrategicos
+CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX idx_student_profiles_tutor ON student_profiles(tutor_id);
+CREATE INDEX idx_student_profiles_status ON student_profiles(status);
+CREATE INDEX idx_student_invitations_email_status_expiry ON student_invitations(invitee_email, status, expires_at);
+CREATE UNIQUE INDEX uq_student_invitations_pending_tutor_email ON student_invitations(tutor_id, invitee_email) WHERE status = 'pending';
+CREATE INDEX idx_lessons_student_start ON lessons(student_id, start_time);
+CREATE INDEX idx_lessons_status ON lessons(status);
+CREATE INDEX idx_lessons_google_event ON lessons(google_event_id) WHERE google_event_id IS NOT NULL;
+CREATE INDEX idx_homework_student_status ON homework(student_id, status);
+CREATE INDEX idx_vocabulary_student_mastery ON vocabulary_items(student_id, mastery_status);
+CREATE INDEX idx_charges_student_fifo ON charges(student_id, currency, charged_at ASC);
+CREATE INDEX idx_charge_adjustments_charge_created ON charge_adjustments(charge_id, created_at);
+CREATE INDEX idx_payments_student ON payments(student_id, currency);
+CREATE INDEX idx_payment_reports_status ON payment_reports(status);
+CREATE INDEX idx_allocations_charge ON payment_allocations(charge_id);</code></pre>
+  </div>
+</body>
+</html>

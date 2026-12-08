@@ -1,0 +1,38 @@
+<h2>Hola, {{ auth.user()?.name }} 👋</h2>
+
+@if (data(); as d) {
+  <section class="stats">
+    @for (s of d.stats; track s.label) {
+      <div class="card">
+        <span class="icon">{{ s.icon }}</span>
+        <div>
+          <strong>{{ s.value }}</strong>
+          <small>{{ s.label }}</small>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="upcoming">
+    <h3>Próximas clases</h3>
+
+    @for (l of d.upcoming; track l.id) {
+      <div class="lesson">
+        <app-avatar [name]="l.person" [size]="36" />
+        <div class="info">
+          <strong>{{ l.title }}</strong>
+          <small>{{ l.person }}</small>
+        </div>
+        <span class="date">{{ l.date | date: 'EEE d MMM, HH:mm' }}</span>
+      </div>
+    } @empty {
+      <app-empty-state
+        icon="📅"
+        title="Sin clases próximas"
+        description="Cuando se agende una clase va a aparecer acá"
+      />
+    }
+  </section>
+} @else {
+  <app-loading message="Cargando panel..." />
+}

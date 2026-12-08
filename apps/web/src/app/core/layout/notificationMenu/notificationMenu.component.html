@@ -1,0 +1,28 @@
+<div class="notif">
+  <button type="button" class="bell" (click)="toggle()">
+    🔔
+    @if (notifications.unreadCount() > 0) {
+      <span class="badge">{{ notifications.unreadCount() }}</span>
+    }
+  </button>
+
+  @if (open()) {
+    <div class="dropdown">
+      <div class="header">
+        <strong>{{ lang.t('notif.title') }}</strong>
+        <a href="javascript:void(0)" (click)="notifications.markAllAsRead()">
+          {{ lang.t('notif.markAll') }}
+        </a>
+      </div>
+
+      @for (n of notifications.items(); track n.id) {
+        <div class="item" [class.unread]="!n.read" (click)="notifications.markAsRead(n.id)">
+          <p>{{ n.message }}</p>
+          <small>{{ n.date | date: 'short' }}</small>
+        </div>
+      } @empty {
+        <p class="empty">{{ lang.t('notif.empty') }}</p>
+      }
+    </div>
+  }
+</div>

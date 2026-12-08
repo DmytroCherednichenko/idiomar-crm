@@ -1,0 +1,54 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()">
+  <h3>Agendar clase</h3>
+
+  <label>
+    Alumno
+    <select formControlName="studentId">
+      <option [ngValue]="0" disabled>Elegí un alumno</option>
+      @for (s of students(); track s.id) {
+        <option [ngValue]="s.id">{{ s.name }}</option>
+      }
+    </select>
+  </label>
+  @if (form.controls.studentId.touched && form.controls.studentId.invalid) {
+    <small class="error">Elegí un alumno</small>
+  }
+
+  <label>
+    Título
+    <input type="text" formControlName="title" placeholder="Ej: Conversación" />
+  </label>
+  @if (form.controls.title.touched && form.controls.title.invalid) {
+    <small class="error">El título es obligatorio</small>
+  }
+
+  <div class="row">
+    <label>
+      Fecha
+      <input type="date" formControlName="date" />
+    </label>
+    <label>
+      Hora
+      <input type="time" formControlName="startTime" />
+    </label>
+    <label>
+      Duración
+      <select formControlName="duration">
+        @for (d of durations; track d) {
+          <option [ngValue]="d">{{ d }} min</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (conflict()) {
+    <small class="error">⚠️ Ya hay otra clase en ese horario</small>
+  }
+
+  <div class="actions">
+    <button type="button" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="primary" [disabled]="saving() || conflict()">
+      {{ saving() ? 'Guardando...' : 'Agendar' }}
+    </button>
+  </div>
+</form>

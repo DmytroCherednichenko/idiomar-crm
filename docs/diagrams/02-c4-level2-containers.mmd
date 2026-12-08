@@ -12,39 +12,41 @@ flowchart TD
 
     %% External Systems Out of Scope / Third-party
     subgraph ExternalServices["External Systems & Channels"]
-        GoogleAuth["Google Identity Platform\n[External: Google OAuth 2.0 / OpenID Connect]\nAuthenticates students via Google Sign-In and issues ID tokens"]:::external
-        GoogleCalendar["Google Calendar API\n[External: Google Calendar REST v3]\nDirectly pushes scheduled lessons, syncs updates, and generates Meet rooms"]:::external
-        EmailService["Email Service Provider\n[External: Resend]\nSends booking confirmations, reminders, and notifications"]:::external
-        MeetingPlatform["Video Conferencing\n[External: Google Meet / Zoom]\nThird-party video call rooms launched via external URLs"]:::external
+        GoogleAuth["Google Identity Platform\n[Future integration - out of MVP]\nGoogle OAuth 2.0 / OpenID Connect"]:::external
+        GoogleCalendar["Google Calendar API\n[Future integration - out of MVP]\nCalendar sync, FreeBusy availability, and Meet creation"]:::external
+        EmailService["Email Service Provider (Resend)\n[Future integration - out of MVP]"]:::external
+        MeetingPlatform["Video Conferencing\n[External service; link entered manually in MVP]\nGoogle Meet / Zoom"]:::external
         PaymentChannels["Payment Channels\n[External: PayPal / Wise / Banks]\nOff-platform monetary transfers executed directly by users"]:::external
     end
 
     %% Main System Boundary
     subgraph IDIOMARSystem["System Boundary: IDIOMAR (idiom.ar)"]
-        WebApp["Web Application (SPA)\n[Container: Angular / TypeScript]\nDelivers responsive UI for dashboards, glossary decks, calendar scheduling, and payment management"]:::container
+        WebApp["Web Application (SPA)\n[Container: Angular / TypeScript, FullCalendar Angular]\nDelivers dashboards, glossary decks, internal lesson calendar, and payment management"]:::container
 
-        ApiServer["API & Application Server\n[Container: Node.js / NestJS or Express, TypeScript]\nHandles business logic, auth/JWT verification, Google Calendar synchronization, payment reconciliations, and vocabulary search"]:::container
+        ApiServer["API & Application Server\n[Container: Node.js / NestJS or Express, TypeScript]\nHandles business logic, local auth/JWT verification, FIFO billing, and vocabulary search"]:::container
 
         Database[("Relational Database\n[Container: PostgreSQL]\nStores users, profiles, lessons, homework, vocabulary cards, and payment logs")]:::database
     end
 
     %% User Interactions
     Tutor -->|"Views dashboard, schedules classes, confirms payments, and logs vocabulary via HTTPS"| WebApp
-    Student -->|"Views schedule, reviews glossary deck, and requests payment confirmations via HTTPS"| WebApp
+    Student -->|"Views schedule and glossary deck; may optionally report a payment via HTTPS"| WebApp
 
     %% Frontend to Backend
     WebApp -->|"Makes API requests\n[HTTPS / JSON / REST]"| ApiServer
 
     %% Backend to Database
-    ApiServer -->|"Reads and writes domain data\n[TCP / SQL via Prisma or Drizzle ORM]"| Database
+    ApiServer -->|"Reads and writes domain data\n[TCP / SQL via Prisma ORM]"| Database
 
     %% Backend to External
-    ApiServer -->|"Dispatches transactional emails\n[HTTPS / REST API]"| EmailService
-    ApiServer -->|"Directly pushes lesson events & Meet links\n[HTTPS / REST API v3]"| GoogleCalendar
-    ApiServer -->|"Verifies Google ID tokens & OAuth tokens\n[HTTPS / OAuth 2.0]"| GoogleAuth
+    ApiServer -.->|"Future email delivery\n[HTTPS / REST API]"| EmailService
+    ApiServer -.->|"Future calendar sync, FreeBusy, and Meet creation\n[HTTPS / REST API v3]"| GoogleCalendar
+    GoogleCalendar -.->|"Future read-only FreeBusy windows\n[Google Calendar FreeBusy API]"| ApiServer
+    ApiServer -.->|"Future Google sign-in token verification\n[HTTPS / OAuth 2.0]"| GoogleAuth
 
     %% External Redirects / Off-platform actions
-    WebApp <-->|"OAuth 2.0 / Google Sign-In flow\n[HTTPS]"| GoogleAuth
+    WebApp -.->|"Future OAuth 2.0 / Google Sign-In flow\n[HTTPS]"| GoogleAuth
+    GoogleAuth -.->|"Future OAuth response\n[HTTPS]"| WebApp
     WebApp -.->|"Redirects / opens video room URL\n[HTTPS]"| MeetingPlatform
     Student -.->|"Transfers funds off-platform\n[PayPal, Wise, Cash]"| PaymentChannels
     Tutor -.->|"Checks balance / verifies incoming transfer"| PaymentChannels

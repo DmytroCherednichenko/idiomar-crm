@@ -1,0 +1,50 @@
+<div class="toolbar">
+  <h2>Alumnos</h2>
+  <input type="search" placeholder="Buscar por nombre, email o idioma..." (input)="onSearch($event)" />
+  <button type="button" class="primary" (click)="create.emit()">+ Nuevo alumno</button>
+</div>
+
+@if (filtered().length > 0) {
+  <table>
+    <thead>
+      <tr>
+        <th>Alumno</th>
+        <th>Idioma</th>
+        <th>Nivel</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of filtered(); track s.id) {
+        <tr (click)="select.emit(s)">
+          <td class="person">
+            <app-avatar [name]="s.name" [size]="32" />
+            <div>
+              <strong>{{ s.name }}</strong>
+              <small>{{ s.email }}</small>
+            </div>
+          </td>
+          <td>{{ s.language }}</td>
+          <td><span class="level">{{ s.level }}</span></td>
+          <td>
+            <span class="status" [class.inactive]="s.status === 'inactive'">
+              {{ s.status === 'active' ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            <button type="button" (click)="$event.stopPropagation(); edit.emit(s)">Editar</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <app-empty-state
+    icon="👥"
+    title="Sin alumnos"
+    description="No hay alumnos que coincidan con la búsqueda"
+  >
+    <button type="button" class="primary" (click)="create.emit()">Agregar alumno</button>
+  </app-empty-state>
+}

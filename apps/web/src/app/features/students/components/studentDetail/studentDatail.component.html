@@ -1,0 +1,30 @@
+<button type="button" class="link" (click)="back.emit()">← Volver a la lista</button>
+
+<div class="card">
+  <header>
+    <app-avatar [name]="student().name" [size]="64" />
+    <div>
+      <h2>{{ student().name }}</h2>
+      <span class="level">{{ student().language }} · {{ student().level }}</span>
+      <span class="status" [class.inactive]="student().status === 'inactive'">
+        {{ student().status === 'active' ? 'Activo' : 'Inactivo' }}
+      </span>
+    </div>
+  </header>
+
+  <dl>
+    <dt>Email</dt>
+    <dd>{{ student().email }}</dd>
+
+    <dt>Teléfono</dt>
+    <dd>{{ student().phone || '—' }}</dd>
+
+    <dt>Notas</dt>
+    <dd>{{ student().notes || '—' }}</dd>
+  </dl>
+
+  <div class="actions">
+    <button type="button" class="danger" (click)="remove.emit()">Eliminar</button>
+    <button type="button" class="primary" (click)="edit.emit()">Editar</button>
+  </div>
+</div>

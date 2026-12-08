@@ -21,7 +21,7 @@ sequenceDiagram
         DB-->>Ped: Homework record persisted (id: uuid)
         
         Ped-)Notif: emit HomeworkAssignedEvent(homeworkDetails)
-        Notif--)Student: Sends email: "New homework assigned: [Title]" with due date
+        Notif--)Student: Shows in-platform cue for new homework and due date
         
         Ped-->>API: 201 Created (HomeworkDTO)
         API-->>UI: 201 Created (JSON)
@@ -42,7 +42,7 @@ sequenceDiagram
         DB-->>Ped: Homework updated
         
         Ped-)Notif: emit HomeworkSubmittedEvent(studentId, homeworkId)
-        Notif--)Tutor: Dashboard alert & email: "Student submitted homework for review"
+        Notif--)Tutor: Shows in-platform cue for homework submitted for review
         
         Ped-->>API: 200 OK (HomeworkDTO)
         API-->>UI: 200 OK (JSON)
@@ -64,7 +64,7 @@ sequenceDiagram
         DB-->>Ped: Homework updated
         
         Ped-)Notif: emit HomeworkReviewedEvent(studentId, homeworkId)
-        Notif--)Student: Sends email: "Your homework was reviewed with teacher feedback"
+        Notif--)Student: Shows in-platform cue that feedback is available
         
         Ped-->>API: 200 OK (ReviewedHomeworkDTO)
         API-->>UI: 200 OK (JSON)

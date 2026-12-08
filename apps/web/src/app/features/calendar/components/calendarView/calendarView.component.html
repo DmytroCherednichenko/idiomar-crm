@@ -1,0 +1,40 @@
+<div class="week">
+  <div class="time-col">
+    <div class="head"></div>
+    <div class="body" [style.height.px]="bodyHeight">
+      @for (h of hours; track h) {
+        <span class="hour" [style.top.px]="(h - hours[0]) * hourPx">{{ h }}:00</span>
+      }
+    </div>
+  </div>
+
+  @for (d of days(); track d.iso) {
+    <div class="day">
+      <div class="head" [class.today]="d.isToday">{{ d.date | date: 'EEE d' }}</div>
+
+      <div
+        class="body"
+        [class.clickable]="canSchedule()"
+        [style.height.px]="bodyHeight"
+        (click)="onColumnClick($event, d.iso)"
+      >
+        @if (showAvailability()) {
+          <app-availability-overlay [slots]="d.slots" />
+        }
+
+        @for (l of d.lessons; track l.id) {
+          <div
+            class="lesson"
+            [class.completed]="l.status === 'completed'"
+            [style.top.px]="top(l)"
+            [style.height.px]="height(l)"
+            (click)="$event.stopPropagation(); lessonClick.emit(l)"
+          >
+            <strong>{{ l.startTime }}</strong>
+            <span>{{ showStudent() ? l.studentName : l.title }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

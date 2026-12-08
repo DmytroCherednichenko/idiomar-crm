@@ -1,0 +1,64 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()">
+  <h2>{{ student() ? 'Editar alumno' : 'Nuevo alumno' }}</h2>
+
+  <label>
+    Nombre
+    <input type="text" formControlName="name" />
+  </label>
+  @if (form.controls.name.touched && form.controls.name.invalid) {
+    <small class="error">El nombre es obligatorio</small>
+  }
+
+  <label>
+    Email
+    <input type="email" formControlName="email" />
+  </label>
+  @if (form.controls.email.touched && form.controls.email.invalid) {
+    <small class="error">Ingresá un email válido</small>
+  }
+
+  <label>
+    Teléfono
+    <input type="tel" formControlName="phone" />
+  </label>
+
+  <div class="row">
+    <label>
+      Idioma
+      <select formControlName="language">
+        @for (l of languages; track l) {
+          <option [value]="l">{{ l }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Nivel
+      <select formControlName="level">
+        @for (l of levels; track l) {
+          <option [value]="l">{{ l }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Estado
+      <select formControlName="status">
+        <option value="active">Activo</option>
+        <option value="inactive">Inactivo</option>
+      </select>
+    </label>
+  </div>
+
+  <label>
+    Notas
+    <textarea rows="3" formControlName="notes"></textarea>
+  </label>
+
+  <div class="actions">
+    <button type="button" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando...' : 'Guardar' }}
+    </button>
+  </div>
+</form>
