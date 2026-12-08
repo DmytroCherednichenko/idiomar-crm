@@ -15,8 +15,8 @@ type Filter = 'all' | LessonStatus;
     selector: 'app-lessons',
     standalone: true,
     imports: [ LoadingComponent, EmptyStateComponent, LessonCardComponent, LessonFormComponent, LessonDetailComponent],
-    templateUrl: './lessons.component.html',
-    styleUrl: './lessons.component.css',
+    templateUrl: './lesson.component.html',
+    styleUrl: './lesson.component.css',
 })
 
 export class LessonComponent {

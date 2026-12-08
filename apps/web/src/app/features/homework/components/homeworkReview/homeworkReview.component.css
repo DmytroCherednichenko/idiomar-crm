@@ -1,0 +1,26 @@
+.link { background: none; border: 0; color: #2563eb; cursor: pointer; padding: 0; margin-bottom: 1rem; }
+.card { max-width: 600px; margin: 0 auto; padding: 1.5rem; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+h2 { margin: 0; }
+h4 { margin: 0 0 0.5rem; display: flex; justify-content: space-between; }
+.status { padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; }
+.status.pending { background: #fef3c7; color: #b45309; }
+.status.submitted { background: #dbeafe; color: #1d4ed8; }
+.status.reviewed { background: #dcfce7; color: #15803d; }
+.status.overdue { background: #fee2e2; color: #b91c1c; }
+dl { display: grid; grid-template-columns: 90px 1fr; gap: 0.5rem 1rem; }
+dt { color: #6b7280; font-size: 0.85rem; }
+dd { margin: 0; }
+.block { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #f3f4f6; }
+.block.result { background: #f0fdf4; padding: 1rem; border-radius: 6px; border-top: 0; }
+.text { margin: 0; white-space: pre-wrap; }
+.grade { color: #15803d; font-weight: 700; }
+label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+textarea, input { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+.error { color: #dc2626; font-size: 0.8rem; }
+.actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.footer { margin-top: 1.25rem; }
+button { padding: 0.5rem 1rem; border: 1px solid #d1d5db; border-radius: 4px; background: #fff; cursor: pointer; }
+button.primary { background: #2563eb; color: #fff; border: 0; }
+button.danger { color: #dc2626; border-color: #dc2626; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }

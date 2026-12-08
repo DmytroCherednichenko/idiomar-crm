@@ -1,0 +1,27 @@
+@for (h of items(); track h.id) {
+  <article class="card" (click)="select.emit(h)">
+    <div class="info">
+      <strong>{{ h.title }}</strong>
+      @if (showStudent()) {
+        <small>{{ h.studentName }}</small>
+      }
+      <small [class.late]="overdue(h)">Entrega: {{ h.dueDate | date: 'd MMM y' }}</small>
+    </div>
+
+    @if (overdue(h)) {
+      <span class="status overdue">Vencida</span>
+    } @else {
+      <span [class]="'status ' + h.status">{{ labels[h.status] }}</span>
+    }
+
+    @if (h.status === 'reviewed' && h.grade !== null) {
+      <span class="grade">{{ h.grade }}/10</span>
+    }
+  </article>
+} @empty {
+  <app-empty-state
+    icon="📝"
+    title="Sin tareas"
+    description="No hay tareas para mostrar con este filtro"
+  />
+}

@@ -36,7 +36,7 @@ export const routes: Routes = [
       {
         path: 'lessons',
         loadComponent: () =>
-          import('./features/lessons/lesson.component').then(m => m.LessonsComponent),
+          import('./features/lessons/lesson.component').then(m => m.LessonComponent),
       },
       {
         path: 'homework',

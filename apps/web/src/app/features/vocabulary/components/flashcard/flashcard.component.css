@@ -1,0 +1,21 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 220px;
+  padding: 1.5rem;
+  text-align: center;
+  background: #fff;
+  border: 2px solid #dbeafe;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  user-select: none;
+}
+.card.flipped { background: #eff6ff; border-color: #2563eb; }
+h2 { margin: 0; font-size: 1.8rem; }
+.category { text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; font-size: 0.7rem; }
+.hint { color: #9ca3af; }
+.example { margin: 0; color: #4b5563; font-style: italic; }

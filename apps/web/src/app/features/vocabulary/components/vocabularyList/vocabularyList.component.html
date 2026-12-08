@@ -1,0 +1,106 @@
+<div class="toolbar">
+  <input type="search" placeholder="Buscar palabra, traducción o categoría..." (input)="onSearch($event)" />
+  <select (change)="onMasteryFilter($event)">
+    <option value="all">Todas</option>
+    <option value="new">Nuevas</option>
+    <option value="learning">Aprendiendo</option>
+    <option value="mastered">Dominadas</option>
+  </select>
+  @if (canManage()) {
+    <button type="button" class="primary" (click)="showForm.set(!showForm())">
+      {{ showForm() ? 'Cerrar' : '+ Nueva palabra' }}
+    </button>
+  }
+</div>
+
+@if (canManage() && showForm()) {
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      Alumno
+      <select formControlName="studentId">
+        <option [ngValue]="0" disabled>Elegí un alumno</option>
+        @for (s of students(); track s.id) {
+          <option [ngValue]="s.id">{{ s.name }}</option>
+        }
+      </select>
+    </label>
+    @if (form.controls.studentId.touched && form.controls.studentId.invalid) {
+      <small class="error">Elegí un alumno</small>
+    }
+
+    <div class="row">
+      <label>
+        Palabra
+        <input type="text" formControlName="term" />
+      </label>
+      <label>
+        Traducción
+        <input type="text" formControlName="translation" />
+      </label>
+    </div>
+    @if (
+      (form.controls.term.touched && form.controls.term.invalid) ||
+      (form.controls.translation.touched && form.controls.translation.invalid)
+    ) {
+      <small class="error">La palabra y la traducción son obligatorias</small>
+    }
+
+    <label>
+      Ejemplo
+      <input type="text" formControlName="example" />
+    </label>
+
+    <label>
+      Categoría
+      <select formControlName="category">
+        @for (c of categories; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="primary" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : 'Agregar palabra' }}
+      </button>
+    </div>
+  </form>
+}
+
+@if (filtered().length > 0) {
+  <table>
+    <thead>
+      <tr>
+        <th>Palabra</th>
+        <th>Traducción</th>
+        <th>Categoría</th>
+        @if (canManage()) { <th>Alumno</th> }
+        <th>Dominio</th>
+        @if (canManage()) { <th></th> }
+      </tr>
+    </thead>
+    <tbody>
+      @for (w of filtered(); track w.id) {
+        <tr>
+          <td>
+            <strong>{{ w.term }}</strong>
+            @if (w.example) { <small>{{ w.example }}</small> }
+          </td>
+          <td>{{ w.translation }}</td>
+          <td>{{ w.category }}</td>
+          @if (canManage()) { <td>{{ w.studentName }}</td> }
+          <td><span [class]="'mastery ' + w.mastery">{{ labels[w.mastery] }}</span></td>
+          @if (canManage()) {
+            <td><button type="button" class="danger" (click)="remove.emit(w)">Eliminar</button></td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <app-empty-state
+    icon="📚"
+    title="Sin palabras"
+    description="No hay palabras que coincidan con los filtros"
+  />
+}

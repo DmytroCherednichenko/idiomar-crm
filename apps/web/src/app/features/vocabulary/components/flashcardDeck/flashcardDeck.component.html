@@ -1,0 +1,31 @@
+@if (queue().length === 0) {
+  <app-empty-state
+    icon="🎉"
+    title="¡Nada para repasar!"
+    description="Todas tus palabras están dominadas o todavía no tenés ninguna"
+  />
+} @else if (done()) {
+  <div class="summary">
+    <h3>¡Sesión completada! 🎉</h3>
+    <p>✅ La sabías: <strong>{{ knownCount() }}</strong></p>
+    <p>🔁 A repasar: <strong>{{ missedCount() }}</strong></p>
+    <button type="button" class="primary" (click)="start()">Practicar de nuevo</button>
+  </div>
+} @else {
+  <div class="deck">
+    <small class="progress">Tarjeta {{ index() + 1 }} de {{ queue().length }}</small>
+
+    @if (current(); as w) {
+      <app-flashcard [word]="w" [flipped]="flipped()" (flip)="flipped.set(!flipped())" />
+    }
+
+    <div class="actions">
+      @if (flipped()) {
+        <button type="button" class="miss" (click)="answer(false)">No la sabía</button>
+        <button type="button" class="hit" (click)="answer(true)">La sabía</button>
+      } @else {
+        <button type="button" class="primary" (click)="flipped.set(true)">Mostrar respuesta</button>
+      }
+    </div>
+  </div>
+}
