@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { hashPassword } from '../auth/password.js';
+import { hashPassword } from '../features/identity/auth/password.js';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { DatabaseNotEmptyError, SeedScale, seedDatabase } from './seed.js';
 

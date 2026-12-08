@@ -1,4 +1,4 @@
-import { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../../../generated/prisma/client.js';
 
 /**
  * The full price of a lesson: hourly_rate × duration_minutes / 60, rounded to cents

@@ -4,9 +4,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { Prisma } from '../src/generated/prisma/client.js';
-import { getPostgresErrorCode } from '../src/prisma/postgres-error.js';
-import { PrismaModule } from '../src/prisma/prisma.module.js';
-import { PrismaService } from '../src/prisma/prisma.service.js';
+import { getPostgresErrorCode } from '../src/core/database/postgres-error.js';
+import { PrismaModule } from '../src/core/database/prisma.module.js';
+import { PrismaService } from '../src/core/database/prisma.service.js';
 import { createStudent } from './support/factories.js';
 
 // Spike #5. Proves, against the migrated test database:
