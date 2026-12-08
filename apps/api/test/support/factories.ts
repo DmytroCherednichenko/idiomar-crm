@@ -10,7 +10,7 @@ import {
   TutorProfile,
   User,
 } from '../../src/generated/prisma/client.js';
-import { lessonPrice } from '../../src/billing/lesson-price.js';
+import { lessonPrice } from '../../src/features/billing/charges/lesson-price.js';
 
 export { lessonPrice };
 

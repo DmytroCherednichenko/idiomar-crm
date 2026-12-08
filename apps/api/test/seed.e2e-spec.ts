@@ -1,5 +1,5 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { hashPassword, verifyPassword } from '../src/auth/password.js';
+import { hashPassword, verifyPassword } from '../src/features/identity/auth/password.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { buildSeedRows, DatabaseNotEmptyError, seedDatabase } from '../src/seed/seed.js';
 

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { lessonPrice } from '../billing/lesson-price.js';
+import { lessonPrice } from '../features/billing/charges/lesson-price.js';
 import { HomeworkStatus, MasteryStatus, Prisma } from '../generated/prisma/client.js';
 import { BillingLedger } from './billing-ledger.js';
 import {

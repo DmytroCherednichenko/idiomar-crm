@@ -1,4 +1,4 @@
-import { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../../generated/prisma/client.js';
 
 /** PostgreSQL SQLSTATE codes raised by our constraints and triggers. */
 export const PostgresErrorCode = {

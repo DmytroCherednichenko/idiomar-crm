@@ -1,4 +1,4 @@
-import { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import { getPostgresErrorCode } from './postgres-error.js';
 
 // Mirrors the error shape Prisma 7 + @prisma/adapter-pg produces (see the e2e test for the real thing).
