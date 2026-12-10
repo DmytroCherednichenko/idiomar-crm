@@ -10,7 +10,9 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 
 ## 1. Domain Enums & Value Sets
 
-| Enum Type / Check Constraint | Allowed Values | Description |
+Each value set is a native PostgreSQL `ENUM` type (`CREATE TYPE ... AS ENUM`), generated from the Prisma schema, so the database rejects any value outside the list and the Prisma client exposes it as a TypeScript union. Currency codes are not an enum: they stay `VARCHAR(3)` with a `CHECK (currency = 'USD')` that can be relaxed for future multi-currency support.
+
+| PostgreSQL Enum Type | Allowed Values | Description |
 | :--- | :--- | :--- |
 | `user_role` | `'tutor'`, `'student'` | Role assigned to the user, used by the RBAC authorization guards |
 | `auth_provider` | `'local'`, `'google'` | Identity provider that validated the user's access (`'local'` only in the MVP) |
@@ -39,9 +41,15 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `email` | `VARCHAR(255)` | No | `UNIQUE` | None | Login identifier; normalized the same way as `student_invitations.invitee_email` so invitations can be matched |
 | `password_hash` | `VARCHAR(255)` | Yes | None | `NULL` | Argon2 or Bcrypt password hash; required for MVP local accounts |
 | `google_id` | `VARCHAR(255)` | Yes | `UNIQUE` | `NULL` | Google's unique user ID (`sub`), reserved for future Google sign-in |
+<<<<<<< HEAD
 | `auth_provider` | `VARCHAR(20)` | No | `CHECK (auth_provider IN ('local', 'google'))` | `'local'` | Authentication method assigned to the account |
 | `full_name` | `VARCHAR(150)` | No | None | None | Display name of the user |
 | `role` | `VARCHAR(20)` | No | `CHECK (role IN ('tutor', 'student'))` | None | Assigned by the server at sign-up: `tutor` from the tutor form, `student` otherwise. It does not by itself link a student to a tutor or grant access without an accepted profile |
+=======
+| `auth_provider` | `auth_provider` (enum) | No | Enum type | `'local'` | Authentication method assigned to the account |
+| `full_name` | `VARCHAR(150)` | No | None | None | Display name of the user |
+| `role` | `user_role` (enum) | No | Enum type | None | Assigned by the server at sign-up: `tutor` from the tutor form, `student` otherwise. It does not by itself link a student to a tutor or grant access without an accepted profile |
+>>>>>>> origin/main
 | `timezone` | `VARCHAR(50)` | No | Valid IANA timezone | `'UTC'` | Timezone identifier (e.g. `'America/Argentina/Buenos_Aires'`) used for calendar rendering |
 | `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Account creation timestamp |
 | `updated_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Last profile update timestamp |
@@ -72,11 +80,19 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `user_id` | `UUID` | No | `PRIMARY KEY`, `FK -> users(id) ON DELETE RESTRICT` | None | One-to-one relationship with `users` |
 | `tutor_id` | `UUID` | No | `FK -> tutor_profiles(user_id) ON DELETE RESTRICT` | None | The independent tutor mentoring this student. Reassigning a student to another tutor is out of scope for this version |
 | `target_language` | `VARCHAR(50)` | No | None | None | Language the student is learning (e.g. Spanish, German) |
+<<<<<<< HEAD
 | `cefr_level` | `VARCHAR(2)` | Yes | `CHECK (cefr_level IN ('A1','A2','B1','B2','C1','C2'))` | `'A1'` | Assessed CEFR proficiency level |
 | `hourly_rate` | `DECIMAL(10,2)` | No | `CHECK (hourly_rate >= 0)` | None | Agreed hourly rate used to calculate new charges. A rate change affects only charges created afterwards |
 | `currency` | `VARCHAR(3)` | No | `CHECK (currency = 'USD')` | `'USD'` | Billing currency agreed with the tutor |
 | `learning_goals` | `TEXT` | Yes | None | `NULL` | Student's motivation, target exams, or notes |
 | `status` | `VARCHAR(20)` | No | `CHECK (status IN ('active', 'archived'))` | `'active'` | Archiving is organizational: it removes the student from the tutor's active lists but does not block new lessons or homework, change the student's access, or delete any history |
+=======
+| `cefr_level` | `cefr_level` (enum) | Yes | Enum type | `'A1'` | Assessed CEFR proficiency level |
+| `hourly_rate` | `DECIMAL(10,2)` | No | `CHECK (hourly_rate >= 0)` | None | Agreed hourly rate used to calculate new charges. A rate change affects only charges created afterwards |
+| `currency` | `VARCHAR(3)` | No | `CHECK (currency = 'USD')` | `'USD'` | Billing currency agreed with the tutor |
+| `learning_goals` | `TEXT` | Yes | None | `NULL` | Student's motivation, target exams, or notes |
+| `status` | `student_status` (enum) | No | Enum type | `'active'` | Archiving is organizational: it removes the student from the tutor's active lists but does not block new lessons or homework, change the student's access, or delete any history |
+>>>>>>> origin/main
 
 ---
 
@@ -92,7 +108,11 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `target_language` | `VARCHAR(50)` | No | None | None | Target language copied to the profile on acceptance |
 | `hourly_rate` | `DECIMAL(10,2)` | No | `CHECK (hourly_rate >= 0)` | None | Rate approved by the tutor, copied to the profile on acceptance |
 | `currency` | `VARCHAR(3)` | No | `CHECK (currency = 'USD')` | None | Currency of the agreed rate, copied to the profile on acceptance |
+<<<<<<< HEAD
 | `status` | `VARCHAR(20)` | No | `CHECK (status IN ('pending','accepted','revoked','superseded','expired'))` | `'pending'` | Current state. An expired invitation cannot be accepted and is marked `expired` |
+=======
+| `status` | `student_invitation_status` (enum) | No | Enum type | `'pending'` | Current state. An expired invitation cannot be accepted and is marked `expired` |
+>>>>>>> origin/main
 | `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the invitation was created |
 | `expires_at` | `TIMESTAMPTZ` | No | `CHECK (expires_at > created_at)` | `CURRENT_TIMESTAMP + INTERVAL '48 hours'` | Acceptance deadline, 48 hours after creation |
 | `accepted_by_user_id` | `UUID` | Yes | `FK -> users(id) ON DELETE RESTRICT` | `NULL` | Authenticated local account that accepted the invitation |
@@ -100,6 +120,7 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `updated_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Last status transition, set by the service |
 
 `chk_student_invitations_acceptance` requires `accepted_by_user_id` and `accepted_at` to be set exactly when `status = 'accepted'`.
+<<<<<<< HEAD
 
 ---
 
@@ -132,6 +153,40 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 
 ---
 
+=======
+
+---
+
+### 2.5 Table: `lessons`
+**Description:** Record of scheduled, completed and canceled lessons for each student. The lesson's tutor is derived from the student's profile (`lessons.student_id → student_profiles.tutor_id`); there is no `tutor_id` column, which avoids a transitive dependency and keeps the model in 3NF.
+
+| Column Name | Data Type | Nullable | Constraints | Default | Description / Business Rules |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `id` | `UUID` | No | `PRIMARY KEY`, `UNIQUE (id, student_id)` | `gen_random_uuid()` | Unique lesson identifier; the composite unique key supports charge, homework and vocabulary ownership integrity |
+| `student_id` | `UUID` | No | `FK -> student_profiles(user_id) ON DELETE RESTRICT` | None | Student attending the session |
+| `rescheduled_from_lesson_id` | `UUID` | Yes | Composite `FK (rescheduled_from_lesson_id, student_id) -> lessons(id, student_id) ON DELETE RESTRICT`; at most one successor per lesson (partial unique index) | `NULL` | Earlier lesson that this booking replaces; must belong to the same student |
+| `start_time` | `TIMESTAMPTZ` | No | None | None | Session start timestamp stored in UTC |
+| `duration_minutes` | `INT` | No | `CHECK (duration_minutes IN (30, 60, 90, 120))` | `60` | Class duration in minutes |
+| `status` | `lesson_status` (enum) | No | Enum type | `'scheduled'` | Current operational status |
+| `paid_cancellation_cutoff_hours` | `SMALLINT` | No | `CHECK (paid_cancellation_cutoff_hours >= 0)` | Copied from the tutor profile at booking | Notice period frozen for this lesson; later changes to the tutor's setting affect only new bookings |
+| `canceled_at` | `TIMESTAMPTZ` | Yes | Required when `status = 'canceled'` | `NULL` | When the lesson was canceled (UTC) |
+| `canceled_by_user_id` | `UUID` | Yes | `FK -> users(id) ON DELETE RESTRICT`; required when `status = 'canceled'` | `NULL` | User who canceled the lesson |
+| `cancellation_reason` | `TEXT` | Yes | Required when `status = 'canceled'` | `NULL` | Reason given by whoever canceled; a reschedule is identified by the new lesson's link to its predecessor |
+| `meeting_url` | `VARCHAR(500)` | Yes | Valid URL | `NULL` | External meeting link entered manually by the tutor (e.g. Meet or Zoom); not generated automatically in the MVP |
+| `google_event_id` | `VARCHAR(255)` | Yes | None | `NULL` | Google Calendar event ID, reserved for future sync; unused in the MVP |
+| `lesson_summary` | `TEXT` | Yes | None | `NULL` | Pedagogical notes and recap logged by the tutor after class |
+| `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Booking timestamp |
+
+**Lesson integrity rules:**
+* `chk_lessons_cancellation_audit` requires `canceled_at`, `canceled_by_user_id` and `cancellation_reason` to be set exactly when `status = 'canceled'`. A canceled lesson is never deleted or overwritten.
+* Rescheduling cancels the original lesson and inserts a new lesson linked through `rescheduled_from_lesson_id`, in one transaction.
+* `trg_lessons_prevent_tutor_overlap` runs before inserting or updating a lesson. It derives the tutor from `student_profiles`, locks that tutor's `tutor_profiles` row to serialize concurrent bookings, and rejects any overlap with the tutor's other non-canceled lessons. Intervals are `[start, end)`, so back-to-back lessons are allowed. A conflict raises SQLSTATE `23P01`, which the backend maps to HTTP `409 Conflict`.
+* A lesson can be marked `completed` only after its end time (`start_time` + `duration_minutes`). The backend enforces this rule using server time.
+* A cancellation or reschedule started by the student is charged when `canceled_at >= start_time - paid_cancellation_cutoff_hours * INTERVAL '1 hour'`. Cancellations and reschedules started by the tutor are never charged.
+
+---
+
+>>>>>>> origin/main
 ### 2.6 Table: `homework`
 **Description:** Homework assignments created by the tutor, submitted by the student, and reviewed with pedagogical feedback.
 
@@ -143,7 +198,7 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `title` | `VARCHAR(200)` | No | None | None | Title or subject of the assignment |
 | `instructions` | `TEXT` | No | None | None | Markdown instructions provided by the tutor |
 | `due_date` | `DATE` | No | None | None | Target completion date |
-| `status` | `VARCHAR(20)` | No | `CHECK (status IN ('pending','submitted','reviewed'))` | `'pending'` | Homework lifecycle state |
+| `status` | `homework_status` (enum) | No | Enum type | `'pending'` | Homework lifecycle state |
 | `student_submission` | `TEXT` | Yes | None | `NULL` | Student's answer or external link (Google Docs/Drive) |
 | `teacher_feedback` | `TEXT` | Yes | None | `NULL` | Pedagogical comments and corrections from the tutor |
 | `submitted_at` | `TIMESTAMPTZ` | Yes | None | `NULL` | When the student submitted the work |
@@ -164,7 +219,11 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `translation` | `VARCHAR(255)` | No | None | None | Native language translation or target language definition |
 | `context_sentence` | `TEXT` | Yes | None | `NULL` | Example sentence demonstrating usage |
 | `category` | `VARCHAR(50)` | Yes | None | `'General'` | Classification tag (e.g. `'Grammar'`, `'Business'`, `'Travel'`) |
+<<<<<<< HEAD
 | `mastery_status` | `VARCHAR(20)` | No | `CHECK (mastery_status IN ('new','learning','mastered'))` | `'new'` | Retention level for flashcard practice |
+=======
+| `mastery_status` | `mastery_status` (enum) | No | Enum type | `'new'` | Retention level for flashcard practice |
+>>>>>>> origin/main
 | `review_count` | `INT` | No | `CHECK (review_count >= 0)` | `0` | Times reviewed; does not determine review dates or intervals |
 | `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the word was added to the deck |
 
@@ -178,7 +237,11 @@ The source of truth is the v2 review document [especificacion-modulos-der-diccio
 | `id` | `UUID` | No | `PRIMARY KEY`, `UNIQUE (id, student_id, currency)` | `gen_random_uuid()` | Unique charge identifier; the composite unique key supports allocation integrity |
 | `lesson_id` | `UUID` | No | `UNIQUE` (`uq_charges_lesson`), composite `FK (lesson_id, student_id) -> lessons(id, student_id) ON DELETE RESTRICT` | None | At most one base charge per lesson |
 | `student_id` | `UUID` | No | `FK -> student_profiles(user_id) ON DELETE RESTRICT` | None | Student responsible for the charge; the composite FK ensures it matches the lesson |
+<<<<<<< HEAD
 | `charge_type` | `VARCHAR(30)` | No | `CHECK (charge_type IN ('completed_lesson','late_cancellation'))` | None | Whether the charge comes from a completed lesson or a late cancellation or reschedule by the student |
+=======
+| `charge_type` | `charge_type` (enum) | No | Enum type | None | Whether the charge comes from a completed lesson or a late cancellation or reschedule by the student |
+>>>>>>> origin/main
 | `amount_due` | `DECIMAL(10,2)` | No | `CHECK (amount_due > 0)` | None | Immutable base amount; the net amount due adds the recorded adjustments |
 | `currency` | `VARCHAR(3)` | No | `CHECK (currency = 'USD')` | None | Currency of this charge; must match allocations |
 | `charged_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | FIFO order for charges; use `id` as a stable tie-breaker |
@@ -194,7 +257,11 @@ A `completed_lesson` charge is inserted in the same SQL transaction that sets th
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | No | `PRIMARY KEY` | `gen_random_uuid()` | Unique adjustment identifier |
 | `charge_id` | `UUID` | No | `FK -> charges(id) ON DELETE RESTRICT` | None | Charge whose net amount is corrected |
+<<<<<<< HEAD
 | `adjustment_type` | `VARCHAR(20)` | No | `CHECK (adjustment_type IN ('correction','reversal'))` | None | `reversal` cancels the current net amount; `correction` raises or lowers the amount due |
+=======
+| `adjustment_type` | `charge_adjustment_type` (enum) | No | Enum type | None | `reversal` cancels the current net amount; `correction` raises or lowers the amount due |
+>>>>>>> origin/main
 | `amount_delta` | `DECIMAL(10,2)` | No | `CHECK (amount_delta <> 0)`; negative for a reversal | None | Signed change added to the base charge |
 | `reason` | `TEXT` | No | None | None | Audit reason, e.g. lesson completed by mistake or rate correction |
 | `created_by_tutor_id` | `UUID` | No | `FK -> tutor_profiles(user_id) ON DELETE RESTRICT` | None | Tutor who authorized the adjustment |
@@ -215,7 +282,11 @@ A `completed_lesson` charge is inserted in the same SQL transaction that sets th
 | `reported_currency` | `VARCHAR(3)` | Yes | `CHECK (reported_currency IS NULL OR reported_currency = 'USD')` | `NULL` | Reported currency; may be omitted |
 | `payment_method` | `VARCHAR(50)` | Yes | None | `NULL` | Reported transfer channel (e.g. PayPal, bank, Wise); may be omitted |
 | `student_note` | `VARCHAR(255)` | Yes | None | `NULL` | Optional reference or note |
+<<<<<<< HEAD
 | `status` | `VARCHAR(20)` | No | `CHECK (status IN ('pending','recorded','dismissed'))` | `'pending'` | `recorded` when linked to a confirmed payment; `dismissed` when not accepted |
+=======
+| `status` | `payment_report_status` (enum) | No | Enum type | `'pending'` | `recorded` when linked to a confirmed payment; `dismissed` when not accepted |
+>>>>>>> origin/main
 | `created_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the student submitted the report |
 | `resolved_at` | `TIMESTAMPTZ` | Yes | None | `NULL` | When the tutor recorded or dismissed the report |
 | `resolved_by_tutor_id` | `UUID` | Yes | `FK -> tutor_profiles(user_id) ON DELETE RESTRICT` | `NULL` | Tutor who resolved the report |
@@ -240,12 +311,39 @@ Do not create a report when the student chooses not to submit one. If all report
 | `verified_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the tutor confirmed receipt |
 | `tutor_note` | `VARCHAR(255)` | Yes | None | `NULL` | Optional note for a directly recorded or verified payment |
 
+<<<<<<< HEAD
 Payments are immutable financial facts. Corrections are made on the charge side through `charge_adjustments`, never by changing a verified amount.
 
 ---
 
 ### 2.12 Table: `payment_allocations`
 **Description:** Current projection of which verified funds settle which charges (many-to-many). Allocations can be recalculated in a transaction when an adjustment changes a charge's net amount.
+=======
+Payments are immutable financial facts: triggers `trg_payments_immutable` and `trg_payments_no_truncate` reject `UPDATE`, `DELETE` and `TRUNCATE`. A wrong charge is corrected on the charge side through `charge_adjustments`. A payment recorded with wrong data, such as a mistyped amount, is voided in `payment_voids` and the correct payment is recorded as a new row.
+
+---
+
+### 2.12 Table: `payment_voids`
+**Description:** Append-only record of payments voided because they were recorded with wrong data. It never modifies or deletes the voided payment.
+
+| Column Name | Data Type | Nullable | Constraints | Default | Description / Business Rules |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `payment_id` | `UUID` | No | `PRIMARY KEY`, `FK -> payments(id) ON DELETE RESTRICT` | None | Voided payment; the primary key allows at most one void per payment |
+| `reason` | `TEXT` | No | None | None | Audit reason, e.g. amount entered incorrectly |
+| `voided_by_tutor_id` | `UUID` | No | `FK -> tutor_profiles(user_id) ON DELETE RESTRICT` | None | Tutor who voided the payment |
+| `voided_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | When the payment was voided |
+
+A void is total, permanent and allowed once per payment; a payment voided by mistake is recorded again as a new payment. The void runs in one transaction under the billing account lock: the service deletes the allocations funded by the payment, inserts the void, recalculates `unallocated_credit` and re-runs FIFO with the remaining credit. Charges that lose their coverage become unpaid again, so the UI warns the tutor before confirming. A voided payment no longer counts towards the student's credit.
+
+`trg_payment_voids_validate` locks the payment row (`FOR UPDATE`) and rejects the void while the payment still has allocations. `trg_payment_allocations_reject_voided` locks the same row (`FOR KEY SHARE`) and rejects allocations to a voided payment. The two locks conflict, so a concurrent void and allocation on the same payment cannot both commit. Triggers reject `UPDATE`, `DELETE` and `TRUNCATE` on this table.
+
+If the voided payment came from a `payment_report`, the report keeps the status `recorded` and the replacement payment is stored without `payment_report_id`, because `uq_payments_report` links each report to a single payment.
+
+---
+
+### 2.13 Table: `payment_allocations`
+**Description:** Current projection of which verified, non-voided funds settle which charges (many-to-many). Allocations can be recalculated in a transaction when an adjustment changes a charge's net amount.
+>>>>>>> origin/main
 
 | Column Name | Data Type | Nullable | Constraints | Default | Description / Business Rules |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -261,17 +359,29 @@ The composite primary key is `(payment_id, charge_id)`. The composite foreign ke
 
 ---
 
+<<<<<<< HEAD
 ### 2.13 Table: `student_billing_accounts`
 **Description:** Transactionally maintained summary of a student's unallocated credit for one currency, including amounts released when a paid charge is corrected. Payment, allocation and adjustment rows remain the auditable source of truth; this table provides a fast balance read.
+=======
+### 2.14 Table: `student_billing_accounts`
+**Description:** Transactionally maintained summary of a student's unallocated credit for one currency, including amounts released when a paid charge is corrected. Payment, void, allocation and adjustment rows remain the auditable source of truth; this table provides a fast balance read.
+>>>>>>> origin/main
 
 | Column Name | Data Type | Nullable | Constraints | Default | Description / Business Rules |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `student_id` | `UUID` | No | `PK`, `FK -> student_profiles(user_id) ON DELETE RESTRICT` | None | Student owning this billing account |
 | `currency` | `VARCHAR(3)` | No | `PK`, `CHECK (currency = 'USD')` | None | Credit is kept separately for each currency |
+<<<<<<< HEAD
 | `unallocated_credit` | `DECIMAL(10,2)` | No | `CHECK (unallocated_credit >= 0)` | `0.00` | Verified payments minus current allocations |
 | `updated_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Last balance update |
 
 The composite primary key is `(student_id, currency)`. Before changing adjustments or allocations, the service creates the account row if it is missing and locks it with `SELECT ... FOR UPDATE` inside a Prisma interactive transaction (`$queryRaw` with a tagged template and parameterized values, never `*Unsafe` variants). Locks are held until commit; operations take the account lock first and then process charges in FIFO order. Do not combine this value with outstanding charges into one net balance.
+=======
+| `unallocated_credit` | `DECIMAL(10,2)` | No | `CHECK (unallocated_credit >= 0)` | `0.00` | Non-voided verified payments minus current allocations |
+| `updated_at` | `TIMESTAMPTZ` | No | None | `CURRENT_TIMESTAMP` | Last balance update |
+
+The composite primary key is `(student_id, currency)`. Before changing adjustments, payment voids or allocations, the service creates the account row if it is missing and locks it with `SELECT ... FOR UPDATE` inside a Prisma interactive transaction (`$queryRaw` with a tagged template and parameterized values, never `*Unsafe` variants). Locks are held until commit; operations take the account lock first and then process charges in FIFO order. Do not combine this value with outstanding charges into one net balance.
+>>>>>>> origin/main
 
 ---
 
@@ -285,6 +395,7 @@ Tutor and student profiles are never deleted (`ON DELETE RESTRICT` from `users`,
 
 The net amount of each charge is `charges.amount_due + SUM(charge_adjustments.amount_delta)`. A charge is **paid** when its current allocations cover that net amount; otherwise it is **unpaid**. This status is derived, not stored. A fully reversed charge (net amount zero) has no payment status. There is no overdue status in the MVP, because charges have no due date. Allocation runs FIFO by `charged_at` (then `id`) and only settles a charge when the available same-currency credit can cover its net amount in full. If credit is insufficient for the oldest open charge, stop and retain all remaining credit as unallocated. If a correction lowers a charge below what is already allocated, the billing flow recalculates FIFO allocations in the same transaction and records any remainder as `unallocated_credit`.
 
+<<<<<<< HEAD
 `student_billing_accounts.unallocated_credit` is the mutable operational balance, maintained atomically with the immutable payment records. Reconcile it, and detect over-allocated or negative charges, with:
 
 ```sql
@@ -292,6 +403,18 @@ WITH payment_totals AS (
     SELECT student_id, currency, SUM(verified_amount) AS total_verified
     FROM payments
     GROUP BY student_id, currency
+=======
+`student_billing_accounts.unallocated_credit` is the mutable operational balance, maintained atomically with the immutable payment records. Voided payments are excluded from the calculated credit. Reconcile it, and detect over-allocated or negative charges, with:
+
+```sql
+WITH payment_totals AS (
+    SELECT payment.student_id, payment.currency, SUM(payment.verified_amount) AS total_verified
+    FROM payments payment
+    WHERE NOT EXISTS (
+        SELECT 1 FROM payment_voids void WHERE void.payment_id = payment.id
+    )
+    GROUP BY payment.student_id, payment.currency
+>>>>>>> origin/main
 ),
 allocation_totals AS (
     SELECT student_id, currency, SUM(amount_applied) AS total_allocated

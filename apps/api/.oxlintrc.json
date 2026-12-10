@@ -1,5 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+<<<<<<< HEAD
+=======
+  "ignorePatterns": ["src/generated/**"],
+>>>>>>> origin/main
   "rules": {
     "typescript/no-explicit-any": "off",
     "typescript/no-floating-promises": "error"

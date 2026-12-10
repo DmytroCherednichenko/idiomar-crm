@@ -440,7 +440,24 @@
 -- Motor: PostgreSQL 14+ | Trabajo Final Integrador
 -- =============================================================================
 
+<<<<<<< HEAD
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+=======
+-- gen_random_uuid() is built into PostgreSQL 13+; no extension is required.
+
+-- Tipos enumerados (value sets of section 3.1)
+CREATE TYPE user_role AS ENUM ('tutor', 'student');
+CREATE TYPE auth_provider AS ENUM ('local', 'google');
+CREATE TYPE student_status AS ENUM ('active', 'archived');
+CREATE TYPE student_invitation_status AS ENUM ('pending', 'accepted', 'revoked', 'superseded', 'expired');
+CREATE TYPE cefr_level AS ENUM ('A1', 'A2', 'B1', 'B2', 'C1', 'C2');
+CREATE TYPE lesson_status AS ENUM ('scheduled', 'completed', 'canceled');
+CREATE TYPE charge_type AS ENUM ('completed_lesson', 'late_cancellation');
+CREATE TYPE charge_adjustment_type AS ENUM ('correction', 'reversal');
+CREATE TYPE homework_status AS ENUM ('pending', 'submitted', 'reviewed');
+CREATE TYPE payment_report_status AS ENUM ('pending', 'recorded', 'dismissed');
+CREATE TYPE mastery_status AS ENUM ('new', 'learning', 'mastered');
+>>>>>>> origin/main
 
 -- Tabla: users
 CREATE TABLE users (
@@ -448,16 +465,26 @@ CREATE TABLE users (
     email VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NULL,
     google_id VARCHAR(255) NULL,
+<<<<<<< HEAD
     auth_provider VARCHAR(20) NOT NULL DEFAULT 'local',
     full_name VARCHAR(150) NOT NULL,
     role VARCHAR(20) NOT NULL,
+=======
+    auth_provider auth_provider NOT NULL DEFAULT 'local',
+    full_name VARCHAR(150) NOT NULL,
+    role user_role NOT NULL,
+>>>>>>> origin/main
     timezone VARCHAR(50) NOT NULL DEFAULT 'UTC',
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_users_email UNIQUE (email),
+<<<<<<< HEAD
     CONSTRAINT uq_users_google_id UNIQUE (google_id),
     CONSTRAINT chk_users_auth_provider CHECK (auth_provider IN ('local', 'google')),
     CONSTRAINT chk_users_role CHECK (role IN ('tutor', 'student'))
+=======
+    CONSTRAINT uq_users_google_id UNIQUE (google_id)
+>>>>>>> origin/main
 );
 
 -- Tabla: tutor_profiles
@@ -482,19 +509,31 @@ CREATE TABLE student_profiles (
     user_id UUID PRIMARY KEY,
     tutor_id UUID NOT NULL,
     target_language VARCHAR(50) NOT NULL,
+<<<<<<< HEAD
     cefr_level VARCHAR(2) NULL DEFAULT 'A1',
     hourly_rate DECIMAL(10,2) NOT NULL,
     currency VARCHAR(3) NOT NULL DEFAULT 'USD',
     learning_goals TEXT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'active',
+=======
+    cefr_level cefr_level NULL DEFAULT 'A1',
+    hourly_rate DECIMAL(10,2) NOT NULL,
+    currency VARCHAR(3) NOT NULL DEFAULT 'USD',
+    learning_goals TEXT NULL,
+    status student_status NOT NULL DEFAULT 'active',
+>>>>>>> origin/main
     CONSTRAINT fk_student_profiles_user FOREIGN KEY (user_id) 
         REFERENCES users(id) ON DELETE RESTRICT,
     CONSTRAINT fk_student_profiles_tutor FOREIGN KEY (tutor_id) 
         REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT,
     CONSTRAINT chk_student_profiles_currency CHECK (currency = 'USD'),
+<<<<<<< HEAD
     CONSTRAINT chk_student_profiles_cefr CHECK (cefr_level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
     CONSTRAINT chk_student_profiles_hourly_rate CHECK (hourly_rate >= 0),
     CONSTRAINT chk_student_profiles_status CHECK (status IN ('active', 'archived'))
+=======
+    CONSTRAINT chk_student_profiles_hourly_rate CHECK (hourly_rate >= 0)
+>>>>>>> origin/main
 );
 
 -- Tabla: student_invitations
@@ -506,7 +545,11 @@ CREATE TABLE student_invitations (
     target_language VARCHAR(50) NOT NULL,
     hourly_rate DECIMAL(10,2) NOT NULL,
     currency VARCHAR(3) NOT NULL,
+<<<<<<< HEAD
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
+=======
+    status student_invitation_status NOT NULL DEFAULT 'pending',
+>>>>>>> origin/main
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     expires_at TIMESTAMPTZ NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL '48 hours'),
     accepted_by_user_id UUID NULL,
@@ -518,7 +561,10 @@ CREATE TABLE student_invitations (
     CONSTRAINT fk_student_invitations_accepted_by FOREIGN KEY (accepted_by_user_id)
         REFERENCES users(id) ON DELETE RESTRICT,
     CONSTRAINT chk_student_invitations_currency CHECK (currency = 'USD'),
+<<<<<<< HEAD
     CONSTRAINT chk_student_invitations_status CHECK (status IN ('pending', 'accepted', 'revoked', 'superseded', 'expired')),
+=======
+>>>>>>> origin/main
     CONSTRAINT chk_student_invitations_hourly_rate CHECK (hourly_rate >= 0),
     CONSTRAINT chk_student_invitations_expiry CHECK (expires_at > created_at),
     CONSTRAINT chk_student_invitations_acceptance CHECK (
@@ -535,7 +581,11 @@ CREATE TABLE lessons (
     rescheduled_from_lesson_id UUID NULL,
     start_time TIMESTAMPTZ NOT NULL,
     duration_minutes INT NOT NULL DEFAULT 60,
+<<<<<<< HEAD
     status VARCHAR(20) NOT NULL DEFAULT 'scheduled',
+=======
+    status lesson_status NOT NULL DEFAULT 'scheduled',
+>>>>>>> origin/main
     paid_cancellation_cutoff_hours SMALLINT NOT NULL,
     canceled_at TIMESTAMPTZ NULL,
     canceled_by_user_id UUID NULL,
@@ -551,8 +601,12 @@ CREATE TABLE lessons (
         REFERENCES lessons(id, student_id) ON DELETE RESTRICT,
     CONSTRAINT fk_lessons_canceled_by FOREIGN KEY (canceled_by_user_id)
         REFERENCES users(id) ON DELETE RESTRICT,
+<<<<<<< HEAD
     CONSTRAINT chk_lessons_duration CHECK (duration_minutes IN (30, 45, 60, 90, 120)),
     CONSTRAINT chk_lessons_status CHECK (status IN ('scheduled', 'completed', 'canceled')),
+=======
+    CONSTRAINT chk_lessons_duration CHECK (duration_minutes IN (30, 60, 90, 120)),
+>>>>>>> origin/main
     CONSTRAINT chk_lessons_cancellation_cutoff CHECK (paid_cancellation_cutoff_hours >= 0),
     CONSTRAINT chk_lessons_cancellation_audit CHECK (
         (status = 'canceled'
@@ -645,7 +699,11 @@ CREATE TABLE homework (
     title VARCHAR(200) NOT NULL,
     instructions TEXT NOT NULL,
     due_date DATE NOT NULL,
+<<<<<<< HEAD
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
+=======
+    status homework_status NOT NULL DEFAULT 'pending',
+>>>>>>> origin/main
     student_submission TEXT NULL,
     teacher_feedback TEXT NULL,
     submitted_at TIMESTAMPTZ NULL,
@@ -654,8 +712,12 @@ CREATE TABLE homework (
     CONSTRAINT fk_homework_lesson FOREIGN KEY (lesson_id, student_id) 
         REFERENCES lessons(id, student_id) ON DELETE RESTRICT,
     CONSTRAINT fk_homework_student FOREIGN KEY (student_id) 
+<<<<<<< HEAD
         REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
     CONSTRAINT chk_homework_status CHECK (status IN ('pending', 'submitted', 'reviewed'))
+=======
+        REFERENCES student_profiles(user_id) ON DELETE RESTRICT
+>>>>>>> origin/main
 );
 
 -- Tabla: vocabulary_items
@@ -667,14 +729,21 @@ CREATE TABLE vocabulary_items (
     translation VARCHAR(255) NOT NULL,
     context_sentence TEXT NULL,
     category VARCHAR(50) NULL DEFAULT 'General',
+<<<<<<< HEAD
     mastery_status VARCHAR(20) NOT NULL DEFAULT 'new',
+=======
+    mastery_status mastery_status NOT NULL DEFAULT 'new',
+>>>>>>> origin/main
     review_count INT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_vocabulary_student FOREIGN KEY (student_id) 
         REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
     CONSTRAINT fk_vocabulary_lesson FOREIGN KEY (lesson_id, student_id) 
         REFERENCES lessons(id, student_id) ON DELETE RESTRICT,
+<<<<<<< HEAD
     CONSTRAINT chk_vocabulary_mastery CHECK (mastery_status IN ('new', 'learning', 'mastered')),
+=======
+>>>>>>> origin/main
     CONSTRAINT chk_vocabulary_review_count CHECK (review_count >= 0)
 );
 
@@ -683,7 +752,11 @@ CREATE TABLE charges (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     lesson_id UUID NOT NULL,
     student_id UUID NOT NULL,
+<<<<<<< HEAD
     charge_type VARCHAR(30) NOT NULL,
+=======
+    charge_type charge_type NOT NULL,
+>>>>>>> origin/main
     amount_due DECIMAL(10,2) NOT NULL,
     currency VARCHAR(3) NOT NULL,
     charged_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -694,7 +767,10 @@ CREATE TABLE charges (
     CONSTRAINT fk_charges_student FOREIGN KEY (student_id) 
         REFERENCES student_profiles(user_id) ON DELETE RESTRICT,
     CONSTRAINT chk_charges_currency CHECK (currency = 'USD'),
+<<<<<<< HEAD
     CONSTRAINT chk_charges_type CHECK (charge_type IN ('completed_lesson', 'late_cancellation')),
+=======
+>>>>>>> origin/main
     CONSTRAINT chk_charges_amount_due CHECK (amount_due > 0)
 );
 
@@ -702,7 +778,11 @@ CREATE TABLE charges (
 CREATE TABLE charge_adjustments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     charge_id UUID NOT NULL,
+<<<<<<< HEAD
     adjustment_type VARCHAR(20) NOT NULL,
+=======
+    adjustment_type charge_adjustment_type NOT NULL,
+>>>>>>> origin/main
     amount_delta DECIMAL(10,2) NOT NULL,
     reason TEXT NOT NULL,
     created_by_tutor_id UUID NOT NULL,
@@ -711,7 +791,10 @@ CREATE TABLE charge_adjustments (
         REFERENCES charges(id) ON DELETE RESTRICT,
     CONSTRAINT fk_charge_adjustments_tutor FOREIGN KEY (created_by_tutor_id)
         REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT,
+<<<<<<< HEAD
     CONSTRAINT chk_charge_adjustments_type CHECK (adjustment_type IN ('correction', 'reversal')),
+=======
+>>>>>>> origin/main
     CONSTRAINT chk_charge_adjustments_nonzero CHECK (amount_delta &lt;&gt; 0),
     CONSTRAINT chk_charge_adjustments_reversal CHECK (
         adjustment_type &lt;&gt; 'reversal' OR amount_delta &lt; 0
@@ -808,7 +891,11 @@ CREATE TABLE payment_reports (
     reported_currency VARCHAR(3) NULL,
     payment_method VARCHAR(50) NULL,
     student_note VARCHAR(255) NULL,
+<<<<<<< HEAD
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
+=======
+    status payment_report_status NOT NULL DEFAULT 'pending',
+>>>>>>> origin/main
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     resolved_at TIMESTAMPTZ NULL,
     resolved_by_tutor_id UUID NULL,
@@ -821,8 +908,12 @@ CREATE TABLE payment_reports (
     CONSTRAINT chk_payment_reports_reported_currency CHECK (
         reported_currency IS NULL OR reported_currency = 'USD'
     ),
+<<<<<<< HEAD
     CONSTRAINT chk_payment_reports_amount CHECK (reported_amount IS NULL OR reported_amount > 0),
     CONSTRAINT chk_payment_reports_status CHECK (status IN ('pending', 'recorded', 'dismissed'))
+=======
+    CONSTRAINT chk_payment_reports_amount CHECK (reported_amount IS NULL OR reported_amount > 0)
+>>>>>>> origin/main
 );
 
 -- Tabla: payments
@@ -848,6 +939,20 @@ CREATE TABLE payments (
     CONSTRAINT chk_payments_verified_amount CHECK (verified_amount > 0)
 );
 
+<<<<<<< HEAD
+=======
+-- Payments are immutable; a wrongly recorded payment is voided in payment_voids.
+CREATE TRIGGER trg_payments_immutable
+BEFORE UPDATE OR DELETE ON payments
+FOR EACH ROW
+EXECUTE FUNCTION reject_ledger_mutation();
+
+CREATE TRIGGER trg_payments_no_truncate
+BEFORE TRUNCATE ON payments
+FOR EACH STATEMENT
+EXECUTE FUNCTION reject_ledger_mutation();
+
+>>>>>>> origin/main
 -- Tabla: payment_allocations
 CREATE TABLE payment_allocations (
     payment_id UUID NOT NULL,
@@ -866,6 +971,98 @@ CREATE TABLE payment_allocations (
     CONSTRAINT chk_allocations_amount CHECK (amount_applied > 0)
 );
 
+<<<<<<< HEAD
+=======
+-- Tabla: payment_voids
+CREATE TABLE payment_voids (
+    payment_id UUID PRIMARY KEY,
+    reason TEXT NOT NULL,
+    voided_by_tutor_id UUID NOT NULL,
+    voided_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_payment_voids_payment FOREIGN KEY (payment_id)
+        REFERENCES payments(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_payment_voids_tutor FOREIGN KEY (voided_by_tutor_id)
+        REFERENCES tutor_profiles(user_id) ON DELETE RESTRICT
+);
+
+-- A payment can be voided only after its allocations have been released.
+-- FOR UPDATE on the payment conflicts with the FOR KEY SHARE taken by allocation inserts.
+CREATE OR REPLACE FUNCTION validate_payment_void()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM 1
+    FROM payments
+    WHERE id = NEW.payment_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23503',
+            MESSAGE = 'Payment void requires an existing payment';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM payment_allocations
+        WHERE payment_id = NEW.payment_id
+    ) THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23514',
+            MESSAGE = 'A payment with allocations cannot be voided; release them first';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_payment_voids_validate
+BEFORE INSERT ON payment_voids
+FOR EACH ROW
+EXECUTE FUNCTION validate_payment_void();
+
+CREATE TRIGGER trg_payment_voids_immutable
+BEFORE UPDATE OR DELETE ON payment_voids
+FOR EACH ROW
+EXECUTE FUNCTION reject_ledger_mutation();
+
+CREATE TRIGGER trg_payment_voids_no_truncate
+BEFORE TRUNCATE ON payment_voids
+FOR EACH STATEMENT
+EXECUTE FUNCTION reject_ledger_mutation();
+
+-- A voided payment cannot fund new allocations.
+CREATE OR REPLACE FUNCTION reject_allocation_to_voided_payment()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM 1
+    FROM payments
+    WHERE id = NEW.payment_id
+    FOR KEY SHARE;
+
+    IF EXISTS (
+        SELECT 1
+        FROM payment_voids
+        WHERE payment_id = NEW.payment_id
+    ) THEN
+        RAISE EXCEPTION USING
+            ERRCODE = '23514',
+            MESSAGE = 'A voided payment cannot fund allocations';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_payment_allocations_reject_voided
+BEFORE INSERT OR UPDATE OF payment_id ON payment_allocations
+FOR EACH ROW
+EXECUTE FUNCTION reject_allocation_to_voided_payment();
+
+>>>>>>> origin/main
 -- Tabla: student_billing_accounts
 CREATE TABLE student_billing_accounts (
     student_id UUID NOT NULL,

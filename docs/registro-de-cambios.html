@@ -199,6 +199,33 @@
           </td>
         </tr>
         <tr>
+<<<<<<< HEAD
+=======
+          <td><strong>Issue 1.7</strong><br>06/12/2026</td>
+          <td><strong>Esquema Físico DDL</strong><br>Tabla <code>payments</code><br>(<code>trg_payments_immutable</code>, <code>trg_payments_no_truncate</code>)<br><strong>1.5 Billing &amp; Analytics Module</strong></td>
+          <td>Se agregaron triggers que rechazan <code>UPDATE</code>, <code>DELETE</code> y <code>TRUNCATE</code> sobre <code>payments</code>, con la misma función <code>reject_ledger_mutation()</code> que ya protegía <code>charges</code> y <code>charge_adjustments</code>.</td>
+          <td>
+            La especificación define el pago verificado como un hecho financiero inmutable, pero el DDL solo impedía modificar cargos y ajustes. Sin el trigger, un error de la aplicación o una consulta manual podía alterar un monto verificado sin dejar rastro. <code>payment_allocations</code> sigue siendo modificable porque se recalcula cuando cambia el saldo de un cargo.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.8</strong><br>06/12/2026</td>
+          <td><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>Pruebas Transversales</strong><br><strong>2. Diagrama Entidad-Relación</strong><br><strong>3. Diccionario de Datos</strong><br><strong>Esquema Físico DDL</strong><br><strong>Diagrama de secuencia de cargos y pagos</strong></td>
+          <td>Se incorporó la tabla append-only <code>payment_voids</code> para anular un pago registrado con datos erróneos y registrar el pago correcto como uno nuevo. Se agregaron <code>trg_payment_voids_validate</code>, que rechaza la anulación mientras el pago conserve asignaciones, y <code>trg_payment_allocations_reject_voided</code>, que rechaza asignaciones a un pago anulado.</td>
+          <td>
+            El modelo solo permitía corregir cargos mediante <code>charge_adjustments</code>; un pago con un monto mal ingresado no tenía corrección posible sin editar un registro inmutable. Se eligió la anulación total con reemplazo, práctica habitual en registros contables, en lugar de ajustes firmados sobre pagos: conserva el pago original para auditoría y mantiene simple el cálculo FIFO, porque un pago anulado no aporta crédito. La anulación se ejecuta en una transacción con la cuenta del alumno bloqueada: se eliminan las asignaciones del pago, se inserta la anulación, se recalcula <code>unallocated_credit</code> y se vuelve a imputar por FIFO. Los cargos que pierden cobertura vuelven a <em>Pendiente</em>, y la interfaz lo advierte antes de confirmar. Ambos triggers bloquean la fila del pago para que una anulación y una asignación simultáneas no puedan confirmarse las dos. El pago de reemplazo de un pago proveniente de un reporte se registra sin vínculo al reporte, porque <code>uq_payments_report</code> admite un único pago por reporte. La consulta de conciliación excluye los pagos anulados.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Issue 1.9</strong><br>06/12/2026</td>
+          <td><strong>3.1 Tipos Enumerados</strong><br><strong>3.2 Especificación Tabular de Entidades</strong><br><strong>Esquema Físico DDL</strong></td>
+          <td>Los once dominios de valores de la sección 3.1 pasan de columnas <code>VARCHAR</code> con restricciones <code>CHECK</code> a tipos <code>ENUM</code> nativos de PostgreSQL con los mismos nombres (<code>user_role</code>, <code>lesson_status</code>, <code>charge_type</code>, entre otros). Los códigos de moneda conservan <code>VARCHAR(3)</code> con <code>CHECK (currency = 'USD')</code>. Se eliminó <code>CREATE EXTENSION "pgcrypto"</code> del DDL.</td>
+          <td>
+            Prisma genera y versiona los tipos <code>ENUM</code> en sus migraciones y los expone en el cliente como tipos de TypeScript, por lo que un valor inválido se detecta al compilar y no solo al escribir en la base de datos. Con <code>VARCHAR</code> y <code>CHECK</code>, las restricciones debían mantenerse en migraciones SQL manuales que Prisma no controla, y la lista de valores se duplicaba en el código. Agregar un valor a un <code>ENUM</code> requiere una migración simple; quitarlo es más costoso, lo que se considera aceptable porque estos dominios son estables. La moneda no se convierte en <code>ENUM</code> porque la ampliación multimoneda prevista requiere relajar su restricción. <code>gen_random_uuid()</code> forma parte de PostgreSQL desde la versión 13 y el esquema exige la versión 14 o superior, por lo que la extensión <code>pgcrypto</code> no era necesaria; quitarla evita depender de permisos para instalar extensiones en el proveedor de hosting.
+          </td>
+        </tr>
+        <tr>
+>>>>>>> origin/main
           <td><strong>Aclaración 2.1</strong><br>02/12/2026</td>
           <td><strong>1.3 Scheduling Module</strong><br><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>Esquema Físico DDL</strong></td>
           <td>Se reemplazó la referencia a un evento de dominio para crear el cargo por el cierre síncrono de la clase y la creación del cargo dentro de una única transacción SQL.</td>
@@ -287,6 +314,25 @@
           </td>
         </tr>
         <tr>
+<<<<<<< HEAD
+=======
+          <td><strong>Aclaración 2.10</strong><br>07/12/2026</td>
+          <td><strong>1.1 Identity &amp; Access Module</strong><br>Registro de Tutores</td>
+          <td>Se restringió el alta de tutores durante el piloto. Una configuración del servidor admite los modos <code>open</code> y <code>code</code>; en modo <code>code</code>, el formulario de registro de tutores exige un código que el equipo entrega a cada tutor. Los endpoints de registro e inicio de sesión aplican <em>rate limiting</em> por dirección IP.</td>
+          <td>
+            Con el alta libre, cualquier persona podía crear una cuenta de tutor. El alcance de esa cuenta ya está limitado: el acceso por pertenencia impide ver datos de otros tutores y un alumno solo se vincula al ingresar el código de una invitación. El riesgo restante son cuentas automatizadas o de prueba que agregan registros sin uso. El código de registro permite decidir quién se registra durante el piloto y la defensa sin cambios en el esquema de base de datos, porque se valida contra un secreto de configuración del servidor. Se descartó la aprobación manual de tutores porque requiere un rol de administrador, un estado de aprobación y pantallas adicionales, fuera del esfuerzo estimado. La verificación de email continúa como integración futura (Observación 3.1).
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Aclaración 2.11</strong><br>07/12/2026</td>
+          <td><strong>3. Diccionario de Datos</strong><br><code>lessons.duration_minutes</code><br><strong>Esquema Físico DDL</strong></td>
+          <td>Las duraciones permitidas para una clase pasan a ser 30, 60, 90 y 120 minutos. Se eliminó la opción de 45 minutos del <code>CHECK chk_lessons_duration</code>.</td>
+          <td>
+            Las duraciones corresponden a media clase, una clase completa, una clase y media y una clase doble, lo que simplifica la agenda del tutor y el cálculo del precio. La columna se mantiene como <code>INT</code> con un <code>CHECK</code> en lugar de un tipo enumerado, porque los minutos se usan en cálculos: el precio de la clase (<code>hourly_rate × duration_minutes / 60</code>), las métricas del panel y el control de superposición de clases. Agregar o quitar una duración en el futuro requiere solo reemplazar el <code>CHECK</code> mediante una migración. Al momento del cambio no existían clases registradas, por lo que ningún dato quedó afectado.
+          </td>
+        </tr>
+        <tr>
+>>>>>>> origin/main
           <td><strong>Observación 3.1</strong><br>02/12/2026</td>
           <td><strong>Acta de Constitución</strong><br><strong>Listado de módulos</strong><br><strong>Diagramas C4</strong><br><strong>Diccionario de Datos y DDL</strong></td>
           <td>Se acotó el MVP para alinear los módulos con el esfuerzo y los entregables comprometidos, manteniendo la facturación avanzada como capacidad esencial.</td>

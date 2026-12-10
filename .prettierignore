@@ -7,3 +7,7 @@ package-lock.json
 CLAUDE.md
 README.md
 **/AGENTS.md
+<<<<<<< HEAD
+=======
+apps/api/src/generated/
+>>>>>>> origin/main
