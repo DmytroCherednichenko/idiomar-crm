@@ -199,8 +199,6 @@
           </td>
         </tr>
         <tr>
-<<<<<<< HEAD
-=======
           <td><strong>Issue 1.7</strong><br>06/12/2026</td>
           <td><strong>Esquema Físico DDL</strong><br>Tabla <code>payments</code><br>(<code>trg_payments_immutable</code>, <code>trg_payments_no_truncate</code>)<br><strong>1.5 Billing &amp; Analytics Module</strong></td>
           <td>Se agregaron triggers que rechazan <code>UPDATE</code>, <code>DELETE</code> y <code>TRUNCATE</code> sobre <code>payments</code>, con la misma función <code>reject_ledger_mutation()</code> que ya protegía <code>charges</code> y <code>charge_adjustments</code>.</td>
@@ -225,7 +223,6 @@
           </td>
         </tr>
         <tr>
->>>>>>> origin/main
           <td><strong>Aclaración 2.1</strong><br>02/12/2026</td>
           <td><strong>1.3 Scheduling Module</strong><br><strong>1.5 Billing &amp; Analytics Module</strong><br><strong>Esquema Físico DDL</strong></td>
           <td>Se reemplazó la referencia a un evento de dominio para crear el cargo por el cierre síncrono de la clase y la creación del cargo dentro de una única transacción SQL.</td>
@@ -314,8 +311,6 @@
           </td>
         </tr>
         <tr>
-<<<<<<< HEAD
-=======
           <td><strong>Aclaración 2.10</strong><br>07/12/2026</td>
           <td><strong>1.1 Identity &amp; Access Module</strong><br>Registro de Tutores</td>
           <td>Se restringió el alta de tutores durante el piloto. Una configuración del servidor admite los modos <code>open</code> y <code>code</code>; en modo <code>code</code>, el formulario de registro de tutores exige un código que el equipo entrega a cada tutor. Los endpoints de registro e inicio de sesión aplican <em>rate limiting</em> por dirección IP.</td>
@@ -332,7 +327,6 @@
           </td>
         </tr>
         <tr>
->>>>>>> origin/main
           <td><strong>Observación 3.1</strong><br>02/12/2026</td>
           <td><strong>Acta de Constitución</strong><br><strong>Listado de módulos</strong><br><strong>Diagramas C4</strong><br><strong>Diccionario de Datos y DDL</strong></td>
           <td>Se acotó el MVP para alinear los módulos con el esfuerzo y los entregables comprometidos, manteniendo la facturación avanzada como capacidad esencial.</td>

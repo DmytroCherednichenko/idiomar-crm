@@ -198,7 +198,6 @@ erDiagram
         int review_count "default 0"
         timestamp created_at
     }
-=======
 # IDIOMAR (idiom.ar)
 
 **CRM para Tutores de Idiomas Independientes**  
@@ -246,7 +245,6 @@ idiomar-crm/
 │           ├── wireframes-home.html  # Interactive home/dashboard wireframe
 │           ├── wireframes-lessons.html  # Interactive teacher lessons & homework wireframe
 │           └── wireframes-students.html # Interactive students roster & payment history wireframe
->>>>>>> origin/main
 ```
 
 ---
@@ -705,7 +703,6 @@ sequenceDiagram
 5. **Whole-charge FIFO:** Allocate same-currency credit to the oldest charge only when enough credit exists to settle its net amount (`amount_due + SUM(charge_adjustments.amount_delta)`) fully. Stop if credit is insufficient; leave it unallocated and the charge unpaid.
 6. **Concurrency:** Serialize billing changes per student and currency, by locking the `student_billing_accounts` row with `SELECT ... FOR UPDATE` inside a Prisma interactive transaction, so concurrent lesson completions, payment entries and adjustments cannot reuse credit.
 7. **Corrections:** Charges and verified payments are never edited or deleted (triggers reject `UPDATE`, `DELETE` and `TRUNCATE` on `charges` and `charge_adjustments`). Corrections and reversals are append-only rows in `charge_adjustments`; a trigger rejects any adjustment that would make the net amount negative. To undo a lesson completed by mistake, return the lesson to `scheduled` and record a `reversal` that brings the net amount to zero, in one transaction. If an adjustment lowers a charge that is already paid, recalculate FIFO allocations in the same transaction and keep the released amount as unallocated credit.
-=======
 ## 🛠️ Development
 
 The repository is an npm workspaces monorepo. It requires **Node.js ≥ 24.15**; the version is pinned in [.nvmrc](.nvmrc), so `fnm use` or `nvm use` picks it up.
@@ -785,4 +782,3 @@ To run a command in one app, use `-w`, for example `npm run test -w @idiomar/api
 * 🏠 **Home Dashboard Wireframe:** [design/wireframes/wireframes-home.html](docs/design/wireframes/wireframes-home.html)
 * 🖥️ **Lessons Wireframe:** [design/wireframes/wireframes-lessons.html](docs/design/wireframes/wireframes-lessons.html)
 * 👥 **Students & Billing Wireframe:** [design/wireframes/wireframes-students.html](docs/design/wireframes/wireframes-students.html)
->>>>>>> origin/main

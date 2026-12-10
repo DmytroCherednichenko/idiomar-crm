@@ -3,7 +3,7 @@ import { Student, StudentInput, StudentService } from "./students.service";
 import { LoadingComponent } from "../../shared/components/loading/loading.component";
 import { StudentsListComponent } from "./components/studentsList/studentsList.component";
 import { StudentFormComponent } from "./components/studentForm/studentForm.component";
-import { StudentDetailComponent } from "./components/studentDetail/studentDatail.component";
+import { StudentDetailComponent } from "./components/studentDetail/studentDetail.component";
 
 type View = 'list' | 'form' | 'detail';
 

@@ -7,8 +7,8 @@ import { LanguageService } from "../../services/language.service"
     selector: 'app-notification-menu',
     standalone: true,
     imports: [DatePipe],
-    templateUrl: './notification-menu.component.html',
-    styleUrl: './notification-menu.component.css',
+    templateUrl: './notificationMenu.component.html',
+    styleUrl: './notificationMenu.component.css',
 })
 
 export class NotificationMenuComponent {

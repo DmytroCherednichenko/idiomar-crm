@@ -15,8 +15,6 @@
     "dev": "concurrently -n api,web -c blue,magenta \"npm run start:dev -w @idiomar/api\" \"npm run start -w @idiomar/web\"",
     "dev:api": "npm run start:dev -w @idiomar/api",
     "dev:web": "npm run start -w @idiomar/web",
-<<<<<<< HEAD
-=======
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
@@ -24,7 +22,6 @@
     "db:migrate": "npm run db:migrate -w @idiomar/api",
     "db:status": "npm run db:status -w @idiomar/api",
     "db:seed": "npm run db:seed -w @idiomar/api",
->>>>>>> origin/main
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces",

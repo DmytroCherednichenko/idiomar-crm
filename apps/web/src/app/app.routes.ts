@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-<<<<<<< HEAD
 import { authGuard } from './core/guards/auth.guards';
 import { tutorGuard } from './core/guards/tutor.guards';
 
@@ -63,9 +62,4 @@ export const routes: Routes = [
   },
   { path: '**', redirectTo: 'dashboard' },
 ];
-/*
-*/
-=======
 
-export const routes: Routes = [];
->>>>>>> origin/main
