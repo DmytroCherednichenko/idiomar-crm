@@ -6,8 +6,8 @@ import { Lesson, STATUS_LABELS, timeToMinutes, minutesToTime } from "../../lesso
   selector: 'app-lesson-card',
   standalone: true,
   imports: [DatePipe],
-  templateUrl: './lesson-card.component.html',
-  styleUrl: './lesson-card.component.css',
+  templateUrl: './lessonCard.component.html',
+  styleUrl: './lessonCard.component.css',
 })
 
 export class LessonCardComponent {

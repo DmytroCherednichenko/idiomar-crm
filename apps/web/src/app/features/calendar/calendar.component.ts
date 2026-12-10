@@ -8,7 +8,7 @@ import { AvailabilitySlot, CalendarService, addDays, getMonday} from "./calendar
 import { LoadingComponent } from "../../shared/components/loading/loading.component";
 import { CalendarViewComponent, SlotClick } from "./components/calendarView/calendarView.component";
 import { ScheduleLessonComponent } from "./components/scheduleLesson/scheduleLesson.component";
-import { LessonDetailComponent } from "../lessons/components/lessonDetail/lessonDetail";
+import { LessonDetailComponent } from "../lessons/components/lessonDetail/lessonDetail.component";
 
 @Component({
     selector: 'app-calendar',

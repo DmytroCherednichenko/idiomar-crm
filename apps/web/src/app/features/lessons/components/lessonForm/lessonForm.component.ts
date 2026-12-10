@@ -7,8 +7,8 @@ import { Student } from "../../../students/students.service";
   selector: 'app-lesson-form',
   standalone: true,
   imports: [ReactiveFormsModule],
-  templateUrl: './lesson-form.component.html',
-  styleUrl: './lesson-form.component.css',
+  templateUrl: './lessonForm.component.html',
+  styleUrl: './lessonForm.component.css',
 })
 
 export class LessonFormComponent implements OnInit {

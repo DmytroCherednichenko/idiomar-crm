@@ -6,8 +6,8 @@ import { LANGUAGES, LEVELS, Level, Student, StudentInput } from "../../students.
     selector: 'app-student-form',
     standalone: true,
     imports: [ReactiveFormsModule],
-    templateUrl: './student-form.component.html',
-    styleUrl: './student-form.component.css',
+    templateUrl: './studentForm.component.html',
+    styleUrl: './studentForm.component.css',
 })
 
 export class StudentFormComponent implements OnInit{

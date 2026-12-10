@@ -7,8 +7,8 @@ import { EmptyStateComponent } from "../../../../shared/components/emptyState/em
     selector: 'app-students-list',
     standalone: true,
     imports: [AvatarComponent, EmptyStateComponent],
-    templateUrl: './students-list.component.html',
-    styleUrl: './students-list.component.css',
+    templateUrl: './studentsList.component.html',
+    styleUrl: './studentsList.component.css',
 })
 
 export class StudentsListComponent {

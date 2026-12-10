@@ -5,8 +5,8 @@ import { Student, StudentService } from '../students/students.service';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { EmptyStateComponent } from '../../shared/components/emptyState/emptyState.component';
 import { LessonCardComponent } from './components/lessonCard/lessonCard.component';
-import { LessonFormComponent } from './components/lessonForm/lessonForm';
-import { LessonDetailComponent } from './components/lessonDetail/lessonDetail';
+import { LessonFormComponent } from './components/lessonForm/lessonForm.component';
+import { LessonDetailComponent } from './components/lessonDetail/lessonDetail.component';
 
 type View = 'list' | 'form' | 'detail';
 type Filter = 'all' | LessonStatus;

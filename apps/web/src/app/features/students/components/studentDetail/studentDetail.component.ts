@@ -6,8 +6,8 @@ import { AvatarComponent } from "../../../../shared/components/avatar/avatar.com
      selector: 'app-student-detail',
     standalone: true,
     imports: [AvatarComponent],
-    templateUrl: './student-detail.component.html',
-    styleUrl: './student-detail.component.css', 
+    templateUrl: './studentDetail.component.html',
+    styleUrl: './studentDetail.component.css', 
 })
 
 export class StudentDetailComponent {
