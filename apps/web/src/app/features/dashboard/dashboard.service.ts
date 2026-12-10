@@ -1,27 +1,27 @@
-import { Injectable } from "@angular/core";
-import { Observable, of, delay } from "rxjs";
-import { Role } from "../../core/services/auth.service";
+import { Injectable } from '@angular/core';
+import { Observable, of, delay } from 'rxjs';
+import { Role } from '../../core/services/auth.service';
 
 export interface StatCard {
-    label: string;
-    value: string | number;
-    icon: string;
+  label: string;
+  value: string | number;
+  icon: string;
 }
 
 export interface UpcomingLesson {
-    id: number;
-    title: string;
-    person: string;
-    date: Date;
+  id: number;
+  title: string;
+  person: string;
+  date: Date;
 }
 
 export interface DashboardData {
-    stats: StatCard[];
-    upcoming: UpcomingLesson[]
+  stats: StatCard[];
+  upcoming: UpcomingLesson[];
 }
 
-function inHours(h: number): Date{
-    return new Date(Date.now() + h*60*60*1000);
+function inHours(h: number): Date {
+  return new Date(Date.now() + h * 60 * 60 * 1000);
 }
 
 const TUTOR_DATA: DashboardData = {
@@ -51,9 +51,9 @@ const STUDENT_DATA: DashboardData = {
   ],
 };
 
-@Injectable({ providedIn: "root"})
+@Injectable({ providedIn: 'root' })
 export class DashboardService {
-    getData(role: Role): Observable<DashboardData>{
-        return of(role === "tutor" ? TUTOR_DATA : STUDENT_DATA).pipe(delay(400));
-    }
+  getData(role: Role): Observable<DashboardData> {
+    return of(role === 'tutor' ? TUTOR_DATA : STUDENT_DATA).pipe(delay(400));
+  }
 }

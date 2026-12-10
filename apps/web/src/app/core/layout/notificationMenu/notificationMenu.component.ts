@@ -1,31 +1,30 @@
-import { Component, ElementRef, HostListener, inject, signal } from "@angular/core"
-import { DatePipe } from "@angular/common"
-import { NotificationService } from "../../services/notification.service"
-import { LanguageService } from "../../services/language.service"
+import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { NotificationService } from '../../services/notification.service';
+import { LanguageService } from '../../services/language.service';
 
 @Component({
-    selector: 'app-notification-menu',
-    standalone: true,
-    imports: [DatePipe],
-    templateUrl: './notificationMenu.component.html',
-    styleUrl: './notificationMenu.component.css',
+  selector: 'app-notification-menu',
+  standalone: true,
+  imports: [DatePipe],
+  templateUrl: './notificationMenu.component.html',
+  styleUrl: './notificationMenu.component.css',
 })
-
 export class NotificationMenuComponent {
-    notifications = inject(NotificationService);
-    lang = inject(LanguageService);
-    private host = inject(ElementRef<HTMLElement>);
+  notifications = inject(NotificationService);
+  lang = inject(LanguageService);
+  private host = inject(ElementRef<HTMLElement>);
 
-    open = signal(false);
+  open = signal(false);
 
-    toggle(): void {
-        this.open.update(v => !v);
+  toggle(): void {
+    this.open.update((v) => !v);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.host.nativeElement.contains(event.target)) {
+      this.open.set(false);
     }
-
-    @HostListener("document:click", ["$event"])
-    onDocumentClick(event: MouseEvent): void{
-        if(!this.host.nativeElement.contains(event.target)){
-            this.open.set(false);
-        }
-    }
+  }
 }

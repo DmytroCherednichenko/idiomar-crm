@@ -10,15 +10,19 @@ import { Payment } from '../../billings.service';
   styleUrl: './billingBalance.component.css',
 })
 export class BillingBalanceComponent {
-    payments = input<Payment[]>([]);
+  payments = input<Payment[]>([]);
 
-    pending = computed(() =>
-        this.payments().filter(p => p.status === 'pending').reduce((sum, p) => sum + p.amount, 0)
-    );
+  pending = computed(() =>
+    this.payments()
+      .filter((p) => p.status === 'pending')
+      .reduce((sum, p) => sum + p.amount, 0),
+  );
 
-    paid = computed(() =>
-        this.payments().filter(p => p.status === 'paid').reduce((sum, p) => sum + p.amount, 0)
-    );
+  paid = computed(() =>
+    this.payments()
+      .filter((p) => p.status === 'paid')
+      .reduce((sum, p) => sum + p.amount, 0),
+  );
 
-    count = computed(() => this.payments().length);
+  count = computed(() => this.payments().length);
 }

@@ -1,6 +1,30 @@
-:host { display: block; }
-.toolbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-.toolbar h2 { margin: 0; flex: 1; }
-.toolbar select { padding: 0.45rem; border: 1px solid #ccc; border-radius: 4px; }
-button { padding: 0.45rem 0.9rem; border: 1px solid #d1d5db; border-radius: 4px; background: #fff; cursor: pointer; }
-button.primary { background: #2563eb; color: #fff; border: 0; }
+:host {
+  display: block;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.toolbar h2 {
+  margin: 0;
+  flex: 1;
+}
+.toolbar select {
+  padding: 0.45rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+button.primary {
+  background: #2563eb;
+  color: #fff;
+  border: 0;
+}

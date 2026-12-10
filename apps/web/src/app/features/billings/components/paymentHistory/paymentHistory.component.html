@@ -3,19 +3,25 @@
     <thead>
       <tr>
         <th>Concepto</th>
-        @if (showStudent()) { <th>Alumno</th> }
+        @if (showStudent()) {
+          <th>Alumno</th>
+        }
         <th>Fecha</th>
         <th>Método</th>
         <th>Monto</th>
         <th>Estado</th>
-        @if (canManage()) { <th></th> }
+        @if (canManage()) {
+          <th></th>
+        }
       </tr>
     </thead>
     <tbody>
       @for (p of payments(); track p.id) {
         <tr>
           <td>{{ p.concept }}</td>
-          @if (showStudent()) { <td>{{ p.studentName }}</td> }
+          @if (showStudent()) {
+            <td>{{ p.studentName }}</td>
+          }
           <td>{{ p.date | date: 'd MMM y' }}</td>
           <td>{{ methodLabels[p.method] }}</td>
           <td class="amount">{{ p.amount | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</td>

@@ -1,19 +1,62 @@
-.notif { position: relative; }
-.bell { position: relative; background: transparent; font-size: 1.1rem; padding: 0.25rem 0.5rem; }
+.notif {
+  position: relative;
+}
+.bell {
+  position: relative;
+  background: transparent;
+  font-size: 1.1rem;
+  padding: 0.25rem 0.5rem;
+}
 .badge {
-  position: absolute; top: -4px; right: -4px;
-  background: #ef4444; color: #fff; font-size: 0.65rem;
-  border-radius: 999px; padding: 0 5px;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.65rem;
+  border-radius: 999px;
+  padding: 0 5px;
 }
 .dropdown {
-  position: absolute; right: 0; top: 2.5rem; width: 300px;
-  background: #fff; color: #111; border-radius: 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); z-index: 10;
+  position: absolute;
+  right: 0;
+  top: 2.5rem;
+  width: 300px;
+  background: #fff;
+  color: #111;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  z-index: 10;
 }
-.header { display: flex; justify-content: space-between; padding: 0.75rem; border-bottom: 1px solid #e5e7eb; font-size: 0.85rem; }
-.header a { color: #2563eb; cursor: pointer; font-size: 0.75rem; }
-.item { padding: 0.6rem 0.75rem; border-bottom: 1px solid #f3f4f6; cursor: pointer; }
-.item p { margin: 0 0 0.15rem; font-size: 0.85rem; }
-.item small { color: #6b7280; }
-.item.unread { background: #eff6ff; }
-.empty { padding: 1rem; text-align: center; color: #6b7280; }
+.header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.85rem;
+}
+.header a {
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+.item {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+}
+.item p {
+  margin: 0 0 0.15rem;
+  font-size: 0.85rem;
+}
+.item small {
+  color: #6b7280;
+}
+.item.unread {
+  background: #eff6ff;
+}
+.empty {
+  padding: 1rem;
+  text-align: center;
+  color: #6b7280;
+}

@@ -1,6 +1,10 @@
 <div class="toolbar">
   <h2>Alumnos</h2>
-  <input type="search" placeholder="Buscar por nombre, email o idioma..." (input)="onSearch($event)" />
+  <input
+    type="search"
+    placeholder="Buscar por nombre, email o idioma..."
+    (input)="onSearch($event)"
+  />
   <button type="button" class="primary" (click)="create.emit()">+ Nuevo alumno</button>
 </div>
 
@@ -26,7 +30,9 @@
             </div>
           </td>
           <td>{{ s.language }}</td>
-          <td><span class="level">{{ s.level }}</span></td>
+          <td>
+            <span class="level">{{ s.level }}</span>
+          </td>
           <td>
             <span class="status" [class.inactive]="s.status === 'inactive'">
               {{ s.status === 'active' ? 'Activo' : 'Inactivo' }}

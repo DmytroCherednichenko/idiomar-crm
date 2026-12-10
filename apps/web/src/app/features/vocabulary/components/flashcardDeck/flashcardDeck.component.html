@@ -7,8 +7,12 @@
 } @else if (done()) {
   <div class="summary">
     <h3>¡Sesión completada! 🎉</h3>
-    <p>✅ La sabías: <strong>{{ knownCount() }}</strong></p>
-    <p>🔁 A repasar: <strong>{{ missedCount() }}</strong></p>
+    <p>
+      ✅ La sabías: <strong>{{ knownCount() }}</strong>
+    </p>
+    <p>
+      🔁 A repasar: <strong>{{ missedCount() }}</strong>
+    </p>
     <button type="button" class="primary" (click)="start()">Practicar de nuevo</button>
   </div>
 } @else {

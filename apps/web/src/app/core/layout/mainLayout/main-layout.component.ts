@@ -6,8 +6,8 @@ import { NavbarComponent } from "../navbar/navbar.component";
   selector: 'app-main-layout',
   standalone: true,
   imports: [RouterOutlet, NavbarComponent],
-  templateUrl: './mainLayout.component.html',
-  styleUrl: './mainLayout.component.css',
+  templateUrl: './main-layout.component.html',
+  styleUrl: './main-Layout.component.css',
 })
 
 export class MainLayoutComponent{}

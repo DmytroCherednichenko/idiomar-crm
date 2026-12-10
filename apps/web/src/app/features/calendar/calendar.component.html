@@ -7,9 +7,7 @@
     <button type="button" (click)="nextWeek()">→</button>
   </div>
 
-  <span class="range">
-    {{ weekStart() | date: 'd MMM' }} – {{ weekEnd() | date: 'd MMM y' }}
-  </span>
+  <span class="range"> {{ weekStart() | date: 'd MMM' }} – {{ weekEnd() | date: 'd MMM y' }} </span>
 
   <label class="toggle">
     <input type="checkbox" [checked]="showAvailability()" (change)="toggleAvailability($event)" />

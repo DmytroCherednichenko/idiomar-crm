@@ -1,10 +1,10 @@
-import { Injectable, computed, signal } from "@angular/core";
+import { Injectable, computed, signal } from '@angular/core';
 
 export interface AppNotification {
-    id: number;
-    message: string;
-    date: Date;
-    read: boolean;
+  id: number;
+  message: string;
+  date: Date;
+  read: boolean;
 }
 
 const MOCK_NOTIFICATIONS: AppNotification[] = [
@@ -13,18 +13,18 @@ const MOCK_NOTIFICATIONS: AppNotification[] = [
   { id: 3, message: 'Pago de noviembre registrado', date: new Date(), read: true },
 ];
 
-@Injectable({ providedIn: "root"})
+@Injectable({ providedIn: 'root' })
 export class NotificationService {
-    private _items = signal<AppNotification[]>(MOCK_NOTIFICATIONS);
+  private _items = signal<AppNotification[]>(MOCK_NOTIFICATIONS);
 
-    readonly items = this._items.asReadonly();
-    readonly unreadCount = computed(() => this._items().filter(n => !n.read).length);
+  readonly items = this._items.asReadonly();
+  readonly unreadCount = computed(() => this._items().filter((n) => !n.read).length);
 
-    markAsRead(id: number): void{
-        this._items.update(list => list.map(n => (n.id === id ? { ...n, read:true} : n)));
-    }
+  markAsRead(id: number): void {
+    this._items.update((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  }
 
-    markAllAsRead(): void {
-        this._items.update(list => list.map(n => ({ ...n, read: true })));
-    } 
+  markAllAsRead(): void {
+    this._items.update((list) => list.map((n) => ({ ...n, read: true })));
+  }
 }

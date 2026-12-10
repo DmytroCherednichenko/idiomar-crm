@@ -17,20 +17,40 @@
   border-bottom: 1px solid #e5e7eb;
   text-transform: capitalize;
 }
-.head.today { background: #dbeafe; color: #1d4ed8; }
+.head.today {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
 
-.time-col .body { position: relative; }
-.hour { position: absolute; right: 6px; font-size: 0.7rem; color: #6b7280; transform: translateY(-50%); }
+.time-col .body {
+  position: relative;
+}
+.hour {
+  position: absolute;
+  right: 6px;
+  font-size: 0.7rem;
+  color: #6b7280;
+  transform: translateY(-50%);
+}
 
-.day { border-left: 1px solid #e5e7eb; min-width: 90px; }
+.day {
+  border-left: 1px solid #e5e7eb;
+  min-width: 90px;
+}
 .day .body {
   position: relative;
   /* 48px = CAL_HOUR_PX. Si cambiás la constante, cambialo acá también */
   background-image: repeating-linear-gradient(
-    to bottom, transparent 0, transparent 47px, #e5e7eb 47px, #e5e7eb 48px
+    to bottom,
+    transparent 0,
+    transparent 47px,
+    #e5e7eb 47px,
+    #e5e7eb 48px
   );
 }
-.day .body.clickable { cursor: pointer; }
+.day .body.clickable {
+  cursor: pointer;
+}
 
 .lesson {
   position: absolute;
@@ -45,5 +65,10 @@
   font-size: 0.75rem;
   cursor: pointer;
 }
-.lesson.completed { background: #16a34a; }
-.lesson strong, .lesson span { display: block; }
+.lesson.completed {
+  background: #16a34a;
+}
+.lesson strong,
+.lesson span {
+  display: block;
+}

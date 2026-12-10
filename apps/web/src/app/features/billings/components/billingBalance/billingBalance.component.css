@@ -10,7 +10,17 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   border-left: 4px solid #d1d5db;
 }
-.card.pending { border-left-color: #d97706; }
-.card.paid { border-left-color: #16a34a; }
-small { display: block; color: #6b7280; margin-bottom: 0.25rem; }
-strong { font-size: 1.4rem; }
+.card.pending {
+  border-left-color: #d97706;
+}
+.card.paid {
+  border-left-color: #16a34a;
+}
+small {
+  display: block;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+strong {
+  font-size: 1.4rem;
+}

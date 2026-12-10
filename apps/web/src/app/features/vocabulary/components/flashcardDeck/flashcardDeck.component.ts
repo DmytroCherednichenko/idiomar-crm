@@ -1,7 +1,7 @@
-import { Component, OnInit, computed, input, output, signal } from "@angular/core";
-import { VocabWord } from "../../vocabulary.service";
-import { FlashcardComponent } from "../flashcard/flashcard.component";
-import { EmptyStateComponent } from "../../../../shared/components/emptyState/emptyState.component";
+import { Component, OnInit, computed, input, output, signal } from '@angular/core';
+import { VocabWord } from '../../vocabulary.service';
+import { FlashcardComponent } from '../flashcard/flashcard.component';
+import { EmptyStateComponent } from '../../../../shared/components/emptyState/emptyState.component';
 
 export interface Rated {
   id: number;
@@ -15,43 +15,42 @@ export interface Rated {
   templateUrl: './flashcardDeck.component.html',
   styleUrl: './flashcardDeck.component.css',
 })
-
 export class FlashcardDeckComponent implements OnInit {
-    words = input<VocabWord[]>([]);
-    rated = output<Rated>();
+  words = input<VocabWord[]>([]);
+  rated = output<Rated>();
 
-    queue = signal<VocabWord[]>([]);
-    index = signal(0);
-    flipped = signal(false);
-    knownCount = signal(0);
-    missedCount = signal(0);
+  queue = signal<VocabWord[]>([]);
+  index = signal(0);
+  flipped = signal(false);
+  knownCount = signal(0);
+  missedCount = signal(0);
 
-    current = computed(() => this.queue()[this.index()] ?? null);
-    done = computed(() => this.queue().length > 0 && this.index() >= this.queue().length);
+  current = computed(() => this.queue()[this.index()] ?? null);
+  done = computed(() => this.queue().length > 0 && this.index() >= this.queue().length);
 
-    ngOnInit(): void {
-      this.start();
-    }
+  ngOnInit(): void {
+    this.start();
+  }
 
-    start(): void {
-      const pending = this.words()
-      .filter(w => w.mastery !== "mastered")
-      .sort(() => Math.random() -0.5);
+  start(): void {
+    const pending = this.words()
+      .filter((w) => w.mastery !== 'mastered')
+      .sort(() => Math.random() - 0.5);
 
-      this.queue.set(pending);
-      this.index.set(0);
-      this.flipped.set(false);
-      this.knownCount.set(0);
-      this.missedCount.set(0);
-    }
+    this.queue.set(pending);
+    this.index.set(0);
+    this.flipped.set(false);
+    this.knownCount.set(0);
+    this.missedCount.set(0);
+  }
 
-    answer(knew: boolean): void {
-      const word = this.current();
-      if (!word) return;
+  answer(knew: boolean): void {
+    const word = this.current();
+    if (!word) return;
 
-      this.rated.emit({ id: word.id, knew });
-      knew ? this.knownCount.update(n => n+1) : this.missedCount.update(n => n+1);
-      this.flipped.set(false);
-      this.index.update(i => i+1);
-    }
+    this.rated.emit({ id: word.id, knew });
+    knew ? this.knownCount.update((n) => n + 1) : this.missedCount.update((n) => n + 1);
+    this.flipped.set(false);
+    this.index.update((i) => i + 1);
+  }
 }

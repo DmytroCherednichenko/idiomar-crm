@@ -1,14 +1,13 @@
-import { Component, computed, inject } from "@angular/core";
-import { RouterLink, RouterLinkActive } from "@angular/router";
-import { AuthService, Role } from "../../services/auth.service";
-import { LanguageService, Lang } from "../../services/language.service";
-import { NotificationMenuComponent } from "../notificationMenu/notificationMenu.component";
-
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService, Role } from '../../services/auth.service';
+import { LanguageService, Lang } from '../../services/language.service';
+import { NotificationMenuComponent } from '../notificationMenu/notificationMenu.component';
 
 interface NavItem {
-    path: string;
-    labelKey: string;
-    roles: Role[];
+  path: string;
+  labelKey: string;
+  roles: Role[];
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -23,27 +22,26 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 @Component({
-    selector: 'app-navbar',
-    standalone: true,
-    imports: [RouterLink, RouterLinkActive, NotificationMenuComponent],
-    templateUrl: './navbar.component.html',
-    styleUrl: './navbar.component.css',
+  selector: 'app-navbar',
+  standalone: true,
+  imports: [RouterLink, RouterLinkActive, NotificationMenuComponent],
+  templateUrl: './navbar.component.html',
+  styleUrl: './navbar.component.css',
 })
+export class NavbarComponent {
+  auth = inject(AuthService);
+  lang = inject(LanguageService);
 
-export class NavbarComponent{
-    auth = inject(AuthService);
-    lang = inject(LanguageService);
+  items = computed(() => {
+    const role = this.auth.user()?.role;
+    return NAV_ITEMS.filter((i) => role && i.roles.includes(role));
+  });
 
-    items = computed(() => {
-        const role = this.auth.user()?.role;
-        return NAV_ITEMS.filter(i => role && i.roles.includes(role));
-    });
+  onLangChange(event: Event): void {
+    this.lang.setLang((event.target as HTMLSelectElement).value as Lang);
+  }
 
-    onLangChange(event: Event): void {
-        this.lang.setLang((event.target as HTMLSelectElement).value as Lang);
-    }
-
-    logout(): void {
-        this.auth.logout();
-    }
+  logout(): void {
+    this.auth.logout();
+  }
 }

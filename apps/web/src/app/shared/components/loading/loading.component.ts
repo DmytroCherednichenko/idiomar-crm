@@ -1,12 +1,11 @@
-import { Component, input } from "@angular/core";
+import { Component, input } from '@angular/core';
 
 @Component({
-    selector: 'app-loading',
-    standalone: true,
-    templateUrl: './loading.component.html',
-    styleUrl: './loading.component.css',  
+  selector: 'app-loading',
+  standalone: true,
+  templateUrl: './loading.component.html',
+  styleUrl: './loading.component.css',
 })
-
 export class LoadingComponent {
-    message = input("Cargando...");
+  message = input('Cargando...');
 }

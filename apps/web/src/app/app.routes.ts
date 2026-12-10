@@ -13,7 +13,7 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./core/layout/mainLayout/mainLayout.component')
+      import('./core/layout/mainLayout/main-layout.component')
         .then(m => m.MainLayoutComponent),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },

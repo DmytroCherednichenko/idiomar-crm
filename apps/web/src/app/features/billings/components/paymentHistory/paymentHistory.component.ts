@@ -11,13 +11,13 @@ import { EmptyStateComponent } from '../../../../shared/components/emptyState/em
   styleUrl: './paymentHistory.component.css',
 })
 export class PaymentHistoryComponent {
-    payments = input<Payment[]>([]);
-    canManage = input(false);
-    showStudent = input(false);
+  payments = input<Payment[]>([]);
+  canManage = input(false);
+  showStudent = input(false);
 
-    markPaid = output<Payment>();
-    remove = output<Payment>();
+  markPaid = output<Payment>();
+  remove = output<Payment>();
 
-    statusLabels = STATUS_LABELS;
-    methodLabels = METHOD_LABELS;
+  statusLabels = STATUS_LABELS;
+  methodLabels = METHOD_LABELS;
 }

@@ -1,5 +1,9 @@
 <div class="toolbar">
-  <input type="search" placeholder="Buscar palabra, traducción o categoría..." (input)="onSearch($event)" />
+  <input
+    type="search"
+    placeholder="Buscar palabra, traducción o categoría..."
+    (input)="onSearch($event)"
+  />
   <select (change)="onMasteryFilter($event)">
     <option value="all">Todas</option>
     <option value="new">Nuevas</option>
@@ -74,9 +78,13 @@
         <th>Palabra</th>
         <th>Traducción</th>
         <th>Categoría</th>
-        @if (canManage()) { <th>Alumno</th> }
+        @if (canManage()) {
+          <th>Alumno</th>
+        }
         <th>Dominio</th>
-        @if (canManage()) { <th></th> }
+        @if (canManage()) {
+          <th></th>
+        }
       </tr>
     </thead>
     <tbody>
@@ -84,12 +92,18 @@
         <tr>
           <td>
             <strong>{{ w.term }}</strong>
-            @if (w.example) { <small>{{ w.example }}</small> }
+            @if (w.example) {
+              <small>{{ w.example }}</small>
+            }
           </td>
           <td>{{ w.translation }}</td>
           <td>{{ w.category }}</td>
-          @if (canManage()) { <td>{{ w.studentName }}</td> }
-          <td><span [class]="'mastery ' + w.mastery">{{ labels[w.mastery] }}</span></td>
+          @if (canManage()) {
+            <td>{{ w.studentName }}</td>
+          }
+          <td>
+            <span [class]="'mastery ' + w.mastery">{{ labels[w.mastery] }}</span>
+          </td>
           @if (canManage()) {
             <td><button type="button" class="danger" (click)="remove.emit(w)">Eliminar</button></td>
           }
