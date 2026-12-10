@@ -1,0 +1,42 @@
+@if (loading()) {
+  <app-loading message="Cargando pagos..." />
+} @else {
+  <div class="toolbar">
+    <h2>Pagos</h2>
+    @if (auth.isTutor()) {
+      <button type="button" class="primary" (click)="showForm.set(!showForm())">
+        {{ showForm() ? 'Cerrar' : '+ Registrar pago' }}
+      </button>
+    }
+  </div>
+
+  <app-billing-balance [payments]="payments()" />
+
+  @if (auth.isTutor() && showForm()) {
+    <app-payment-form
+      [students]="students()"
+      [saving]="saving()"
+      (save)="create($event)"
+      (cancel)="showForm.set(false)"
+    />
+  }
+
+  <div class="filter">
+    <label>
+      Estado
+      <select (change)="onFilter($event)">
+        <option value="all">Todos</option>
+        <option value="pending">Pendientes</option>
+        <option value="paid">Pagados</option>
+      </select>
+    </label>
+  </div>
+
+  <app-payment-history
+    [payments]="visible()"
+    [canManage]="auth.isTutor()"
+    [showStudent]="auth.isTutor()"
+    (markPaid)="markAsPaid($event)"
+    (remove)="remove($event)"
+  />
+}

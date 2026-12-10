@@ -51,7 +51,7 @@ export const routes: Routes = [
       {
         path: 'billing',
         loadComponent: () =>
-          import('./features/billing/billing.component').then(m => m.BillingComponent),
+          import('./features/billings/billings.component').then(m => m.BillingComponent),
       },
       {
         path: 'profile',
@@ -62,3 +62,5 @@ export const routes: Routes = [
   },
   { path: '**', redirectTo: 'dashboard' },
 ];
+/*
+*/

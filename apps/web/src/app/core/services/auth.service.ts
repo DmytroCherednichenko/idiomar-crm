@@ -61,6 +61,14 @@ export class AuthService{
         this.router.navigate(["/login"]);
     }
 
+    updateUser(changes: Partial<Pick<User, 'name' | 'email'>>): void {
+        const current = this._user();
+        if (!current) return;
+        const updated: User = { ...current, ...changes };
+        localStorage.setItem(USER_KEY, JSON.stringify(updated));
+        this._user.set(updated);
+    }
+
     getToken(): string | null{
         return localStorage.getItem(TOKEN_KEY);
     }
