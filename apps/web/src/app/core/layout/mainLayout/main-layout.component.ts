@@ -1,6 +1,6 @@
-import { Component } from "@angular/core";
-import { RouterOutlet } from "@angular/router";
-import { NavbarComponent } from "../navbar/navbar.component";
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { NavbarComponent } from '../navbar/navbar.component';
 
 @Component({
   selector: 'app-main-layout',
@@ -9,5 +9,4 @@ import { NavbarComponent } from "../navbar/navbar.component";
   templateUrl: './main-layout.component.html',
   styleUrl: './main-Layout.component.css',
 })
-
-export class MainLayoutComponent{}
+export class MainLayoutComponent {}
