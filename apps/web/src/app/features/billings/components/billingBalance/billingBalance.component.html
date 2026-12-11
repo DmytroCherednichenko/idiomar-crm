@@ -1,0 +1,16 @@
+<section class="balance">
+  <div class="card pending">
+    <small>Pendiente de pago</small>
+    <strong>{{ pending() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</strong>
+  </div>
+
+  <div class="card paid">
+    <small>Total pagado</small>
+    <strong>{{ paid() | currency: 'ARS' : 'symbol-narrow' : '1.0-0' }}</strong>
+  </div>
+
+  <div class="card">
+    <small>Pagos registrados</small>
+    <strong>{{ count() }}</strong>
+  </div>
+</section>

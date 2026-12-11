@@ -1,0 +1,12 @@
+<div class="card" [class.flipped]="flipped()" (click)="flip.emit()">
+  @if (!flipped()) {
+    <small class="category">{{ word().category }}</small>
+    <h2>{{ word().term }}</h2>
+    <small class="hint">Click para ver la traducción</small>
+  } @else {
+    <h2>{{ word().translation }}</h2>
+    @if (word().example) {
+      <p class="example">"{{ word().example }}"</p>
+    }
+  }
+</div>

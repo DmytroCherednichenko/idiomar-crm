@@ -1,0 +1,49 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.card:hover {
+  background: #f9fafb;
+}
+.info {
+  flex: 1;
+}
+.info small {
+  display: block;
+  color: #6b7280;
+}
+.info small.late {
+  color: #dc2626;
+}
+.status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+.status.pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+.status.submitted {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.status.reviewed {
+  background: #dcfce7;
+  color: #15803d;
+}
+.status.overdue {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.grade {
+  font-weight: 700;
+  color: #15803d;
+}

@@ -1,0 +1,51 @@
+@if (loading()) {
+  <app-loading message="Cargando tareas..." />
+} @else {
+  @switch (view()) {
+    @case ('list') {
+      <div class="toolbar">
+        <h2>Tareas</h2>
+        <select (change)="onFilter($event)">
+          <option value="all">Todas</option>
+          <option value="pending">Pendientes</option>
+          <option value="submitted">Entregadas</option>
+          <option value="reviewed">Revisadas</option>
+        </select>
+        @if (auth.isTutor()) {
+          <button type="button" class="primary" (click)="openNew()">+ Nueva tarea</button>
+        }
+      </div>
+
+      <app-homework-list
+        [items]="visible()"
+        [showStudent]="auth.isTutor()"
+        (select)="openDetail($event)"
+      />
+    }
+    @case ('form') {
+      <app-homework-form
+        [homework]="selected()"
+        [students]="students()"
+        [lessons]="lessons()"
+        [saving]="saving()"
+        (save)="save($event)"
+        (cancel)="selected() ? openDetail(selected()!) : backToList()"
+      />
+    }
+    @case ('detail') {
+      @if (selected(); as h) {
+        <app-homework-review
+          [homework]="h"
+          [lessonTitle]="selectedLessonTitle()"
+          [isTutor]="auth.isTutor()"
+          [saving]="saving()"
+          (back)="backToList()"
+          (edit)="openEdit(h)"
+          (remove)="remove(h)"
+          (submitAnswer)="submitAnswer(h, $event)"
+          (reviewed)="review(h, $event)"
+        />
+      }
+    }
+  }
+}

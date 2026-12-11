@@ -1,0 +1,53 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()">
+  <h3>Registrar pago</h3>
+
+  <label>
+    Alumno
+    <select formControlName="studentId">
+      <option [ngValue]="0" disabled>Elegí un alumno</option>
+      @for (s of students(); track s.id) {
+        <option [ngValue]="s.id">{{ s.name }}</option>
+      }
+    </select>
+  </label>
+  @if (form.controls.studentId.touched && form.controls.studentId.invalid) {
+    <small class="error">Elegí un alumno</small>
+  }
+
+  <label>
+    Concepto
+    <input type="text" formControlName="concept" placeholder="Ej: Cuota enero" />
+  </label>
+  @if (form.controls.concept.touched && form.controls.concept.invalid) {
+    <small class="error">El concepto es obligatorio</small>
+  }
+
+  <div class="row">
+    <label>
+      Monto (ARS)
+      <input type="number" min="1" formControlName="amount" />
+    </label>
+    <label>
+      Fecha
+      <input type="date" formControlName="date" />
+    </label>
+    <label>
+      Método
+      <select formControlName="method">
+        @for (m of methods; track m[0]) {
+          <option [value]="m[0]">{{ m[1] }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  @if (form.controls.amount.touched && form.controls.amount.invalid) {
+    <small class="error">El monto debe ser mayor a 0</small>
+  }
+
+  <div class="actions">
+    <button type="button" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando...' : 'Registrar' }}
+    </button>
+  </div>
+</form>

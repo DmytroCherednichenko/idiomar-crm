@@ -1,0 +1,54 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()">
+  <h2>{{ homework() ? 'Editar tarea' : 'Nueva tarea' }}</h2>
+
+  <label>
+    Alumno
+    <select formControlName="studentId" (change)="onStudentChange()">
+      <option [ngValue]="0" disabled>Elegí un alumno</option>
+      @for (s of students(); track s.id) {
+        <option [ngValue]="s.id">{{ s.name }}</option>
+      }
+    </select>
+  </label>
+  @if (form.controls.studentId.touched && form.controls.studentId.invalid) {
+    <small class="error">Elegí un alumno</small>
+  }
+
+  <label>
+    Clase asociada (opcional)
+    <select formControlName="lessonId">
+      <option [ngValue]="null">Ninguna</option>
+      @for (l of studentLessons(); track l.id) {
+        <option [ngValue]="l.id">{{ l.date }} · {{ l.title }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Título
+    <input type="text" formControlName="title" />
+  </label>
+  @if (form.controls.title.touched && form.controls.title.invalid) {
+    <small class="error">El título es obligatorio</small>
+  }
+
+  <label>
+    Descripción
+    <textarea rows="4" formControlName="description"></textarea>
+  </label>
+  @if (form.controls.description.touched && form.controls.description.invalid) {
+    <small class="error">Explicale al alumno qué tiene que hacer</small>
+  }
+
+  <label>
+    Fecha de entrega
+    <input type="date" formControlName="dueDate" />
+  </label>
+
+  <div class="actions">
+    <button type="button" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando...' : 'Guardar' }}
+    </button>
+  </div>
+</form>

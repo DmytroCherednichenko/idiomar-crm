@@ -1,0 +1,32 @@
+@if (loading()) {
+  <app-loading message="Cargando alumnos..." />
+} @else {
+  @switch (view()) {
+    @case ('list') {
+      <app-students-list
+        [students]="students()"
+        (create)="openNew()"
+        (select)="openDetail($event)"
+        (edit)="openEdit($event)"
+      />
+    }
+    @case ('form') {
+      <app-student-form
+        [student]="selected()"
+        [saving]="saving()"
+        (save)="save($event)"
+        (cancel)="selected() ? openDetail(selected()!) : backToList()"
+      />
+    }
+    @case ('detail') {
+      @if (selected(); as s) {
+        <app-student-detail
+          [student]="s"
+          (back)="backToList()"
+          (edit)="openEdit(s)"
+          (remove)="remove(s)"
+        />
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+<div class="login-page">
+  <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
+    <h1>Idiomar CRM</h1>
+
+    <label>
+      Email
+      <input type="email" formControlName="email" />
+    </label>
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+      <small class="field-error">Ingresá un email válido</small>
+    }
+
+    <label>
+      Contraseña
+      <input type="password" formControlName="password" />
+    </label>
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+      <small class="field-error">Mínimo 4 caracteres</small>
+    }
+
+    @if (error()) {
+      <p class="form-error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Ingresando...' : 'Ingresar' }}
+    </button>
+
+    <p class="hint">Demo: tutor@idiomar.com / alumno@idiomar.com (clave 1234)</p>
+  </form>
+</div>

@@ -1,0 +1,59 @@
+<div class="toolbar">
+  <h2>Calendario</h2>
+
+  <div class="nav">
+    <button type="button" (click)="prevWeek()">←</button>
+    <button type="button" (click)="goToday()">Hoy</button>
+    <button type="button" (click)="nextWeek()">→</button>
+  </div>
+
+  <span class="range"> {{ weekStart() | date: 'd MMM' }} – {{ weekEnd() | date: 'd MMM y' }} </span>
+
+  <label class="toggle">
+    <input type="checkbox" [checked]="showAvailability()" (change)="toggleAvailability($event)" />
+    Disponibilidad
+  </label>
+
+  @if (auth.isTutor()) {
+    <button type="button" class="primary" (click)="openScheduleToday()">+ Agendar clase</button>
+  }
+</div>
+
+@if (loading()) {
+  <app-loading message="Cargando calendario..." />
+} @else {
+  <app-calendar-view
+    [weekStart]="weekStart()"
+    [lessons]="lessons()"
+    [availability]="availability()"
+    [showAvailability]="showAvailability()"
+    [canSchedule]="auth.isTutor()"
+    [showStudent]="auth.isTutor()"
+    (slotClick)="openSchedule($event)"
+    (lessonClick)="viewing.set($event)"
+  />
+}
+
+@if (scheduling(); as slot) {
+  <div class="backdrop" (click)="scheduling.set(null)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <app-schedule-lesson
+        [date]="slot.date"
+        [time]="slot.time"
+        [students]="students()"
+        [lessons]="lessons()"
+        [saving]="saving()"
+        (save)="save($event)"
+        (cancel)="scheduling.set(null)"
+      />
+    </div>
+  </div>
+}
+
+@if (viewing(); as l) {
+  <div class="backdrop" (click)="viewing.set(null)">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <app-lesson-detail [lesson]="l" [canEdit]="false" (back)="viewing.set(null)" />
+    </div>
+  </div>
+}

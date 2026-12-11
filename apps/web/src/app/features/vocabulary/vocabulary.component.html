@@ -1,0 +1,31 @@
+@if (loading()) {
+  <app-loading message="Cargando vocabulario..." />
+} @else {
+  <div class="header">
+    <h2>Vocabulario</h2>
+
+    @if (auth.isStudent()) {
+      <div class="tabs">
+        <button type="button" [class.active]="tab() === 'list'" (click)="tab.set('list')">
+          Mis palabras
+        </button>
+        <button type="button" [class.active]="tab() === 'practice'" (click)="tab.set('practice')">
+          Practicar
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (tab() === 'list' || auth.isTutor()) {
+    <app-vocabulary-list
+      [words]="words()"
+      [students]="students()"
+      [canManage]="auth.isTutor()"
+      [saving]="saving()"
+      (add)="add($event)"
+      (remove)="remove($event)"
+    />
+  } @else {
+    <app-flashcard-deck [words]="words()" (rated)="rate($event)" />
+  }
+}
