@@ -6,7 +6,9 @@ import { setupOpenApi } from './core/openapi/openapi.js';
 
 async function bootstrap() {
   // Configuration (apps/api/.env and the environment) is loaded and validated by AppConfigModule.
-  const app = await NestFactory.create(AppModule);
+  // forceCloseConnections: on shutdown (Ctrl+C, a deploy), close open keep-alive connections,
+  // such as a browser tab's, instead of waiting for them, which would keep the process alive.
+  const app = await NestFactory.create(AppModule, { forceCloseConnections: true });
   const config = app.get<ConfigService<Environment, true>>(ConfigService);
 
   app.enableCors({ origin: corsOrigins(config.get('CORS_ORIGIN', { infer: true })) });
