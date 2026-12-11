@@ -20,11 +20,7 @@ sequenceDiagram
         Sched->>Bill: createCharge(lesson, effectiveRate, USD)
         Note over Bill: No charge is created when the calculated amount is 0
         Bill->>DB: Lock or create USD billing account, INSERT charge (lesson_id, student_id, amount_due, currency = USD)
-<<<<<<< HEAD
-        Note over Bill, DB: MVP is USD-only; retain currency fields and composite keys for future multi-currency support
-=======
         Note over Bill, DB: MVP is USD-only#59; retain currency fields and composite keys for future multi-currency support
->>>>>>> origin/main
         Bill->>DB: Settle oldest USD charges fully when USD credit covers each charge
         Bill->>DB: Persist allocations and decrement cached credit in the same transaction
         DB-->>Bill: Return settled charges and remaining unallocated credit
@@ -76,8 +72,6 @@ sequenceDiagram
         API-->>UI: 200 OK (JSON)
         UI-->>Tutor: Shows paid or unpaid charges, credit, and payment history
     end
-<<<<<<< HEAD
-=======
 
     rect rgb(255, 248, 240)
         note over Tutor, Student: PHASE 3: Void a Wrongly Recorded Payment and Record the Correct One
@@ -100,4 +94,3 @@ sequenceDiagram
         Bill-)Notif: emit PaymentVoidedEvent(paymentId, unpaidCharges)
         Notif--)Student: Shows in-platform cue that a payment entry was corrected
     end
->>>>>>> origin/main
