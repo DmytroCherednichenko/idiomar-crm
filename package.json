@@ -27,6 +27,7 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces",
     "test:e2e": "npm run test:e2e -w @idiomar/api",
+    "api:types": "npm run openapi -w @idiomar/api && npm run api:types -w @idiomar/web",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -35,6 +36,9 @@
     "prettier": "^3.8.1"
   },
   "overrides": {
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.10",
+    "openapi-typescript": {
+      "typescript": "~6.0.2"
+    }
   }
 }

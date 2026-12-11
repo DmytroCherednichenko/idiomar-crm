@@ -1,10 +1,21 @@
-// Loads apps/api/.env into process.env (DATABASE_URL, PORT). Configuration handling is #8.
-import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module.js';
+import { corsOrigins, Environment, NodeEnvironment } from './core/config/environment.js';
+import { setupOpenApi } from './core/openapi/openapi.js';
 
 async function bootstrap() {
+  // Configuration (apps/api/.env and the environment) is loaded and validated by AppConfigModule.
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  const config = app.get<ConfigService<Environment, true>>(ConfigService);
+
+  app.enableCors({ origin: corsOrigins(config.get('CORS_ORIGIN', { infer: true })) });
+  app.enableShutdownHooks();
+  // The API map is for development and staging only; production does not serve it.
+  if (config.get('NODE_ENV', { infer: true }) !== NodeEnvironment.Production) {
+    setupOpenApi(app);
+  }
+
+  await app.listen(config.get('PORT', { infer: true }));
 }
 await bootstrap();

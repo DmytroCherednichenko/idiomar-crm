@@ -5,6 +5,8 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 module.exports = defineConfig([
+  // Generated from the API's OpenAPI document by `npm run api:types`; not edited by hand.
+  { ignores: ['src/app/core/api/schema.d.ts'] },
   {
     files: ['**/*.ts'],
     extends: [

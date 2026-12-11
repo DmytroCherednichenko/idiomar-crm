@@ -8,3 +8,5 @@ CLAUDE.md
 README.md
 **/AGENTS.md
 apps/api/src/generated/
+apps/api/openapi.json
+apps/web/src/app/core/api/schema.d.ts

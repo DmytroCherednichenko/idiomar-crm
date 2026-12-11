@@ -33,6 +33,13 @@ jobs:
       - run: npm test
       - run: npm run build
 
+      # The OpenAPI document and the Angular types generated from it must match the API.
+      - name: Check the generated API types are up to date
+        run: |
+          npm run api:types
+          git diff --exit-code -- apps/api/openapi.json apps/web/src/app/core/api/schema.d.ts \
+            || { echo '::error::Run `npm run api:types` and commit the result.'; exit 1; }
+
   e2e:
     name: API e2e tests (Postgres)
     runs-on: ubuntu-latest

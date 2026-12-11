@@ -1,0 +1,126 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "IDIOMAR API",
+    "description": "CRM for independent language tutors. Instants are ISO 8601 UTC strings; money is a string with two decimals; every error has the ApiError shape.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "HealthStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Always `ok` in a 200 answer.",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ApiErrorDetail": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Path of the invalid field, e.g. `startTime` or `items[0].amount`.",
+            "example": "startTime"
+          },
+          "issue": {
+            "type": "string",
+            "description": "What is wrong with it, in English (the client translates by `code`, not by this text).",
+            "example": "startTime must be an ISO 8601 date-time with an offset"
+          }
+        },
+        "required": [
+          "field",
+          "issue"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409
+          },
+          "error": {
+            "type": "string",
+            "description": "The HTTP reason phrase.",
+            "example": "Conflict"
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable machine-readable code; see ErrorCode.",
+            "example": "LESSON_OVERLAP"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation in English, for logs and developers.",
+            "example": "The tutor already has a lesson at this time."
+          },
+          "details": {
+            "description": "Field-level problems; present only for validation errors.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiErrorDetail"
+            }
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "code",
+          "message"
+        ]
+      }
+    }
+  }
+}
