@@ -10,16 +10,21 @@
     <div class="dropdown">
       <div class="header">
         <strong>{{ lang.t('notif.title') }}</strong>
-        <a href="javascript:void(0)" (click)="notifications.markAllAsRead()">
+        <button type="button" class="mark-all" (click)="notifications.markAllAsRead()">
           {{ lang.t('notif.markAll') }}
-        </a>
+        </button>
       </div>
 
       @for (n of notifications.items(); track n.id) {
-        <div class="item" [class.unread]="!n.read" (click)="notifications.markAsRead(n.id)">
-          <p>{{ n.message }}</p>
+        <button
+          type="button"
+          class="item"
+          [class.unread]="!n.read"
+          (click)="notifications.markAsRead(n.id)"
+        >
+          <span class="message">{{ n.message }}</span>
           <small>{{ n.date | date: 'short' }}</small>
-        </div>
+        </button>
       } @empty {
         <p class="empty">{{ lang.t('notif.empty') }}</p>
       }

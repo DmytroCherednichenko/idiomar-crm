@@ -20,7 +20,7 @@ export class HomeworkFormComponent implements OnInit {
   saving = input(false);
 
   save = output<HomeworkInput>();
-  cancel = output<void>();
+  cancelRequested = output<void>();
 
   form = this.fb.nonNullable.group({
     studentId: [0, Validators.min(1)],

@@ -54,6 +54,11 @@
 
 .lesson {
   position: absolute;
+  display: block;
+  width: calc(100% - 6px);
+  border: 0;
+  text-align: left;
+  font: inherit;
   left: 3px;
   right: 3px;
   z-index: 2;

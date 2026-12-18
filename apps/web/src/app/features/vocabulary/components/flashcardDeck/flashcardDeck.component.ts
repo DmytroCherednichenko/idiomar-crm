@@ -49,7 +49,11 @@ export class FlashcardDeckComponent implements OnInit {
     if (!word) return;
 
     this.rated.emit({ id: word.id, knew });
-    knew ? this.knownCount.update((n) => n + 1) : this.missedCount.update((n) => n + 1);
+    if (knew) {
+      this.knownCount.update((count) => count + 1);
+    } else {
+      this.missedCount.update((count) => count + 1);
+    }
     this.flipped.set(false);
     this.index.update((i) => i + 1);
   }

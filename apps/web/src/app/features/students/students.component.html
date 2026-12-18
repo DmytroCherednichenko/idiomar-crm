@@ -6,7 +6,7 @@
       <app-students-list
         [students]="students()"
         (create)="openNew()"
-        (select)="openDetail($event)"
+        (selected)="openDetail($event)"
         (edit)="openEdit($event)"
       />
     }
@@ -15,7 +15,7 @@
         [student]="selected()"
         [saving]="saving()"
         (save)="save($event)"
-        (cancel)="selected() ? openDetail(selected()!) : backToList()"
+        (cancelRequested)="selected() ? openDetail(selected()!) : backToList()"
       />
     }
     @case ('detail') {

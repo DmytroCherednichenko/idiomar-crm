@@ -1,5 +1,12 @@
 @for (h of items(); track h.id) {
-  <article class="card" (click)="select.emit(h)">
+  <article
+    class="card"
+    role="button"
+    tabindex="0"
+    (click)="selected.emit(h)"
+    (keydown.enter)="selected.emit(h)"
+    (keydown.space)="$event.preventDefault(); selected.emit(h)"
+  >
     <div class="info">
       <strong>{{ h.title }}</strong>
       @if (showStudent()) {

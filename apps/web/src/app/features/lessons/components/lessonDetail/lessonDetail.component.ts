@@ -2,7 +2,6 @@ import { Component, computed, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
   Lesson,
-  LessonService,
   LessonStatus,
   STATUS_LABELS,
   minutesToTime,

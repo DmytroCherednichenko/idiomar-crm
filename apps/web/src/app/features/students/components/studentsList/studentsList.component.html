@@ -21,7 +21,7 @@
     </thead>
     <tbody>
       @for (s of filtered(); track s.id) {
-        <tr (click)="select.emit(s)">
+        <tr (click)="selected.emit(s)">
           <td class="person">
             <app-avatar [name]="s.name" [size]="32" />
             <div>

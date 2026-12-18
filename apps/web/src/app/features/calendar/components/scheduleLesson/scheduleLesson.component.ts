@@ -20,7 +20,7 @@ export class ScheduleLessonComponent implements OnInit {
   saving = input(false);
 
   save = output<LessonInput>();
-  cancel = output<void>();
+  cancelRequested = output<void>();
 
   durations = DURATIONS;
 
@@ -32,11 +32,11 @@ export class ScheduleLessonComponent implements OnInit {
     duration: [60, Validators.required],
   });
 
-  ngOnInit(): boolean {
-    const v = this.form.getRawValue();
-    return (
-      !!v.date && !!v.startTime && hasConflict(this.lessons(), v.date, v.startTime, v.duration)
-    );
+  ngOnInit(): void {
+    this.form.patchValue({
+      date: this.date(),
+      startTime: this.time(),
+    });
   }
 
   conflict(): boolean {

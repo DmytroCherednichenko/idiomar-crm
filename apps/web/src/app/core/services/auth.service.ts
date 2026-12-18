@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of, throwError, delay, tap } from 'rxjs';
 
@@ -33,7 +33,7 @@ export class AuthService {
   readonly isTutor = computed(() => this._user()?.role === 'tutor');
   readonly isStudent = computed(() => this._user()?.role === 'student');
 
-  constructor(private router: Router) {}
+  private router = inject(Router);
 
   login(email: string, password: string): Observable<LoginResponse> {
     const found = MOCK_USERS.find((u) => u.email === email && u.password === password);

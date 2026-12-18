@@ -14,7 +14,7 @@ export class HomeworkListComponent {
   items = input<Homework[]>([]);
   showStudent = input(false);
 
-  select = output<Homework>();
+  selected = output<Homework>();
 
   labels = HW_STATUS_LABELS;
   overdue = isOverdue;

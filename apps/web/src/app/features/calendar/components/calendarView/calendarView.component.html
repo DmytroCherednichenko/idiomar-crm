@@ -16,23 +16,31 @@
         class="body"
         [class.clickable]="canSchedule()"
         [style.height.px]="bodyHeight"
+        role="gridcell"
+        tabindex="0"
+        [attr.aria-label]="'Agenda del ' + (d.date | date: 'fullDate')"
         (click)="onColumnClick($event, d.iso)"
+        (keydown.enter)="onColumnKeydown($event, d.iso)"
+        (keydown.space)="onColumnKeydown($event, d.iso)"
       >
         @if (showAvailability()) {
           <app-availability-overlay [slots]="d.slots" />
         }
 
         @for (l of d.lessons; track l.id) {
-          <div
+          <button
+            type="button"
             class="lesson"
             [class.completed]="l.status === 'completed'"
             [style.top.px]="top(l)"
             [style.height.px]="height(l)"
             (click)="$event.stopPropagation(); lessonClick.emit(l)"
+            (keydown.enter)="$event.stopPropagation()"
+            (keydown.space)="$event.stopPropagation()"
           >
             <strong>{{ l.startTime }}</strong>
             <span>{{ showStudent() ? l.studentName : l.title }}</span>
-          </div>
+          </button>
         }
       </div>
     </div>

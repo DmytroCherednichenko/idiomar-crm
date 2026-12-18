@@ -16,7 +16,7 @@ export class StudentFormComponent implements OnInit {
   saving = input(false);
 
   save = output<StudentInput>();
-  cancel = output<void>();
+  cancelRequested = output<void>();
 
   levels = LEVELS;
   languages = LANGUAGES;
@@ -34,8 +34,15 @@ export class StudentFormComponent implements OnInit {
   ngOnInit(): void {
     const s = this.student();
     if (s) {
-      const { id, ...data } = s;
-      this.form.patchValue(data);
+      this.form.patchValue({
+        name: s.name,
+        email: s.email,
+        phone: s.phone,
+        language: s.language,
+        level: s.level,
+        status: s.status,
+        notes: s.notes,
+      });
     }
   }
 

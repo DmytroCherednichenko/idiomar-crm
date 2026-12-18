@@ -19,7 +19,7 @@
       <app-homework-list
         [items]="visible()"
         [showStudent]="auth.isTutor()"
-        (select)="openDetail($event)"
+        (selected)="openDetail($event)"
       />
     }
     @case ('form') {
@@ -29,7 +29,7 @@
         [lessons]="lessons()"
         [saving]="saving()"
         (save)="save($event)"
-        (cancel)="selected() ? openDetail(selected()!) : backToList()"
+        (cancelRequested)="selected() ? openDetail(selected()!) : backToList()"
       />
     }
     @case ('detail') {

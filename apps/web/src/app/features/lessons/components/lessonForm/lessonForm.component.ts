@@ -27,7 +27,7 @@ export class LessonFormComponent implements OnInit {
   saving = input(false);
 
   save = output<LessonInput>();
-  cancel = output<void>();
+  cancelRequested = output<void>();
 
   durations = DURATIONS;
   statuses = Object.entries(STATUS_LABELS) as [LessonStatus, string][];
@@ -45,8 +45,15 @@ export class LessonFormComponent implements OnInit {
   ngOnInit(): void {
     const l = this.lesson();
     if (l) {
-      const { id, studentName, ...data } = l;
-      this.form.patchValue(data);
+      this.form.patchValue({
+        studentId: l.studentId,
+        title: l.title,
+        date: l.date,
+        startTime: l.startTime,
+        duration: l.duration,
+        status: l.status,
+        notes: l.notes,
+      });
     }
   }
 

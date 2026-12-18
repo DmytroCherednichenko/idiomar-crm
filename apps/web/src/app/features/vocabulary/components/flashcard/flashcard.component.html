@@ -1,4 +1,12 @@
-<div class="card" [class.flipped]="flipped()" (click)="flip.emit()">
+<div
+  class="card"
+  role="button"
+  tabindex="0"
+  [class.flipped]="flipped()"
+  (click)="flip.emit()"
+  (keydown.enter)="flip.emit()"
+  (keydown.space)="$event.preventDefault(); flip.emit()"
+>
   @if (!flipped()) {
     <small class="category">{{ word().category }}</small>
     <h2>{{ word().term }}</h2>

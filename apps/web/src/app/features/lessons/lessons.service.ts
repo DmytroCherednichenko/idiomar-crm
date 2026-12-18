@@ -30,7 +30,7 @@ export const MOCK_STUDENT_ID = 1;
 export function toISODate(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
-  return '${d.getFullYear()}-${m}-${day}';
+  return `${d.getFullYear()}-${m}-${day}`;
 }
 
 export function parseISODate(s: string): Date {
@@ -168,8 +168,16 @@ export class LessonService {
   setStatus(id: number, status: LessonStatus): Observable<Lesson> {
     const current = MOCK_LESSONS.find((l) => l.id === id);
     if (!current) return throwError(() => new Error('Clase no encontrada'));
-    const { id: _, ...rest } = current;
-    return this.update(id, { ...rest, status });
+    return this.update(id, {
+      studentId: current.studentId,
+      studentName: current.studentName,
+      title: current.title,
+      date: current.date,
+      startTime: current.startTime,
+      duration: current.duration,
+      status,
+      notes: current.notes,
+    });
   }
 
   delete(id: number): Observable<void> {

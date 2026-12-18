@@ -17,7 +17,7 @@
       </div>
 
       @for (l of visible(); track l.id) {
-        <app-lesson-card [lesson]="l" (select)="openDetail($event)" />
+        <app-lesson-card [lesson]="l" (selected)="openDetail($event)" />
       } @empty {
         <app-empty-state
           icon="📅"
@@ -33,7 +33,7 @@
         [lessons]="lessons()"
         [saving]="saving()"
         (save)="save($event)"
-        (cancel)="selected() ? openDetail(selected()!) : backToList()"
+        (cancelRequested)="selected() ? openDetail(selected()!) : backToList()"
       />
     }
     @case ('detail') {

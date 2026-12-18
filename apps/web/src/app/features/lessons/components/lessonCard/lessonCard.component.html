@@ -1,7 +1,11 @@
 <article
   class="card"
   [class.cancelled]="lesson().status === 'cancelled'"
-  (click)="select.emit(lesson())"
+  role="button"
+  tabindex="0"
+  (click)="selected.emit(lesson())"
+  (keydown.enter)="selected.emit(lesson())"
+  (keydown.space)="$event.preventDefault(); selected.emit(lesson())"
 >
   <div class="date">
     <strong>{{ lesson().date | date: 'd' }}</strong>

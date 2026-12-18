@@ -14,7 +14,7 @@ export class StudentsListComponent {
   students = input.required<Student[]>();
 
   create = output<void>();
-  select = output<Student>();
+  selected = output<Student>();
   edit = output<Student>();
 
   search = signal('');

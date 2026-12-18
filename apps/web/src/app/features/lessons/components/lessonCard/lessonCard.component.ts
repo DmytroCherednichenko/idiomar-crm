@@ -11,7 +11,7 @@ import { Lesson, STATUS_LABELS, timeToMinutes, minutesToTime } from '../../lesso
 })
 export class LessonCardComponent {
   lesson = input.required<Lesson>();
-  select = output<Lesson>();
+  selected = output<Lesson>();
 
   statusLabel = computed(() => STATUS_LABELS[this.lesson().status]);
   endTime = computed(() =>

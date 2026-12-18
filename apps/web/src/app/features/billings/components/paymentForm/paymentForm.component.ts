@@ -18,7 +18,7 @@ export class PaymentFormComponent {
   saving = input(false);
 
   save = output<PaymentInput>();
-  cancel = output<void>();
+  cancelRequested = output<void>();
 
   methods = Object.entries(METHOD_LABELS) as [PaymentMethod, string][];
 

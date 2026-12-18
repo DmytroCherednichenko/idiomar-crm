@@ -35,8 +35,8 @@
 }
 
 @if (scheduling(); as slot) {
-  <div class="backdrop" (click)="scheduling.set(null)">
-    <div class="modal" (click)="$event.stopPropagation()">
+  <div class="backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Agendar clase">
       <app-schedule-lesson
         [date]="slot.date"
         [time]="slot.time"
@@ -44,15 +44,15 @@
         [lessons]="lessons()"
         [saving]="saving()"
         (save)="save($event)"
-        (cancel)="scheduling.set(null)"
+        (cancelRequested)="scheduling.set(null)"
       />
     </div>
   </div>
 }
 
 @if (viewing(); as l) {
-  <div class="backdrop" (click)="viewing.set(null)">
-    <div class="modal" (click)="$event.stopPropagation()">
+  <div class="backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Detalle de clase">
       <app-lesson-detail [lesson]="l" [canEdit]="false" (back)="viewing.set(null)" />
     </div>
   </div>

@@ -46,7 +46,7 @@
   }
 
   <div class="actions">
-    <button type="button" (click)="cancel.emit()">Cancelar</button>
+    <button type="button" (click)="cancelRequested.emit()">Cancelar</button>
     <button type="submit" class="primary" [disabled]="saving() || conflict()">
       {{ saving() ? 'Guardando...' : 'Agendar' }}
     </button>
