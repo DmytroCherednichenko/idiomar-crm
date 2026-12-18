@@ -49,7 +49,7 @@ export class LessonComponent {
   });
 
   constructor() {
-    this.loading();
+    this.load();
     if (this.auth.isTutor()) {
       this.studentService.getAll().subscribe((list) => this.students.set(list));
     }
@@ -111,7 +111,7 @@ export class LessonComponent {
   }
 
   remove(lesson: Lesson): void {
-    if (!confirm('Eliminar la clase ${lesson.title}?')) return;
+    if (!confirm(`Eliminar la clase ${lesson.title}?`)) return;
     this.service.delete(lesson.id).subscribe(() => {
       this.backToList();
       this.load();

@@ -2,13 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
-import {
-  Lesson,
-  LessonInput,
-  LessonService,
-  MOCK_STUDENT_ID,
-  toISODate,
-} from '../lessons/lessons.service';
+import { Lesson, LessonInput, LessonService, MOCK_STUDENT_ID, toISODate} from '../lessons/lessons.service';
 import { Student, StudentService } from '../students/students.service';
 import { AvailabilitySlot, CalendarService, addDays, getMonday } from './calendar.service';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';

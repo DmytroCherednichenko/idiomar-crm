@@ -24,7 +24,7 @@ export class StudentsComponent {
   selected = signal<Student | null>(null);
 
   constructor() {
-    this.loading();
+    this.load();
   }
 
   load(): void {

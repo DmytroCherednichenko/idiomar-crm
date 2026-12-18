@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { Observable, of, delay } from 'rxjs';
 
 export const CAL_START_HOUR = 8;
-export const CAL_END_HOUR = 8;
-export const CAL_HOUR_PX = 8;
+export const CAL_END_HOUR = 21;
+export const CAL_HOUR_PX = 48;
 
 export interface AvailabilitySlot {
   weekday: number;

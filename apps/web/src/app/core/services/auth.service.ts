@@ -17,8 +17,8 @@ export interface LoginResponse {
 }
 
 const MOCK_USERS: (User & { password: string })[] = [
-  { id: 1, name: 'Laura Tutor', email: 'tutor@idiomar.com', password: '1234', role: 'tutor' },
-  { id: 2, name: 'Juan Alumno', email: 'alumno@idiomar.com', password: '1234', role: 'student' },
+  { id: 1, name: 'Laura Tutor', email: 'tutor@idiomar.com', password: '12345', role: 'tutor' },
+  { id: 2, name: 'Juan Alumno', email: 'alumno@idiomar.com', password: '12345', role: 'student' },
 ];
 
 const TOKEN_KEY = 'idiomar_token';

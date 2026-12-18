@@ -26,6 +26,7 @@
       {{ loading() ? 'Ingresando...' : 'Ingresar' }}
     </button>
 
-    <p class="hint">Demo: tutor@idiomar.com / alumno@idiomar.com (clave 1234)</p>
+    <p class="hint">Demo: tutor@idiomar.com / alumno@idiomar.com (clave 12345)</p>
+    <p>Valor: "{{ form.controls.password.value }}" ({{ form.controls.password.value.length }} caracteres)</p>
   </form>
 </div>

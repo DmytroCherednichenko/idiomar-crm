@@ -63,7 +63,7 @@ export class CalendarViewComponent {
     return (l.duration / 60) * CAL_HOUR_PX;
   }
 
-  onColumnKeydown(event: KeyboardEvent, iso: string): void {
+  onColumnKeydown(event: Event, iso: string): void {
     event.preventDefault();
     if (!this.canSchedule()) return;
     this.slotClick.emit({ date: iso, time: minutesToTime(CAL_START_HOUR * 60) });
