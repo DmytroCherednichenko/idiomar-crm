@@ -1,0 +1,33 @@
+<button type="button" class="link" (click)="back.emit()">← Volver</button>
+
+<div class="card">
+  <header>
+    <h2>{{ lesson().title }}</h2>
+    <span [class]="'status ' + lesson().status">{{ statusLabel() }}</span>
+  </header>
+
+  <dl>
+    <dt>Alumno</dt>
+    <dd>{{ lesson().studentName }}</dd>
+
+    <dt>Fecha</dt>
+    <dd>{{ lesson().date | date: 'EEEE d MMMM y' }}</dd>
+
+    <dt>Horario</dt>
+    <dd>{{ lesson().startTime }} – {{ endTime() }} ({{ lesson().duration }} min)</dd>
+
+    <dt>Notas</dt>
+    <dd>{{ lesson().notes || '—' }}</dd>
+  </dl>
+
+  @if (canEdit()) {
+    <div class="actions">
+      @if (lesson().status === 'scheduled') {
+        <button type="button" (click)="statusChange.emit('completed')">Marcar completada</button>
+        <button type="button" (click)="statusChange.emit('cancelled')">Cancelar clase</button>
+      }
+      <button type="button" class="danger" (click)="remove.emit()">Eliminar</button>
+      <button type="button" class="primary" (click)="edit.emit()">Editar</button>
+    </div>
+  }
+</div>

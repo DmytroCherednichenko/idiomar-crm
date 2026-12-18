@@ -1,0 +1,98 @@
+<button type="button" class="link" (click)="back.emit()">← Volver</button>
+
+<div class="card">
+  <header>
+    <h2>{{ homework().title }}</h2>
+    @if (overdue()) {
+      <span class="status overdue">Vencida</span>
+    } @else {
+      <span [class]="'status ' + homework().status">{{ statusLabel() }}</span>
+    }
+  </header>
+
+  <dl>
+    <dt>Alumno</dt>
+    <dd>{{ homework().studentName }}</dd>
+
+    <dt>Entrega</dt>
+    <dd>{{ homework().dueDate | date: 'EEEE d MMMM y' }}</dd>
+
+    <dt>Clase</dt>
+    <dd>{{ lessonTitle() || '—' }}</dd>
+
+    <dt>Consigna</dt>
+    <dd>{{ homework().description }}</dd>
+  </dl>
+
+  <!-- ALUMNO: entregar (solo si está pendiente) -->
+  @if (!isTutor() && homework().status === 'pending') {
+    <form class="block" [formGroup]="answerForm" (ngSubmit)="sendAnswer()">
+      <label>
+        Tu respuesta
+        <textarea rows="6" formControlName="answer"></textarea>
+      </label>
+      @if (answerForm.controls.answer.touched && answerForm.controls.answer.invalid) {
+        <small class="error">Escribí tu respuesta antes de entregar</small>
+      }
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="saving()">
+          {{ saving() ? 'Entregando...' : 'Entregar tarea' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <!-- Respuesta ya entregada (la ven ambos) -->
+  @if (homework().status !== 'pending') {
+    <section class="block">
+      <h4>Respuesta del alumno</h4>
+      <p class="text">{{ homework().answer }}</p>
+    </section>
+  }
+
+  <!-- TUTOR: revisar (si está entregada) -->
+  @if (isTutor() && homework().status === 'submitted') {
+    <form class="block" [formGroup]="reviewForm" (ngSubmit)="sendReview()">
+      <h4>Revisión</h4>
+      <label>
+        Feedback
+        <textarea rows="4" formControlName="feedback"></textarea>
+      </label>
+      @if (reviewForm.controls.feedback.touched && reviewForm.controls.feedback.invalid) {
+        <small class="error">Escribí un feedback para el alumno</small>
+      }
+      <label>
+        Nota (0 a 10, opcional)
+        <input type="number" min="0" max="10" step="0.5" formControlName="grade" />
+      </label>
+      @if (reviewForm.controls.grade.invalid) {
+        <small class="error">La nota debe estar entre 0 y 10</small>
+      }
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : 'Guardar revisión' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <!-- Resultado de la revisión (lo ven ambos) -->
+  @if (homework().status === 'reviewed') {
+    <section class="block result">
+      <h4>
+        Devolución del tutor
+        @if (homework().grade !== null) {
+          <span class="grade">{{ homework().grade }}/10</span>
+        }
+      </h4>
+      <p class="text">{{ homework().feedback }}</p>
+    </section>
+  }
+
+  @if (isTutor()) {
+    <div class="actions footer">
+      <button type="button" class="danger" (click)="remove.emit()">Eliminar</button>
+      <button type="button" (click)="edit.emit()">Editar consigna</button>
+    </div>
+  }
+</div>
