@@ -40,8 +40,13 @@ export class AuthService {
     if (!found) {
       return throwError(() => Error('Credenciales invalidas'));
     }
-    const { password: _, ...user } = found;
-    const response: LoginResponse = { token: 'mock-token-${user.id}', user };
+    const user: User = {
+      id: found.id,
+      name: found.name,
+      email: found.email,
+      role: found.role,
+    };
+    const response: LoginResponse = { token: `mock-token-${user.id}`, user };
 
     return of(response).pipe(
       delay(500),
