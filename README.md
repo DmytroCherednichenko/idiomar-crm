@@ -106,12 +106,23 @@ The seed runs only on an empty database, because billing records are append-only
 | `npm run db:migrate` | Apply Prisma migrations to `idiomar_dev` (and create one if `schema.prisma` changed) |
 | `npm run db:status` | Show which migrations are applied |
 | `npm run db:seed` | Fill an empty `idiomar_dev` with demo data |
+| `npm run api:types` | Regenerate the OpenAPI document (`apps/api/openapi.json`) and the Angular types from it, after changing a controller or DTO |
 
 To run a command in one app, use `-w`, for example `npm run test -w @idiomar/api`.
 
+### API conventions
+
+- **Routes:** every endpoint is under `/api` (for example http://localhost:3000/api/health).
+- **Docs:** Swagger UI at http://localhost:3000/docs and the OpenAPI document at `/docs-json`, in development and staging; production (`NODE_ENV=production`) does not serve them.
+- **Configuration:** the API validates its environment variables at startup ([env.validation.ts](apps/api/src/core/config/env.validation.ts)); see [apps/api/.env.example](apps/api/.env.example).
+- **Errors:** every error body is `{ statusCode, error, code, message, details? }`. `code` is a stable identifier (e.g. `LESSON_OVERLAP`, `VALIDATION_FAILED`) for the client to switch on; `details` lists invalid fields.
+- **Times:** instants travel as ISO 8601 strings with an offset and are returned in UTC (`2026-12-11T13:00:00.000Z`); each user's IANA time zone is used only for display and for local days and weeks.
+- **Money:** amounts are strings with two decimals (`"45.00"`), never JSON numbers.
+- **Types for the frontend:** import them from [api.types.ts](apps/web/src/app/core/api/api.types.ts), generated from the OpenAPI document. CI fails if they are out of date.
+
 ### CI
 
-[GitHub Actions](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. It has two jobs: one runs the format check, lint, typecheck, unit tests and build; the other runs the API e2e tests against a Postgres 18 service container.
+[GitHub Actions](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. It has two jobs: one runs the format check, lint, typecheck, unit tests and build, and checks that the generated API types are up to date; the other runs the API e2e tests against a Postgres 18 service container.
 
 ---
 

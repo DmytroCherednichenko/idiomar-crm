@@ -1,12 +1,10 @@
 import { Global, Module } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
-import { PrismaExceptionFilter } from './prisma-exception.filter.js';
 import { PrismaService } from './prisma.service.js';
 
-/** Provides PrismaService everywhere and registers the database exception filter globally. */
+/** Provides PrismaService everywhere. Database errors are mapped by the global exception filter. */
 @Global()
 @Module({
-  providers: [PrismaService, { provide: APP_FILTER, useClass: PrismaExceptionFilter }],
+  providers: [PrismaService],
   exports: [PrismaService],
 })
 export class PrismaModule {}

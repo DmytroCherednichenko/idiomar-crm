@@ -5,12 +5,15 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { Prisma } from '../src/generated/prisma/client.js';
 import { getPostgresErrorCode } from '../src/core/database/postgres-error.js';
+import { ConfigModule } from '@nestjs/config';
+import { configuration } from '../src/core/config/configuration.js';
 import { PrismaModule } from '../src/core/database/prisma.module.js';
+import { HttpConventionsModule } from '../src/core/http/http-conventions.module.js';
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { createStudent } from './support/factories.js';
 
 // Spike #5. Proves, against the migrated test database:
-//  1. a trigger's SQLSTATE 23P01 reaches the HTTP client as 409 through PrismaExceptionFilter;
+//  1. a trigger's SQLSTATE 23P01 reaches the HTTP client as 409 through the global exception filter;
 //  2. SELECT ... FOR UPDATE via tagged $queryRaw inside prisma.$transaction(async tx => ...)
 //     serializes concurrent read-modify-write updates, and what happens without it;
 //  3. how lock waits interact with Prisma's transaction timeout and with lock_timeout.
@@ -56,7 +59,11 @@ describe('Spike #5: Prisma transactions, FOR UPDATE and 23P01 -> 409', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [PrismaModule],
+      imports: [
+        ConfigModule.forRoot({ isGlobal: true, load: [configuration] }),
+        PrismaModule,
+        HttpConventionsModule,
+      ],
       controllers: [SpikeController],
     }).compile();
     app = moduleRef.createNestApplication();
@@ -86,6 +93,7 @@ describe('Spike #5: Prisma transactions, FOR UPDATE and 23P01 -> 409', () => {
       expect(response.body).toEqual({
         statusCode: 409,
         error: 'Conflict',
+        code: 'LESSON_OVERLAP',
         message: 'The tutor already has a lesson at this time.',
       });
     });
@@ -101,14 +109,20 @@ describe('Spike #5: Prisma transactions, FOR UPDATE and 23P01 -> 409', () => {
       await post('lessons', { studentId, startTime: '2030-01-07T11:00:00Z' }).expect(201);
     });
 
-    it('answers unmapped database errors with a plain 500 that leaks no details', async () => {
-      // 25 minutes violates chk_lessons_duration (SQLSTATE 23514), which is not mapped.
+    it('answers a CHECK violation with 422 and a generic message', async () => {
+      // 25 minutes violates chk_lessons_duration (SQLSTATE 23514). Unmapped SQLSTATEs (500)
+      // are covered by the filter's unit tests.
       const response = await post('lessons', {
         studentId,
         startTime: '2030-01-08T10:00:00Z',
         durationMinutes: 25,
-      }).expect(500);
-      expect(response.body).toEqual({ statusCode: 500, message: 'Internal server error' });
+      }).expect(422);
+      expect(response.body).toEqual({
+        statusCode: 422,
+        error: 'Unprocessable Entity',
+        code: 'RULE_VIOLATION',
+        message: 'The data breaks a business rule.',
+      });
     });
   });
 

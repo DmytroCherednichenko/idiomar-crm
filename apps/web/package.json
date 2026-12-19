@@ -9,7 +9,8 @@
     "test": "ng test --watch=false",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
     "format": "prettier --write \"src/**/*.{ts,html,css}\"",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "api:types": "openapi-typescript ../api/openapi.json -o src/app/core/api/schema.d.ts"
   },
   "private": true,
   "dependencies": {
@@ -32,6 +33,7 @@
     "angular-eslint": "^22.8.0",
     "eslint": "^10.14.0",
     "jsdom": "^31.0.0",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.12",
     "typescript": "~6.0.2",
