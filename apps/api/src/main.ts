@@ -1,20 +1,22 @@
+// Loads apps/api/.env into process.env before anything reads it.
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module.js';
-import { corsOrigins, Environment, NodeEnvironment } from './core/config/environment.js';
+import type { AppConfig } from './core/config/configuration.js';
 import { setupOpenApi } from './core/openapi/openapi.js';
 
 async function bootstrap() {
-  // Configuration (apps/api/.env and the environment) is loaded and validated by AppConfigModule.
   const app = await NestFactory.create(AppModule);
-  const config = app.get<ConfigService<Environment, true>>(ConfigService);
+  const config = app.get<ConfigService<AppConfig, true>>(ConfigService);
 
-  app.enableCors({ origin: corsOrigins(config.get('CORS_ORIGIN', { infer: true })) });
-  // The API map is for development and staging only; production does not serve it.
-  if (config.get('NODE_ENV', { infer: true }) !== NodeEnvironment.Production) {
+  app.setGlobalPrefix('api');
+  app.enableCors({ origin: config.get('corsOrigins', { infer: true }) });
+  // The API map (/docs) is for development and staging only; production does not serve it.
+  if (process.env.NODE_ENV !== 'production') {
     setupOpenApi(app);
   }
 
-  await app.listen(config.get('PORT', { infer: true }));
+  await app.listen(config.get('port', { infer: true }));
 }
 await bootstrap();

@@ -1,0 +1,26 @@
+<nav class="navbar">
+  <span class="brand">Idiomar</span>
+
+  <ul class="links">
+    @for (item of items(); track item.path) {
+      <li>
+        <a [routerLink]="item.path" routerLinkActive="active">
+          {{ lang.t(item.labelKey) }}
+        </a>
+      </li>
+    }
+  </ul>
+
+  <div class="actions">
+    <select [value]="lang.lang()" (change)="onLangChange($event)">
+      @for (l of lang.available; track l) {
+        <option [value]="l">{{ l.toUpperCase() }}</option>
+      }
+    </select>
+
+    <app-notification-menu />
+
+    <span class="user">{{ auth.user()?.name }}</span>
+    <button type="button" (click)="logout()">{{ lang.t('nav.logout') }}</button>
+  </div>
+</nav>

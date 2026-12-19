@@ -11,14 +11,19 @@ import { resolve } from 'node:path';
 const output = process.argv[2];
 if (!output) throw new Error('Usage: generate-openapi.js <output.json>');
 
-// Configuration is validated at startup, but nothing connects here: Prisma connects lazily.
+// Configuration is validated at startup, so placeholders fill what is not set. Nothing uses them:
+// Prisma connects lazily and no request is served.
 process.env.DATABASE_URL ??= 'postgresql://openapi:openapi@localhost:5432/openapi';
+process.env.JWT_SECRET ??= 'openapi-placeholder-secret-of-32-chars-or-more';
+process.env.REGISTRATION_CODE ??= 'openapi-placeholder';
 
 const { NestFactory } = await import('@nestjs/core');
 const { AppModule } = await import('../../app.module.js');
 const { createOpenApiDocument } = await import('./openapi.js');
 
 const app = await NestFactory.create(AppModule, { logger: ['error'] });
+// Same prefix as main.ts, so the document's paths match the served routes (/api/...).
+app.setGlobalPrefix('api');
 const document = createOpenApiDocument(app);
 await app.close();
 

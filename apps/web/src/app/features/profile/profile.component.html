@@ -1,0 +1,110 @@
+@if (loading()) {
+  <app-loading message="Cargando perfil..." />
+} @else {
+  <h2>Mi perfil</h2>
+
+  <div class="grid">
+    <!-- Cabecera + resumen -->
+    <section class="card summary">
+      <div class="who">
+        <app-avatar [name]="auth.user()?.name ?? '?'" [size]="64" />
+        <div>
+          <strong>{{ auth.user()?.name }}</strong>
+          <small>{{ auth.isTutor() ? 'Tutor' : 'Alumno' }}</small>
+        </div>
+      </div>
+
+      <dl>
+        @for (s of summary(); track s.label) {
+          <dt>{{ s.label }}</dt>
+          <dd>{{ s.value }}</dd>
+        }
+      </dl>
+    </section>
+
+    <!-- Datos personales -->
+    <form class="card" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+      <h3>Datos personales</h3>
+
+      <label>
+        Nombre
+        <input type="text" formControlName="name" />
+      </label>
+      @if (profileForm.controls.name.touched && profileForm.controls.name.invalid) {
+        <small class="error">El nombre es obligatorio</small>
+      }
+
+      <label>
+        Email
+        <input type="email" formControlName="email" />
+      </label>
+      @if (profileForm.controls.email.touched && profileForm.controls.email.invalid) {
+        <small class="error">Ingresá un email válido</small>
+      }
+
+      <label>
+        Teléfono
+        <input type="tel" formControlName="phone" />
+      </label>
+
+      @if (profileMsg()) {
+        <small class="ok">{{ profileMsg() }}</small>
+      }
+
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="savingProfile()">
+          {{ savingProfile() ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Contraseña -->
+    <form class="card" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      <h3>Cambiar contraseña</h3>
+
+      <label>
+        Contraseña actual
+        <input type="password" formControlName="current" />
+      </label>
+
+      <label>
+        Nueva contraseña
+        <input type="password" formControlName="next" />
+      </label>
+      @if (passwordForm.controls.next.touched && passwordForm.controls.next.invalid) {
+        <small class="error">Mínimo 4 caracteres</small>
+      }
+
+      <label>
+        Repetir nueva contraseña
+        <input type="password" formControlName="confirm" />
+      </label>
+      @if (passwordForm.controls.confirm.touched && passwordForm.hasError('mismatch')) {
+        <small class="error">Las contraseñas no coinciden</small>
+      }
+
+      @if (passwordMsg(); as m) {
+        <small [class]="m.ok ? 'ok' : 'error'">{{ m.text }}</small>
+      }
+
+      <div class="actions">
+        <button type="submit" class="primary" [disabled]="savingPassword()">
+          {{ savingPassword() ? 'Guardando...' : 'Cambiar contraseña' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Idioma -->
+    <section class="card">
+      <h3>Idioma de la interfaz</h3>
+      <label>
+        Idioma
+        <select [value]="lang.lang()" (change)="onLangChange($event)">
+          @for (l of lang.available; track l) {
+            <option [value]="l">{{ l === 'es' ? 'Español' : 'English' }}</option>
+          }
+        </select>
+      </label>
+    </section>
+  </div>
+}

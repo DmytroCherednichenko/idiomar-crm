@@ -112,8 +112,9 @@ To run a command in one app, use `-w`, for example `npm run test -w @idiomar/api
 
 ### API conventions
 
-- **Docs:** Swagger UI at http://localhost:3000/docs and the OpenAPI document at `/docs-json`, in development and staging; production does not serve them.
-- **Configuration:** the API validates its environment variables at startup ([environment.ts](apps/api/src/core/config/environment.ts)); see [apps/api/.env.example](apps/api/.env.example).
+- **Routes:** every endpoint is under `/api` (for example http://localhost:3000/api/health).
+- **Docs:** Swagger UI at http://localhost:3000/docs and the OpenAPI document at `/docs-json`, in development and staging; production (`NODE_ENV=production`) does not serve them.
+- **Configuration:** the API validates its environment variables at startup ([env.validation.ts](apps/api/src/core/config/env.validation.ts)); see [apps/api/.env.example](apps/api/.env.example).
 - **Errors:** every error body is `{ statusCode, error, code, message, details? }`. `code` is a stable identifier (e.g. `LESSON_OVERLAP`, `VALIDATION_FAILED`) for the client to switch on; `details` lists invalid fields.
 - **Times:** instants travel as ISO 8601 strings with an offset and are returned in UTC (`2026-12-11T13:00:00.000Z`); each user's IANA time zone is used only for display and for local days and weeks.
 - **Money:** amounts are strings with two decimals (`"45.00"`), never JSON numbers.

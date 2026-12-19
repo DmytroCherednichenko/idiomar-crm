@@ -1,0 +1,9 @@
+<div class="empty">
+  <span class="icon">{{ icon() }}</span>
+  <h3>{{ title() }}</h3>
+  @if (description()) {
+    <p>{{ description() }}</p>
+  }
+  <!-- Permite poner un botón de acción desde afuera -->
+  <ng-content />
+</div>

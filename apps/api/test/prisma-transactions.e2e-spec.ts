@@ -5,7 +5,8 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { Prisma } from '../src/generated/prisma/client.js';
 import { getPostgresErrorCode } from '../src/core/database/postgres-error.js';
-import { AppConfigModule } from '../src/core/config/app-config.module.js';
+import { ConfigModule } from '@nestjs/config';
+import { configuration } from '../src/core/config/configuration.js';
 import { PrismaModule } from '../src/core/database/prisma.module.js';
 import { HttpConventionsModule } from '../src/core/http/http-conventions.module.js';
 import { PrismaService } from '../src/core/database/prisma.service.js';
@@ -58,7 +59,11 @@ describe('Spike #5: Prisma transactions, FOR UPDATE and 23P01 -> 409', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AppConfigModule, PrismaModule, HttpConventionsModule],
+      imports: [
+        ConfigModule.forRoot({ isGlobal: true, load: [configuration] }),
+        PrismaModule,
+        HttpConventionsModule,
+      ],
       controllers: [SpikeController],
     }).compile();
     app = moduleRef.createNestApplication();
